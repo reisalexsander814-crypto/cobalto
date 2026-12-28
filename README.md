@@ -6,8 +6,10 @@ Ambiente de computação em tela cheia dentro de um aplicativo Android, sem root
 
 ## Instalar para testar
 
-1. Na aba **Actions**, abra a última execução aprovada de "Compilar e testar".
-2. Baixe `cobalto-apk`, extraia o arquivo e abra o APK no celular.
+1. Abra a ramificação `resultados` e toque em `cobalto.apk`.
+2. Baixe o arquivo e abra-o no celular.
+
+A ramificação é recriada a cada compilação e também guarda o vídeo do teste no celular virtual.
 
 Requer Android 11 ou superior.
 

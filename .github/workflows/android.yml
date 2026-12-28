@@ -1,6 +1,7 @@
 name: Compilar e testar
 on:
   push:
+    branches-ignore: [resultados]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +21,8 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
   emulador:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -46,3 +49,17 @@ jobs:
           path: |
             telas/
             app/build/reports/androidTests/
+      - name: Guardar APK, fotos e vídeo na ramificação resultados
+        if: always()
+        run: |
+          S=$(mktemp -d)
+          cp -r telas "$S"/ || true
+          cp app/build/outputs/apk/debug/app-debug.apk "$S"/cobalto.apk || true
+          echo "Gerado a partir de ${GITHUB_SHA} (testes: ${{ job.status }})" > "$S"/ORIGEM.txt
+          cd "$S"
+          git init -q -b resultados
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Resultados de ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" resultados
