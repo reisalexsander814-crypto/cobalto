@@ -21,10 +21,15 @@ import xos.terminal.SessaoDeTerminal
 import java.io.File
 
 /** Só entram aqui programas que funcionam. O que está em desenvolvimento fica em docs/plano.md. */
-enum class Programa(val titulo: String, val descricao: String, @param:DrawableRes val icone: Int) {
-    TERMINAL("Terminal", "Shell real do Android", R.drawable.ic_terminal),
+enum class Programa(
+    val titulo: String,
+    val descricao: String,
+    @param:DrawableRes val icone: Int,
+    val usaTeclado: Boolean = false,
+) {
+    TERMINAL("Terminal", "Shell real do Android", R.drawable.ic_terminal, usaTeclado = true),
     ARQUIVOS("Arquivos", "Pastas e arquivos do X-OS", R.drawable.ic_arquivos),
-    EDITOR("Editor", "Textos, scripts e código", R.drawable.ic_editor),
+    EDITOR("Editor", "Textos, scripts e código", R.drawable.ic_editor, usaTeclado = true),
     MONITOR("Monitor", "Memória, bateria, rede e sensores", R.drawable.ic_monitor),
     PROCESSOS("Processos", "O que o X-OS está executando", R.drawable.ic_processos),
     HISTORICO("Histórico", "Eventos e falhas registrados", R.drawable.ic_historico),
@@ -76,7 +81,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         val id = novaJanela(Programa.TERMINAL)
         // Falha ao carregar o código nativo é Error, não Exception; não pode derrubar o desktop.
         terminais[id] = runCatching {
-            SessaoDeTerminal(pasta, getApplication<Application>().cacheDir, ouvinte(id)).apply {
+            SessaoDeTerminal(explorador.raiz, pasta, getApplication<Application>().cacheDir, ouvinte(id)).apply {
                 iniciar()
                 comando?.let { escrever(it + "\r") }
             }

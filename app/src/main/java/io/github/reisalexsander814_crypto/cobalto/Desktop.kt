@@ -60,6 +60,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
@@ -81,6 +83,17 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) {
     val ativa = sistema.janelas.ativa
     BackHandler(enabled = ativa != null) { ativa?.let { sistema.minimizar(it.id) } }
     BackHandler(enabled = menuAberto) { menuAberto = false }
+
+    val foco = LocalFocusManager.current
+    val teclado = LocalSoftwareKeyboardController.current
+    val precisaDeTeclado = ativa != null && Programa.valueOf(ativa.programa).usaTeclado
+    LaunchedEffect(ativa?.id) {
+        // Sem isto, o texto digitado continuaria indo para a janela de trás.
+        if (!precisaDeTeclado) {
+            foco.clearFocus(force = true)
+            teclado?.hide()
+        }
+    }
 
     Column(
         Modifier

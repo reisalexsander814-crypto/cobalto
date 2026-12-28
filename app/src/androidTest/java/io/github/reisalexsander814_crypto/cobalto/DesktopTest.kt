@@ -138,6 +138,28 @@ class DesktopTest {
         esperar("arquivo criado pelo shell") { File(home, "termo.txt").let { it.exists() && it.readText() == "xterm-256color\n" } }
     }
 
+    @Test fun promptCurtoMostraAPasta() {
+        val id = abrirPeloMenu(Programa.TERMINAL)
+        escrever(id, "mkdir sub; cd sub\r")
+        esperar("prompt curto") { "~/sub $" in textoDoTerminal(id) }
+        assertTrue(textoDoTerminal(id).trimStart().startsWith("~ $"))
+    }
+
+    @Test fun tecladoFechaAoTrocarParaJanelaSemTexto() {
+        fun aberto(): Boolean {
+            var r = false
+            cena.onActivity { a ->
+                r = a.window.decorView.rootWindowInsets.isVisible(android.view.WindowInsets.Type.ime())
+            }
+            return r
+        }
+        val id = abrirPeloMenu(Programa.TERMINAL)
+        compose.onNodeWithTag("terminal-$id").performClick()
+        esperar("teclado abrir") { aberto() }
+        abrirPeloMenu(Programa.MONITOR)
+        esperar("teclado fechar") { !aberto() }
+    }
+
     @Test fun shellQueTerminaNaoDerrubaODesktop() {
         val id = abrirPeloMenu(Programa.TERMINAL)
         escrever(id, "exit 3\r")
@@ -210,6 +232,7 @@ class DesktopTest {
         val nomes = todas.filterIsInstance<Leitura.Disponivel>().map { it.nome }
         assertTrue("$todas", nomes.containsAll(listOf("RAM em uso", "Espaço interno em uso", "Carga", "Conexão", "Uso pelo X-OS")))
         assertTrue(todas.filterIsInstance<Leitura.Disponivel>().all { it.fracao == null || it.fracao!! in 0f..1f })
+        assertFalse("$todas", todas.any { it is Leitura.Disponivel && it.valor.startsWith("0 MHz") })
         assertTrue(grupos.single { it.titulo == "GPU" }.leituras.all { it is Leitura.Indisponivel })
     }
 }

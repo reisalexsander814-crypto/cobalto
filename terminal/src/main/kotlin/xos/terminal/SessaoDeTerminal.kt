@@ -18,7 +18,12 @@ interface OuvinteDoTerminal {
  * Um shell real do Android ligado a um pseudoterminal. O shell é outro processo do sistema:
  * se ele travar ou morrer, o X-OS continua. Usar só na linha principal.
  */
-class SessaoDeTerminal(pastaInicial: File, pastaTemporaria: File, private val ouvinte: OuvinteDoTerminal) {
+class SessaoDeTerminal(
+    casa: File,
+    pastaInicial: File,
+    pastaTemporaria: File,
+    private val ouvinte: OuvinteDoTerminal,
+) {
 
     /** Chamado quando há texto novo; a tela em exibição o define e o limpa ao sair. */
     internal var aoMudar: (() -> Unit)? = null
@@ -28,7 +33,8 @@ class SessaoDeTerminal(pastaInicial: File, pastaTemporaria: File, private val ou
         pastaInicial.path,
         arrayOf("-sh"),
         arrayOf(
-            "HOME=${pastaInicial.path}",
+            "HOME=${casa.path}",
+            "ENV=${prepararInicio(pastaTemporaria).path}",
             "TMPDIR=${pastaTemporaria.path}",
             "PATH=${System.getenv("PATH") ?: "/system/bin"}",
             "TERM=xterm-256color",
@@ -95,5 +101,16 @@ class SessaoDeTerminal(pastaInicial: File, pastaTemporaria: File, private val ou
     companion object {
         const val SHELL = "/system/bin/sh"
         private const val LINHAS_GUARDADAS = 4000
+
+        /** Mantém a configuração do Android e troca só o prompt, que mostraria o caminho inteiro. */
+        private fun prepararInicio(pasta: File) = File(pasta, "inicio-do-shell").apply {
+            writeText(
+                """
+                [ -r /system/etc/mkshrc ] && . /system/etc/mkshrc
+                XOS_TIL='~'
+                PS1='${'$'}{PWD/#${'$'}HOME/${'$'}XOS_TIL} ${'$'} '
+                """.trimIndent() + "\n",
+            )
+        }
     }
 }

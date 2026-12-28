@@ -39,6 +39,8 @@ class MonitorDeHardware(private val contexto: Context) {
 
     private var anterior: Amostra? = null
 
+    private companion object { const val MENOR_FREQUENCIA_KHZ = 10_000L }
+
     @Synchronized
     fun lerTudo(): List<GrupoDeLeituras> {
         val agora = Amostra(
@@ -78,9 +80,11 @@ class MonitorDeHardware(private val contexto: Context) {
         })
         repeat(nucleos) { n ->
             val pasta = "/sys/devices/system/cpu/cpu$n/cpufreq"
-            add(ler("Núcleo $n", "$pasta/scaling_cur_freq") {
+            add(ler("Núcleo $n", "$pasta/scaling_cur_freq", "O aparelho não informou uma frequência válida") {
                 val atual = File(pasta, "scaling_cur_freq").readText().trim().toLong()
                 val maxima = runCatching { File(pasta, "cpuinfo_max_freq").readText().trim().toLong() }.getOrNull()
+                // Emuladores informam valores como 1 kHz. Não são medidas reais.
+                if (atual < MENOR_FREQUENCIA_KHZ) return@ler null
                 val texto = "${atual / 1000} MHz" + (maxima?.let { " de ${it / 1000} MHz" } ?: "")
                 Leitura.Disponivel(
                     "Núcleo $n", texto, "$pasta/scaling_cur_freq",
