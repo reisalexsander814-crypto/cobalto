@@ -26,6 +26,9 @@ jobs:
           git fetch -q --depth 1 "$URL" "$VERSAO" && git checkout -q FETCH_HEAD
           git submodule update --init --recursive --depth 1
           python3 -I "$GITHUB_WORKSPACE/emulador/adaptar.py" /tmp/pc
+          P=app/src/main/assets/container_pattern_common.tzst
+          zstd -q -d "$P" -o /tmp/antes.tar && python3 -I "$GITHUB_WORKSPACE/emulador/enxugar.py" /tmp/antes.tar /tmp/depois.tar
+          zstd -q -19 -T0 -f /tmp/depois.tar -o "$P" && ls -la "$P"
           mkdir -p keystore && cp "$GITHUB_WORKSPACE/app/testes.keystore" keystore/release.jks
           printf 'sdk.dir=%s\nkeystore.password=android\nkey.alias=testes\nkey.password=android\n' "$ANDROID_HOME" > local.properties
       - name: Compilar

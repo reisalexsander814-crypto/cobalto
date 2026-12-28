@@ -6,12 +6,15 @@ Motor de programas do Windows para o X-OS. É um segundo aplicativo (`io.xos.pc`
 
 - Origem: [Winlator Mali 1.2.1](https://github.com/GunaCharanTeja/WinlatorMali), na versão exata de `base.txt`. A compilação baixa o código e aplica `adaptar.py`.
 - Mudanças: nome, ícone, primeiras telas em português, ajuste inicial por chip e memória, e servidor de configurações da comunidade desligado.
+- Fontes grandes em chinês e japonês retiradas do ambiente inicial: ocupavam 68 MB e algumas são proprietárias. Jogos nesses idiomas podem mostrar quadrados no lugar do texto.
 - O Proton é baixado pelo usuário, de repositórios do GitHub, na primeira abertura.
 - Não traz jogos nem o Windows.
 
 ## Licenças
 
 O código principal é MIT. Há partes em LGPL (Wine, vkd3d) e GPL 3 (libadrenotools). Ao distribuir para o público, é obrigatório manter os créditos e oferecer o código-fonte correspondente, incluindo os arquivos desta pasta.
+
+Antes de publicar, ainda é preciso revisar as fontes ocidentais (Arial, Times e outras) e as bibliotecas DirectX da Microsoft que vêm no pacote de origem.
 
 ## Conferido no código de origem
 
