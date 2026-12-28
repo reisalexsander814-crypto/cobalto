@@ -295,7 +295,7 @@ fun TelaDeArquivos(janela: Janela, sistema: Sistema) {
                 )
             }
             // Comandos
-            if (pasta != null && !semAcesso) {
+            if (pasta != null && !semAcesso && !LocalApertado.current) {
                 BarraDeFerramentas(rolar = true) {
                     MenuEmBotao("Novo", R.drawable.ic_nova, "novo", menuDaPasta.take(3))
                     DivisorVertical()

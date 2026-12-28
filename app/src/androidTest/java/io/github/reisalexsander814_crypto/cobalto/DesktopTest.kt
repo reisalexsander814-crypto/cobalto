@@ -602,6 +602,19 @@ class DesktopTest {
         noSistema { it.configuracoes.orientacao = Orientacao.AUTOMATICA }
     }
 
+    @Test fun digitarNoTerminalComOCelularDeitado() {
+        noSistema { it.configuracoes.orientacao = Orientacao.DEITADA }
+        esperar("girar") { compose.waitForIdle(); noSistema { it.area.largura > it.area.altura } }
+        val id = abrirPeloMenu(Programa.TERMINAL)
+        compose.onNodeWithTag("terminal-$id").performClick()
+        Thread.sleep(1_500)
+        compose.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().sendStringSync("echo deitado-ok")
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_ENTER)
+        esperar("comando digitado pelo teclado") { "\ndeitado-ok" in textoDoTerminal(id) }
+        noSistema { it.configuracoes.orientacao = Orientacao.AUTOMATICA }
+    }
+
     @Test fun paineisDaBandejaAbrem() {
         compose.onNodeWithTag("rapido").performClick()
         compose.onNodeWithTag("ajustes-rapidos").assertIsDisplayed()

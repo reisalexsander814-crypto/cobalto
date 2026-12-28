@@ -77,7 +77,10 @@ tocar barra-NAVEGADOR; sleep 12; foto 04-navegador; medir "com o navegador abert
 tocar minimizar-2
 tocar barra-TERMINAL; tocar terminal-3
 digitar 'uname%s-sm'; digitar 'ls%s/sdcard/Documents'
-adb shell input keyevent BACK; sleep 2; foto 05-terminal
+sleep 1; foto 05b-terminal-com-teclado
+# Fecha o teclado só se ele estiver aberto; sem ele, o botão Voltar minimizaria a janela.
+if adb shell dumpsys input_method | grep -q "mInputShown=true"; then adb shell input keyevent BACK; fi
+sleep 2; foto 05-terminal
 tocar barra-ARQUIVOS; teclas O; sleep 1; foto 06-duas-janelas
 tocar menu; tocar menu-CONFIGURACOES; tocar categoria-PERSONALIZACAO; foto 07-configuracoes
 medir "explorador, navegador, terminal e configurações"

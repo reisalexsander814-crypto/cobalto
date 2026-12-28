@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -88,7 +91,7 @@ import xos.janelas.visivelEm
 import kotlin.math.ceil
 import kotlin.math.min
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuracoes.escala / 100f) {
     val ativa = sistema.janelas.ativa
@@ -115,10 +118,12 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuraco
             .semantics { testTagsAsResourceId = true },
     ) {
         val largura = maxWidth.value
-        Column(Modifier.fillMaxSize()) {
+        val apertado = WindowInsets.isImeVisible && maxHeight < 300.dp && ativa != null
+        CompositionLocalProvider(LocalApertado provides apertado) { Column(Modifier.fillMaxSize()) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 val area = Area(maxWidth.value, maxHeight.value)
-                SideEffect { sistema.area = area }
+                // O espaço que sobra com o teclado é passageiro: não serve para posicionar janelas.
+                SideEffect { if (!apertado) sistema.area = area }
                 // Coberta por uma janela maximizada ou pela visão geral, a área de trabalho não precisa gastar bateria.
                 if (ativa?.maximizada != true && !sistema.visaoGeral) AreaDeTrabalho(sistema, area)
                 Janelas(sistema, area)
@@ -136,8 +141,8 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuraco
                 }
                 AvisoRapido(sistema, Modifier.align(Alignment.BottomEnd).zIndex(CAMADA_DOS_PAINEIS + 1))
             }
-            BarraDeTarefas(sistema, largura, aoSair)
-        }
+            if (!apertado) BarraDeTarefas(sistema, largura, aoSair)
+        } }
     }
 
     sistema.colagem?.let { (sessao, texto) ->
@@ -305,8 +310,9 @@ private fun Moldura(
     conteudo: @Composable () -> Unit,
 ) {
     val id = janela.id
-    val lugar = janela.visivelEm(area)
-    val forma = RoundedCornerShape(if (janela.maximizada && celula == null) 0.dp else 9.dp)
+    val cheia = LocalApertado.current && ativa
+    val lugar = if (cheia) Retangulo(0f, 0f, area.largura, area.altura) else janela.visivelEm(area)
+    val forma = RoundedCornerShape(if (cheia || janela.maximizada && celula == null) 0.dp else 9.dp)
     val cores = MaterialTheme.colorScheme
     val animar = sistema.configuracoes.animacoes
     val entrada = remember { Animatable(if (animar) 0f else 1f) }
@@ -346,10 +352,10 @@ private fun Moldura(
             },
     ) {
         Column(Modifier.fillMaxSize()) {
-            BarraDeTitulo(janela, ativa, lugar, area, sistema, aoPrever)
+            if (!cheia) BarraDeTitulo(janela, ativa, lugar, area, sistema, aoPrever)
             Box(Modifier.weight(1f).fillMaxWidth()) { conteudo() }
         }
-        if (!janela.maximizada) Alcas(id, sistema)
+        if (!janela.maximizada && !cheia) Alcas(id, sistema)
     }
 }
 

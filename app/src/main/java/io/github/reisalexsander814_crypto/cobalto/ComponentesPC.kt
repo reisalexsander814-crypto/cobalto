@@ -73,6 +73,9 @@ import androidx.compose.ui.window.PopupProperties
 /** Tamanho da interface em relação ao do Android, como a escala de tela de um computador. */
 val LocalEscala = staticCompositionLocalOf { 1f }
 
+/** Teclado aberto e pouca altura, como no celular deitado: sobra espaço só para o que se digita. */
+val LocalApertado = staticCompositionLocalOf { false }
+
 /** Tudo o que está dentro usa a escala. Menus e diálogos abrem em outra camada e precisam disto de novo. */
 @Composable
 fun NaEscala(escala: Float = LocalEscala.current, conteudo: @Composable () -> Unit) {
@@ -277,6 +280,7 @@ fun CampoPC(
 /** Faixa de abas de documentos, páginas ou sessões. */
 @Composable
 fun FaixaDeAbas(titulos: List<String>, atual: Int, aoEscolher: (Int) -> Unit, aoFechar: (Int) -> Unit, aoAbrir: () -> Unit, nomeDaNova: String) {
+    if (LocalApertado.current) return
     val cores = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().height(36.dp).background(cores.background).padding(start = 4.dp, top = 3.dp),
