@@ -36,7 +36,7 @@ Base: Winlator Mali 1.2.1, de código aberto e feito para chips Mali. O autor en
 
 O motor precisa mirar uma versão antiga do Android. Por isso ficaria em um segundo aplicativo, aberto pelo X-OS.
 
-**Situação:** a adaptação está escrita, mas não foi compilada. Não existe APK do motor.
+**Situação:** compilado como X_os.1. Instala e abre no emulador. Nenhum programa do Windows foi executado ainda.
 
 ## GTA V e FiveM
 
