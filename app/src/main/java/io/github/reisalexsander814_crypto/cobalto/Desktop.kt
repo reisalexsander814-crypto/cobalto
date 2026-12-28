@@ -14,6 +14,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -65,12 +66,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -102,13 +104,15 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuraco
     BackHandler(enabled = sistema.visaoGeral) { sistema.visaoGeral = false }
     BackHandler(enabled = sistema.painel != null) { sistema.painel = null }
 
-    val foco = LocalFocusManager.current
+    val repouso = remember { FocusRequester() }
     val teclado = LocalSoftwareKeyboardController.current
     val precisaDeTeclado = ativa != null && !sistema.visaoGeral && Programa.valueOf(ativa.programa).usaTeclado
     LaunchedEffect(ativa?.id, sistema.visaoGeral) {
         // Sem isto, o texto digitado continuaria indo para a janela de trás.
         if (!precisaDeTeclado) {
-            foco.clearFocus(force = true)
+            // O foco descansa aqui. Solto, a primeira tecla o levaria a um campo e abriria o teclado virtual.
+            // O Explorador guarda o próprio foco, para os atalhos de arquivo funcionarem.
+            if (ativa?.programa != Programa.ARQUIVOS.name || sistema.visaoGeral) repouso.requestFocus()
             teclado?.hide()
         }
     }
@@ -117,6 +121,7 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuraco
         Modifier.fillMaxSize().papelDeParede(sistema.configuracoes).windowInsetsPadding(WindowInsets.displayCutout).imePadding()
             .semantics { testTagsAsResourceId = true },
     ) {
+        Box(Modifier.size(1.dp).focusRequester(repouso).focusable())
         val largura = maxWidth.value
         val apertado = WindowInsets.isImeVisible && maxHeight < 300.dp && ativa != null
         CompositionLocalProvider(LocalApertado provides apertado) { Column(Modifier.fillMaxSize()) {

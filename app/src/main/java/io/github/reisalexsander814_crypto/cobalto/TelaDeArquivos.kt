@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +50,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -96,7 +99,9 @@ private enum class Dialogo { NOVA_PASTA, NOVO_ARQUIVO, RENOMEAR, LIXEIRA, DETALH
 fun TelaDeArquivos(janela: Janela, sistema: Sistema) {
     val ex = sistema.explorador
     val contexto = LocalContext.current
-    val foco = LocalFocusManager.current
+    val painel = remember { FocusRequester() }
+    val naFrente = sistema.janelas.ativa?.id == janela.id && !sistema.visaoGeral
+    LaunchedEffect(naFrente) { if (naFrente) painel.requestFocus() }
     val escopo = rememberCoroutineScope()
     val cores = MaterialTheme.colorScheme
 
@@ -274,7 +279,7 @@ fun TelaDeArquivos(janela: Janela, sistema: Sistema) {
                 else -> return@onKeyEvent false
             }
             true
-        },
+        }.focusRequester(painel).focusable(),
     ) {
         val estreita = maxWidth < 520.dp
         Column(Modifier.fillMaxSize()) {
@@ -320,7 +325,7 @@ fun TelaDeArquivos(janela: Janela, sistema: Sistema) {
                     Modifier.weight(1f).fillMaxHeight().background(cores.background)
                         .pointerInput(destino) {
                             detectTapGestures(
-                                onPress = { foco.clearFocus() },
+                                onPress = { painel.requestFocus() },
                                 onTap = { escolhidos = emptySet() }, onLongPress = { if (pasta != null) menuVazio = it.round() },
                             )
                         }
@@ -338,6 +343,7 @@ fun TelaDeArquivos(janela: Janela, sistema: Sistema) {
                             visiveis, escolhidos, varios, emLista, sistema.transferencia, sistema.configuracoes.abrirComUmToque,
                             pesquisaEm = if (busca.isBlank()) null else destino,
                             aoEscolher = { item, somar ->
+                                painel.requestFocus()
                                 val p = item.arquivo.path
                                 escolhidos = if (somar || varios) { if (p in escolhidos) escolhidos - p else escolhidos + p } else setOf(p)
                             },

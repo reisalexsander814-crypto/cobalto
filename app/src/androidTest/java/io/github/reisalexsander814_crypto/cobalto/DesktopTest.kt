@@ -615,6 +615,30 @@ class DesktopTest {
         noSistema { it.configuracoes.orientacao = Orientacao.AUTOMATICA }
     }
 
+    @Test fun tecladoFisicoCopiaEColaNoExploradorSemAbrirOVirtual() {
+        home.mkdirs()
+        noSistema { s ->
+            s.explorador.salvarTexto(s.explorador.criarArquivo(s.pastaDe(Local.DOCUMENTOS), "a.txt"), "copiar")
+            s.abrirLocal(Local.DOCUMENTOS)
+        }
+        esperarNaTela("item-a.txt")
+        compose.onNodeWithTag("item-a.txt").performClick()
+        compose.waitUntil(3_000) { runCatching { compose.onNodeWithTag("item-a.txt").assertIsSelected() }.isSuccess }
+        fun ctrl(tecla: Int) {
+            val t = android.os.SystemClock.uptimeMillis()
+            listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP).forEach {
+                InstrumentationRegistry.getInstrumentation().sendKeySync(android.view.KeyEvent(t, t, it, tecla, 0, android.view.KeyEvent.META_CTRL_ON))
+            }
+            compose.waitForIdle()
+        }
+        ctrl(android.view.KeyEvent.KEYCODE_C)
+        ctrl(android.view.KeyEvent.KEYCODE_V)
+        esperar("cópia pelo teclado") { File(home, "Documentos/a (2).txt").let { it.exists() && it.readText() == "copiar" } }
+        var virtual = true
+        cena.onActivity { virtual = it.window.decorView.rootWindowInsets.isVisible(android.view.WindowInsets.Type.ime()) }
+        assertFalse("o teclado virtual não deve abrir", virtual)
+    }
+
     @Test fun paineisDaBandejaAbrem() {
         compose.onNodeWithTag("rapido").performClick()
         compose.onNodeWithTag("ajustes-rapidos").assertIsDisplayed()
