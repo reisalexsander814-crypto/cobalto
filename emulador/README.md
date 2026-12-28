@@ -1,4 +1,4 @@
-# X-OS PC
+# X_os.1 (X-OS PC)
 
 Motor de programas do Windows para o X-OS. É um segundo aplicativo (`io.xos.pc`), porque o motor precisa de uma regra antiga do Android (alvo 28) que o X-OS não usa.
 

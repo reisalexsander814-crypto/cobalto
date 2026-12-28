@@ -23,7 +23,7 @@ def trocar(arquivo, *pares):
 # Identidade. O nome curto importa: os caminhos dos sockets do Linux têm limite de tamanho.
 trocar(raiz / "app/build.gradle",
        ('applicationId "com.winlator.mali"', 'applicationId "io.xos.pc"'),
-       ('"app_name", "Winlator Mali"\n', '"app_name", "X-OS PC"\n'),
+       ('"app_name", "Winlator Mali"\n', '"app_name", "X_os.1"\n'),
        ('versionCode 23', 'versionCode 1'),
        ('versionName "1.2.1 Bionic"', 'versionName "0.1.0"'))
 trocar(J / "core/WineUtils.java", ("/com.winlator.cmod/storage", "/io.xos.pc/storage"))
@@ -62,7 +62,7 @@ for nome in ("ic_launcher.xml", "ic_launcher_round.xml"):
 
 # Primeiras telas em português.
 trocar(J / "contents/WineDownloader.java",
-       ('"Welcome to Winlator Mali"', '"Bem-vindo ao X-OS PC"'),
+       ('"Welcome to Winlator Mali"', '"Bem-vindo ao X_os.1"'),
        ('"No Wine or Proton runtimes are installed yet.\\n\\nTo run Windows games with highest performance, download the official Proton 10 runtime:"',
         '"Falta baixar o Proton, que faz os programas do Windows funcionarem. Use o Wi-Fi.\\n\\n" + com.winlator.cmod.core.PerfilDoAparelho.resumo()'),
        ('"Download " + defaultTitle', '"Baixar"'),
