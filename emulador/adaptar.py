@@ -62,6 +62,37 @@ for nome in ("ic_launcher.xml", "ic_launcher_round.xml"):
 
 # Primeiras telas em português.
 trocar(J / "contents/WineDownloader.java",
+       # O original marcava o aviso como visto antes da resposta. Se a tela fosse recriada, ele sumia para sempre.
+       ('        if (sActiveWelcomeDialog != null && sActiveWelcomeDialog.isShowing()) return;',
+        '        if (sActiveWelcomeDialog != null && sActiveWelcomeDialog.isShowing() && sActiveWelcomeDialog.getOwnerActivity() == activity) return;'),
+       ('        sPromptShownThisSession = true;\n        sp.edit().putBoolean("first_wine_prompt_shown", true).apply();\n\n', ''),
+       ('        sActiveWelcomeDialog = builder.create();\n',
+        '        sActiveWelcomeDialog = builder.create();\n        sActiveWelcomeDialog.setOwnerActivity(activity);\n'),
+       ("""            .setOnDismissListener(dialog -> {
+                sActiveWelcomeDialog = null;
+            });""", """            .setCancelable(false);"""),
+       ("""                sActiveWelcomeDialog = null;
+                showDownloadDialog(activity, null);
+            })
+            .setNeutralButton(""", """                sActiveWelcomeDialog = null;
+                sPromptShownThisSession = true;
+                showDownloadDialog(activity, null);
+            })
+            .setNeutralButton("""),
+       ("""                sActiveWelcomeDialog = null;
+                showDownloadDialog(activity, null);
+            })
+            .setNegativeButton(""", """                sActiveWelcomeDialog = null;
+                sPromptShownThisSession = true;
+                showDownloadDialog(activity, null);
+            })
+            .setNegativeButton("""),
+       ("""(dialog, which) -> {
+                sActiveWelcomeDialog = null;
+            })""", """(dialog, which) -> {
+                sActiveWelcomeDialog = null;
+                sPromptShownThisSession = true;
+            })"""),
        ('"Welcome to Winlator Mali"', '"Bem-vindo ao X_os.1"'),
        ('"No Wine or Proton runtimes are installed yet.\\n\\nTo run Windows games with highest performance, download the official Proton 10 runtime:"',
         '"Falta baixar o Proton, que faz os programas do Windows funcionarem. Use o Wi-Fi.\\n\\n" + com.winlator.cmod.core.PerfilDoAparelho.resumo()'),
@@ -69,6 +100,8 @@ trocar(J / "contents/WineDownloader.java",
        ('"Choose from Sources"', '"Escolher a versão"'),
        ('"Later"', '"Depois"'),
        ('"Wine & Proton Downloader"', '"Baixar Wine e Proton"'))
+trocar(J / "ContainersFragment.java",
+       ('"No containers yet\\n\\nTap + above to create one"', '"Nenhum ambiente ainda\\n\\nToque em + para criar o primeiro"'))
 trocar(J / "MainActivity.java",
        ('"All Files Access Required"', '"Acesso aos arquivos"'),
        ('"In order to grant access to additional storage devices such as USB storage device, the All Files Access permission must be granted. Press Okay to grant All Files Access in your Android Settings."',
