@@ -1,0 +1,70 @@
+name: X-OS PC
+on:
+  push:
+    branches: [xos-reconstrucao]
+    paths: ['emulador/**', '.github/workflows/emulador-pc.yml', '.github/testar-pc.sh']
+permissions:
+  contents: read
+jobs:
+  # Compila e executa código de terceiros: só pode ler o repositório.
+  pc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Ativar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Baixar a versão exata do Winlator e adaptar
+        run: |
+          read -r URL VERSAO < emulador/base.txt
+          git init -q /tmp/pc && cd /tmp/pc
+          git fetch -q --depth 1 "$URL" "$VERSAO" && git checkout -q FETCH_HEAD
+          git submodule update --init --recursive --depth 1
+          python3 -I "$GITHUB_WORKSPACE/emulador/adaptar.py" /tmp/pc
+          mkdir -p keystore && cp "$GITHUB_WORKSPACE/app/testes.keystore" keystore/release.jks
+          printf 'sdk.dir=%s\nkeystore.password=android\nkey.alias=testes\nkey.password=android\n' "$ANDROID_HOME" > local.properties
+      - name: Compilar
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0" "cmake;3.22.1" "ndk;29.0.14206865" > /dev/null
+          cd /tmp/pc && chmod +x gradlew && ./gradlew :app:assembleStandardRelease --no-daemon --stacktrace
+          sha256sum app/src/main/assets/imagefs.tzst
+          mkdir -p "$GITHUB_WORKSPACE/saida"
+          mv app/build/outputs/apk/standard/release/*.apk "$GITHUB_WORKSPACE/saida/xos-pc.apk"
+          ls -la "$GITHUB_WORKSPACE/saida"; df -h /
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 8G
+          disable-animations: true
+          script: bash .github/testar-pc.sh saida/xos-pc.apk
+      - if: always()
+        run: mkdir -p saida && cp -r telas saida/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: xos-pc, path: saida, compression-level: 0 }
+  # Só guarda o que foi gerado. Não executa nada do que recebeu.
+  guardar:
+    needs: pc
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: xos-pc, path: saida }
+      - run: |
+          cd saida
+          if [ -f xos-pc.apk ]; then sha256sum xos-pc.apk > sha256.txt; split -b 45M -d xos-pc.apk xos-pc.apk.parte; rm xos-pc.apk; fi
+          echo "Gerado a partir de ${GITHUB_SHA} (compilação e abertura: ${{ needs.pc.result }})" > ORIGEM.txt
+          git init -q -b resultados-pc
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "Resultados de ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" resultados-pc
