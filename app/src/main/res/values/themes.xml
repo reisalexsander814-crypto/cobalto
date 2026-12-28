@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Cobalto" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fundo</item>
+    </style>
+    <color name="fundo">#0A0E14</color>
+</resources>
