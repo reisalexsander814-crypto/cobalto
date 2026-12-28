@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.reisalexsander814_crypto.cobalto"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -39,6 +39,12 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
+    implementation(project(":nucleo"))
+    implementation(project(":janelas"))
+    implementation(project(":arquivos"))
+    implementation(project(":monitor"))
+    implementation(project(":terminal"))
+
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

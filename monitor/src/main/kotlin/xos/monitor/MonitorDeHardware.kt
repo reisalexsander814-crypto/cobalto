@@ -1,0 +1,250 @@
+package xos.monitor
+
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.TrafficStats
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Debug
+import android.os.PowerManager
+import android.os.Process
+import android.os.StatFs
+import android.os.SystemClock
+import xos.nucleo.GrupoDeLeituras
+import xos.nucleo.Leitura
+import xos.nucleo.TempoDeCpu
+import xos.nucleo.formatarBytes
+import xos.nucleo.formatarDecimal
+import xos.nucleo.formatarDuracao
+import xos.nucleo.interpretarTempoDeCpu
+import xos.nucleo.ler
+import xos.nucleo.taxaPorSegundo
+import java.io.File
+
+/**
+ * Lê o aparelho só por fontes que o Android libera a um aplicativo comum. Guarda a amostra
+ * anterior para calcular taxas, por isso cada tela usa a sua própria instância.
+ * Chamar fora da linha principal.
+ */
+class MonitorDeHardware(private val contexto: Context) {
+
+    private class Amostra(
+        val ms: Long, val cpuDoApp: Long, val recebidos: Long, val enviados: Long,
+        val cpuTotal: TempoDeCpu?,
+    )
+
+    private var anterior: Amostra? = null
+
+    @Synchronized
+    fun lerTudo(): List<GrupoDeLeituras> {
+        val agora = Amostra(
+            SystemClock.elapsedRealtime(), Process.getElapsedCpuTime(),
+            TrafficStats.getTotalRxBytes(), TrafficStats.getTotalTxBytes(),
+            runCatching { File("/proc/stat").useLines { interpretarTempoDeCpu(it.first()) } }.getOrNull(),
+        )
+        val antes = anterior
+        anterior = agora
+        return listOf(
+            GrupoDeLeituras("Processador", processador(antes, agora)),
+            GrupoDeLeituras("Memória", memoria()),
+            GrupoDeLeituras("Armazenamento", armazenamento()),
+            GrupoDeLeituras("Bateria", bateria()),
+            GrupoDeLeituras("Temperatura", temperatura()),
+            GrupoDeLeituras("Rede", rede(antes, agora)),
+            GrupoDeLeituras("GPU", gpu()),
+            GrupoDeLeituras("Aparelho", aparelho()),
+        )
+    }
+
+    private fun processador(antes: Amostra?, agora: Amostra): List<Leitura> = buildList {
+        val nucleos = Runtime.getRuntime().availableProcessors()
+        // Desde o Android 8 o sistema nega /proc/stat a aplicativos comuns; onde liberar, usamos.
+        add(ler("Uso total", "/proc/stat", "O Android não permite que aplicativos leiam o uso total da CPU") {
+            val fatia = agora.cpuTotal?.usoDesde(antes?.cpuTotal) ?: return@ler null
+            Leitura.Disponivel("Uso total", "${formatarDecimal(fatia * 100.0)} %", "/proc/stat", fatia)
+        })
+        add(ler("Uso pelo X-OS", "Process.getElapsedCpuTime", "Aguardando a segunda amostra") {
+            antes?.takeIf { agora.ms > it.ms }?.let {
+                val uso = (agora.cpuDoApp - it.cpuDoApp).toFloat() / (agora.ms - it.ms) / nucleos
+                Leitura.Disponivel(
+                    "Uso pelo X-OS", "${formatarDecimal(uso * 100.0)} % da capacidade total",
+                    "Process.getElapsedCpuTime", uso.coerceIn(0f, 1f),
+                )
+            }
+        })
+        repeat(nucleos) { n ->
+            val pasta = "/sys/devices/system/cpu/cpu$n/cpufreq"
+            add(ler("Núcleo $n", "$pasta/scaling_cur_freq") {
+                val atual = File(pasta, "scaling_cur_freq").readText().trim().toLong()
+                val maxima = runCatching { File(pasta, "cpuinfo_max_freq").readText().trim().toLong() }.getOrNull()
+                val texto = "${atual / 1000} MHz" + (maxima?.let { " de ${it / 1000} MHz" } ?: "")
+                Leitura.Disponivel(
+                    "Núcleo $n", texto, "$pasta/scaling_cur_freq",
+                    maxima?.takeIf { it > 0 }?.let { (atual.toFloat() / it).coerceIn(0f, 1f) },
+                )
+            })
+        }
+    }
+
+    private fun memoria(): List<Leitura> {
+        val m = ActivityManager.MemoryInfo()
+        contexto.getSystemService(ActivityManager::class.java).getMemoryInfo(m)
+        val usada = m.totalMem - m.availMem
+        return listOf(
+            Leitura.Disponivel(
+                "RAM em uso", "${formatarBytes(usada)} de ${formatarBytes(m.totalMem)}",
+                "ActivityManager.MemoryInfo", usada.toFloat() / m.totalMem,
+            ),
+            Leitura.Disponivel(
+                "Pressão de memória", if (m.lowMemory) "Alta: o Android pode fechar aplicativos" else "Normal",
+                "ActivityManager.MemoryInfo.lowMemory",
+            ),
+            Leitura.Disponivel("RAM usada pelo X-OS", formatarBytes(Debug.getPss() * 1024), "Debug.getPss"),
+        )
+    }
+
+    private fun armazenamento(): List<Leitura> = listOf(
+        ler("Espaço interno em uso", "StatFs") {
+            val s = StatFs(contexto.filesDir.path)
+            val usado = s.totalBytes - s.availableBytes
+            Leitura.Disponivel(
+                "Espaço interno em uso", "${formatarBytes(usado)} de ${formatarBytes(s.totalBytes)}",
+                "StatFs", usado.toFloat() / s.totalBytes,
+            )
+        },
+    )
+
+    private fun bateria(): List<Leitura> {
+        val origem = "ACTION_BATTERY_CHANGED"
+        val i = contexto.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?: return listOf(Leitura.Indisponivel("Bateria", "O Android não informou o estado", origem))
+        fun campo(chave: String) = i.getIntExtra(chave, -1)
+        return buildList {
+            add(ler("Carga", origem) {
+                val nivel = campo(BatteryManager.EXTRA_LEVEL)
+                val escala = campo(BatteryManager.EXTRA_SCALE)
+                if (nivel < 0 || escala <= 0) null
+                else Leitura.Disponivel("Carga", "${nivel * 100 / escala} %", origem, nivel.toFloat() / escala)
+            })
+            add(ler("Situação", origem) {
+                when (campo(BatteryManager.EXTRA_STATUS)) {
+                    BatteryManager.BATTERY_STATUS_CHARGING -> "Carregando"
+                    BatteryManager.BATTERY_STATUS_DISCHARGING -> "Descarregando"
+                    BatteryManager.BATTERY_STATUS_FULL -> "Cheia"
+                    BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Conectada, sem carregar"
+                    else -> null
+                }?.let { Leitura.Disponivel("Situação", it, origem) }
+            })
+            add(ler("Tensão", origem) {
+                campo(BatteryManager.EXTRA_VOLTAGE).takeIf { it > 0 }
+                    ?.let { Leitura.Disponivel("Tensão", "$it mV", origem) }
+            })
+            add(ler("Saúde informada pelo Android", origem) {
+                when (campo(BatteryManager.EXTRA_HEALTH)) {
+                    BatteryManager.BATTERY_HEALTH_GOOD -> "Boa"
+                    BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Superaquecida"
+                    BatteryManager.BATTERY_HEALTH_DEAD -> "Esgotada"
+                    BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Tensão acima do normal"
+                    BatteryManager.BATTERY_HEALTH_COLD -> "Fria demais"
+                    else -> null
+                }?.let { Leitura.Disponivel("Saúde informada pelo Android", it, origem) }
+            })
+            add(ler("Ciclos de carga", "EXTRA_CYCLE_COUNT", "Disponível só no Android 14 ou superior, se o fabricante informar") {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) null
+                else campo(BatteryManager.EXTRA_CYCLE_COUNT).takeIf { it > 0 }
+                    ?.let { Leitura.Disponivel("Ciclos de carga", "$it", "EXTRA_CYCLE_COUNT") }
+            })
+        }
+    }
+
+    /** Cada temperatura leva o nome do próprio sensor. A da bateria nunca é tratada como a da CPU. */
+    private fun temperatura(): List<Leitura> = buildList {
+        val origem = "ACTION_BATTERY_CHANGED"
+        add(ler("Bateria", origem) {
+            contexto.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                ?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+                ?.takeIf { it != Int.MIN_VALUE }
+                ?.let { Leitura.Disponivel("Bateria", "${formatarDecimal(it / 10.0)} °C", origem) }
+        })
+        val zonas = File("/sys/class/thermal").listFiles { f -> f.name.startsWith("thermal_zone") }.orEmpty()
+            .mapNotNull { z ->
+                runCatching {
+                    val tipo = File(z, "type").readText().trim()
+                    val bruto = File(z, "temp").readText().trim().toLong()
+                    // O kernel usa milésimos de grau. Fora desta faixa o sensor não é confiável.
+                    if (bruto !in 1_000..150_000) null
+                    else Leitura.Disponivel("Sensor $tipo", "${formatarDecimal(bruto / 1000.0)} °C", "${z.path}/temp")
+                }.getOrNull()
+            }
+        if (zonas.isEmpty()) {
+            add(Leitura.Indisponivel(
+                "Processador", "O Android não libera estes sensores para aplicativos neste aparelho",
+                "/sys/class/thermal",
+            ))
+        } else {
+            addAll(zonas)
+        }
+        add(ler("Limitação por calor", "PowerManager.currentThermalStatus") {
+            val texto = when (contexto.getSystemService(PowerManager::class.java).currentThermalStatus) {
+                PowerManager.THERMAL_STATUS_NONE -> "Nenhuma"
+                PowerManager.THERMAL_STATUS_LIGHT -> "Leve"
+                PowerManager.THERMAL_STATUS_MODERATE -> "Moderada"
+                PowerManager.THERMAL_STATUS_SEVERE -> "Severa"
+                else -> "Crítica"
+            }
+            Leitura.Disponivel("Limitação por calor", texto, "PowerManager.currentThermalStatus")
+        })
+    }
+
+    private fun rede(antes: Amostra?, agora: Amostra): List<Leitura> = buildList {
+        add(ler("Conexão", "ConnectivityManager") {
+            val cm = contexto.getSystemService(ConnectivityManager::class.java)
+            val c = cm.getNetworkCapabilities(cm.activeNetwork)
+            val texto = when {
+                c == null -> "Sem conexão"
+                c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Dados móveis"
+                c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Cabo"
+                else -> "Outra"
+            }
+            val internet = when {
+                c == null -> ""
+                c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) -> ", com internet"
+                else -> ", internet não confirmada"
+            }
+            Leitura.Disponivel("Conexão", texto + internet, "ConnectivityManager")
+        })
+        fun velocidade(nome: String, origem: String, de: Long?, ate: Long) =
+            ler(nome, origem, "Aguardando a segunda amostra") {
+                if (de == null || ate < 0) null
+                else taxaPorSegundo(de, ate, agora.ms - antes!!.ms)
+                    ?.let { Leitura.Disponivel(nome, "${formatarBytes(it)}/s", origem) }
+            }
+        add(velocidade("Recebendo", "TrafficStats.getTotalRxBytes", antes?.recebidos, agora.recebidos))
+        add(velocidade("Enviando", "TrafficStats.getTotalTxBytes", antes?.enviados, agora.enviados))
+    }
+
+    private fun gpu(): List<Leitura> = listOf(
+        Leitura.Indisponivel(
+            "Uso, frequência e temperatura", "O Android não oferece essa informação a aplicativos", "sem API pública",
+        ),
+    )
+
+    private fun aparelho(): List<Leitura> = buildList {
+        add(Leitura.Disponivel("Modelo", "${Build.MANUFACTURER} ${Build.MODEL}", "Build.MODEL"))
+        add(Leitura.Disponivel("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", "Build.VERSION"))
+        add(ler("Processador", "Build.SOC_MODEL", "Disponível só no Android 12 ou superior") {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || Build.SOC_MODEL == Build.UNKNOWN) null
+            else Leitura.Disponivel("Processador", "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}", "Build.SOC_MODEL")
+        })
+        add(Leitura.Disponivel("Arquitetura", Build.SUPPORTED_ABIS.joinToString(), "Build.SUPPORTED_ABIS"))
+        add(Leitura.Disponivel("Correção de segurança", Build.VERSION.SECURITY_PATCH, "Build.VERSION.SECURITY_PATCH"))
+        add(Leitura.Disponivel(
+            "Ligado há", formatarDuracao(SystemClock.elapsedRealtime() / 1000), "SystemClock.elapsedRealtime",
+        ))
+    }
+}

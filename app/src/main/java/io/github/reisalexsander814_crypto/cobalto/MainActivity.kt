@@ -1,21 +1,31 @@
 package io.github.reisalexsander814_crypto.cobalto
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : ComponentActivity() {
 
+    val sistema: Sistema by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ocultarBarras()
         setContent {
-            CobaltoTheme { Ambiente(aoSair = ::sair) }
+            val manterLigada = sistema.configuracoes.manterTelaLigada
+            SideEffect {
+                if (manterLigada) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            CobaltoTheme { Desktop(sistema, aoSair = ::sair) }
         }
     }
 
@@ -33,6 +43,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Devolve o Android e tira o Cobalto dos recentes. Ainda não há processos filhos. */
-    private fun sair() = finishAndRemoveTask()
+    /** Encerra os shells, guarda o que não foi salvo e devolve o Android. */
+    private fun sair() {
+        sistema.encerrarTudo()
+        finishAndRemoveTask()
+    }
 }
