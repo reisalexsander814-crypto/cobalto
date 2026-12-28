@@ -28,7 +28,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xos.arquivos.Explorador
+import xos.arquivos.Lixeira
 import xos.janelas.Area
+import xos.janelas.Encaixe
 import xos.janelas.EstadoDasJanelas
 import xos.janelas.Janela
 import xos.janelas.gravar
@@ -42,28 +44,58 @@ import xos.terminal.OuvinteDoTerminal
 import xos.terminal.SessaoDeTerminal
 import java.io.File
 
+enum class Categoria(val titulo: String) { ACESSORIOS("Acessórios"), INTERNET("Internet"), MULTIMIDIA("Multimídia"), SISTEMA("Sistema") }
+
 /** Só entram aqui programas que funcionam. O que está em desenvolvimento fica em docs/arquitetura.md. */
 enum class Programa(
     val titulo: String,
-    val descricao: String,
     @param:DrawableRes val icone: Int,
+    val categoria: Categoria,
     val usaTeclado: Boolean = false,
     /** Mostra sempre a mesma coisa, então uma janela basta. */
     val unico: Boolean = false,
 ) {
-    TERMINAL("Terminal", "Shell real do Android", R.drawable.ic_terminal, usaTeclado = true),
-    ARQUIVOS("Arquivos", "Pastas do X-OS e do celular", R.drawable.ic_arquivos),
-    NAVEGADOR("Navegador", "Páginas da web", R.drawable.ic_navegador, usaTeclado = true),
-    EDITOR("Editor", "Textos, scripts e código", R.drawable.ic_editor, usaTeclado = true),
-    DOWNLOADS("Downloads", "Arquivos baixados", R.drawable.ic_downloads, unico = true),
-    VISUALIZADOR("Visualizador", "Imagens e PDF", R.drawable.ic_visualizador),
-    MIDIA("Mídia", "Áudio e vídeo", R.drawable.ic_midia),
-    CALCULADORA("Calculadora", "Contas exatas", R.drawable.ic_calculadora),
-    APLICATIVOS("Aplicativos", "O que está instalado no celular", R.drawable.ic_aplicativos, unico = true),
-    MONITOR("Monitor", "Memória, bateria, rede e sensores", R.drawable.ic_monitor, unico = true),
-    PROCESSOS("Processos", "O que o X-OS está executando", R.drawable.ic_processos, unico = true),
-    HISTORICO("Histórico", "Eventos e falhas registrados", R.drawable.ic_historico, unico = true),
-    CONFIGURACOES("Ajustes", "Aparência, permissões e atalhos", R.drawable.ic_configuracoes, unico = true),
+    ARQUIVOS("Explorador", R.drawable.pc_explorador, Categoria.ACESSORIOS, usaTeclado = true),
+    NAVEGADOR("Navegador", R.drawable.pc_navegador, Categoria.INTERNET, usaTeclado = true),
+    TERMINAL("Terminal", R.drawable.pc_terminal, Categoria.SISTEMA, usaTeclado = true),
+    EDITOR("Editor", R.drawable.pc_editor, Categoria.ACESSORIOS, usaTeclado = true),
+    DOWNLOADS("Downloads", R.drawable.pc_downloads, Categoria.INTERNET, usaTeclado = true, unico = true),
+    VISUALIZADOR("Visualizador", R.drawable.pc_visualizador, Categoria.MULTIMIDIA),
+    MIDIA("Reprodutor", R.drawable.pc_midia, Categoria.MULTIMIDIA),
+    CALCULADORA("Calculadora", R.drawable.pc_calculadora, Categoria.ACESSORIOS),
+    APLICATIVOS("Aplicativos", R.drawable.pc_aplicativos, Categoria.SISTEMA, usaTeclado = true, unico = true),
+    MONITOR("Desempenho", R.drawable.pc_monitor, Categoria.SISTEMA, unico = true),
+    PROCESSOS("Processos", R.drawable.pc_processos, Categoria.SISTEMA, unico = true),
+    HISTORICO("Histórico", R.drawable.pc_historico, Categoria.SISTEMA, unico = true),
+    CONFIGURACOES("Configurações", R.drawable.pc_configuracoes, Categoria.SISTEMA, unico = true),
+}
+
+/** Lugares fixos do computador. Os que têm [pasta] ficam na pasta pessoal do X-OS. */
+enum class Local(val chave: String, val titulo: String, @param:DrawableRes val icone: Int, val pasta: String? = null) {
+    COMPUTADOR("@pc", "Este Computador", R.drawable.pc_pc),
+    LIXEIRA("@lixeira", "Lixeira", R.drawable.pc_lixeira),
+    MESA("@mesa", "Área de Trabalho", R.drawable.pc_pasta, "Área de Trabalho"),
+    DOWNLOADS("@downloads", "Downloads", R.drawable.pc_pasta_downloads, "Downloads"),
+    DOCUMENTOS("@documentos", "Documentos", R.drawable.pc_pasta_documentos, "Documentos"),
+    IMAGENS("@imagens", "Imagens", R.drawable.pc_pasta_imagens, "Imagens"),
+    VIDEOS("@videos", "Vídeos", R.drawable.pc_pasta_videos, "Vídeos"),
+    MUSICAS("@musicas", "Músicas", R.drawable.pc_pasta_musica, "Músicas"),
+}
+
+/** Sessões de terminal em abas de uma mesma janela. */
+class GrupoDeTerminais {
+    class Aba(val id: Int, val sessao: Result<SessaoDeTerminal>)
+
+    val abas = mutableStateListOf<Aba>()
+    var atual by mutableIntStateOf(0)
+    val sessao: Result<SessaoDeTerminal>? get() = abas.getOrNull(atual)?.sessao
+}
+
+/** Páginas em abas de uma mesma janela do navegador. */
+class GrupoDePaginas {
+    val abas = mutableStateListOf<AbaDoNavegador>()
+    var atual by mutableIntStateOf(0)
+    val pagina: AbaDoNavegador? get() = abas.getOrNull(atual)
 }
 
 /** Texto aberto em uma janela do editor. */
@@ -79,9 +111,12 @@ data class AppInstalado(val componente: ComponentName, val nome: String, val ico
     val chave: String get() = componente.flattenToString()
 }
 
+/** Itens esperando para serem colados. */
+data class Transferencia(val arquivos: List<File>, val recortar: Boolean)
+
 data class Aviso(val id: Int, val titulo: String, val texto: String, val instante: Long, val aoTocar: (() -> Unit)? = null)
 
-enum class Painel { MENU, AVISOS }
+enum class Painel { MENU, RAPIDO, AGENDA }
 
 /**
  * Dono do estado do desktop. Vive mais que a tela, por isso janelas, shells e textos continuam
@@ -104,54 +139,123 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     /** Janela com texto não salvo que a pessoa tentou fechar. */
     var confirmandoFechar by mutableStateOf<Int?>(null)
 
+    var confirmandoEsvaziar by mutableStateOf(false)
+
+    /** Categoria aberta nas Configurações. */
+    var categoria by mutableStateOf("SISTEMA")
+
     /** Texto de várias linhas esperando a confirmação antes de ir para um terminal. */
-    var colagem by mutableStateOf<Pair<Int, String>?>(null)
+    var colagem by mutableStateOf<Pair<SessaoDeTerminal, String>?>(null)
 
     /** Muda a cada operação em arquivos, para que as janelas abertas se atualizem. */
     var versaoDosArquivos by mutableIntStateOf(0)
         private set
 
-    val terminais = mutableStateMapOf<Int, Result<SessaoDeTerminal>>()
+    /** Recortados ou copiados no explorador, comuns a todas as janelas. */
+    var transferencia by mutableStateOf<Transferencia?>(null)
+
+    /** Mostra todas as janelas em miniatura. */
+    var visaoGeral by mutableStateOf(false)
+
+    val terminais = mutableStateMapOf<Int, GrupoDeTerminais>()
     val documentos = mutableStateMapOf<Int, Documento>()
-    val abas = mutableStateMapOf<Int, AbaDoNavegador>()
+    val paginas = mutableStateMapOf<Int, GrupoDePaginas>()
+    val web = DadosDoNavegador(app)
     val reprodutores = mutableStateMapOf<Int, Reprodutor>()
     val downloads = GerenciadorDeDownloads(viewModelScope, explorador, ::aoMudarDownload)
 
     val avisos = mutableStateListOf<Aviso>()
     var avisosNovos by mutableIntStateOf(0)
     private var proximoAviso = 1
+    private var proximoTerminal = 1
 
     var aplicativos by mutableStateOf<List<AppInstalado>>(emptyList())
         private set
 
     private val sessao = SessaoSalva(File(app.filesDir, "sessao"))
 
-    init { recuperarSessao() }
+    init {
+        Local.entries.forEach { l -> l.pasta?.let { File(explorador.raiz, it).mkdirs() } }
+        recuperarSessao()
+    }
 
     // region Janelas
 
     fun abrir(programa: Programa) {
         painel = null
+        lembrar(programa.name)
         val aberta = if (programa.unico) janelas.janelas.find { it.programa == programa.name } else null
         when {
             aberta != null -> focar(aberta.id)
             programa == Programa.TERMINAL -> abrirTerminal()
             programa == Programa.EDITOR -> documentos[novaJanela(programa, "Sem título")] = Documento(null, "")
             programa == Programa.NAVEGADOR -> abrirPagina(PAGINA_INICIAL)
+            programa == Programa.ARQUIVOS -> abrirLocal(Local.COMPUTADOR)
             else -> novaJanela(programa)
         }
     }
 
-    fun abrirPagina(url: String) {
-        val id = novaJanela(Programa.NAVEGADOR, argumento = url)
-        abas[id] = novaAba(id, url)
+    fun pastaDe(local: Local): File = local.pasta?.let { File(explorador.raiz, it) } ?: explorador.raiz
+
+    fun abrirLocal(local: Local) = abrirNoExplorador(if (local.pasta == null) local.chave else pastaDe(local).path, local.titulo)
+
+    /** O destino é um caminho ou a chave de um [Local] especial. */
+    fun abrirNoExplorador(destino: String, titulo: String) {
+        painel = null
+        novaJanela(Programa.ARQUIVOS, titulo, destino)
     }
 
-    fun abrirTerminal(pasta: File = explorador.raiz, comando: String? = null) =
-        iniciarTerminal(novaJanela(Programa.TERMINAL, argumento = pasta.path), pasta, comando)
+    fun mostrarNoExplorador(id: Int, destino: String, titulo: String) {
+        janelas = janelas.renomear(id, titulo).mudarArgumento(id, destino)
+    }
+
+    fun abrirPagina(url: String) {
+        val id = novaJanela(Programa.NAVEGADOR, argumento = url)
+        paginas[id] = GrupoDePaginas().apply { abas += novaAba(id, url) }
+    }
+
+    fun novaPagina(id: Int, url: String = PAGINA_INICIAL) {
+        val g = paginas[id] ?: return
+        g.abas += novaAba(id, url)
+        escolherPagina(id, g.abas.lastIndex)
+    }
+
+    fun escolherPagina(id: Int, indice: Int) {
+        val g = paginas[id] ?: return
+        if (indice != g.atual) g.pagina?.esconder()
+        g.atual = indice
+        g.pagina?.let { aoNavegar(id, it) }
+    }
+
+    fun fecharPagina(id: Int, indice: Int) {
+        val g = paginas[id] ?: return
+        if (g.abas.size == 1) return fechar(id)
+        g.abas.removeAt(indice).destruir()
+        escolherPagina(id, (if (indice < g.atual) g.atual - 1 else g.atual).coerceAtMost(g.abas.lastIndex))
+    }
+
+    fun abrirTerminal(pasta: File = explorador.raiz, comando: String? = null) {
+        val id = novaJanela(Programa.TERMINAL, argumento = pasta.path)
+        terminais[id] = GrupoDeTerminais()
+        novoTerminal(id, pasta, comando)
+    }
+
+    fun fecharTerminal(id: Int, indice: Int) {
+        val g = terminais[id] ?: return
+        if (g.abas.size == 1) return fechar(id)
+        g.abas.removeAt(indice).sessao.getOrNull()?.encerrar()
+        g.atual = (if (indice < g.atual) g.atual - 1 else g.atual).coerceAtMost(g.abas.lastIndex)
+        atualizarServico()
+    }
 
     /** Escolhe o programa pelo tipo do arquivo. */
-    fun abrirArquivo(arquivo: File) = when (tipoDe(arquivo.name).substringBefore('/')) {
+    fun abrirArquivo(arquivo: File) {
+        painel = null
+        abrirPeloTipo(arquivo)
+        lembrar(arquivo.path)
+    }
+
+    private fun abrirPeloTipo(arquivo: File) = when (tipoDe(arquivo.name).substringBefore('/')) {
         "image" -> abrirNoVisualizador(arquivo.path, arquivo.name)
         "audio", "video" -> abrirMidia(arquivo.path, arquivo.name)
         else -> if (arquivo.extension.lowercase() == "pdf") abrirNoVisualizador(arquivo.path, arquivo.name) else abrirNoEditor(arquivo)
@@ -189,11 +293,58 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         abrirTerminal(arquivo.parentFile ?: explorador.raiz, "sh ${entreAspas(arquivo.path)}")
     }
 
+    fun abrirConfiguracoes(qual: String) {
+        categoria = qual
+        abrir(Programa.CONFIGURACOES)
+    }
+
+    /** Copia ou move o que está na área de transferência. Chamar fora da linha principal. */
+    fun colarEm(pasta: File) {
+        val t = transferencia ?: return
+        if (t.recortar) transferencia = null
+        t.arquivos.forEach { f ->
+            when {
+                !t.recortar -> explorador.copiar(f, pasta)
+                f.parentFile != pasta -> explorador.mover(f, pasta)
+            }
+        }
+    }
+
+    fun esvaziarLixeira() {
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { lixeiras().forEach { it.esvaziar() } } }
+            r.onFailure { avisar("Lixeira", "Nem tudo foi apagado: ${it.message}") }
+            avisarMudancaNosArquivos()
+        }
+    }
+
+    private fun lembrar(chave: String) {
+        configuracoes.recentes = (listOf(chave) + (configuracoes.recentes - chave)).take(8)
+    }
+
+    fun lixeiraDe(arquivo: File) = Lixeira(explorador, explorador.raizDe(arquivo))
+
+    /** Uma lixeira na pasta do X-OS e, com permissão, outra na memória do celular. */
+    fun lixeiras(): List<Lixeira> = listOf(explorador.raiz, memoriaDoCelular)
+        .filter { it == explorador.raiz || Environment.isExternalStorageManager() }.map { Lixeira(explorador, it) }
+
     fun avisarMudancaNosArquivos() { versaoDosArquivos++ }
 
-    fun focar(id: Int) { janelas = janelas.focar(id) }
+    fun focar(id: Int) { visaoGeral = false; janelas = janelas.focar(id) }
+    fun encaixar(id: Int, onde: Encaixe) { janelas = janelas.encaixar(id, onde, area) }
+
+    /** Arrastar uma janela maximizada a solta sob o ponteiro, no tamanho que tinha antes. */
+    fun soltarMaximizada(id: Int, x: Float) {
+        val j = janelas.janelas.find { it.id == id && it.maximizada } ?: return
+        janelas = janelas.alternarMaximizada(id)
+        mover(id, x - j.posicao.largura / 2 - j.posicao.x, -j.posicao.y)
+    }
+
+    fun alternarVisaoGeral() { painel = null; visaoGeral = !visaoGeral && janelas.janelas.isNotEmpty() }
+
+    fun fecharPrograma(programa: Programa) = janelas.janelas.filter { it.programa == programa.name }.forEach { pedirFechar(it.id) }
     fun alternarMaximizada(id: Int) { janelas = janelas.alternarMaximizada(id) }
-    fun alternarPelaBarra(id: Int) { painel = null; janelas = janelas.alternarPelaBarra(id); aoEsconderJanelas() }
+    fun alternarPelaBarra(id: Int) { painel = null; visaoGeral = false; janelas = janelas.alternarPelaBarra(id); aoEsconderJanelas() }
     fun minimizar(id: Int) { janelas = janelas.minimizar(id); aoEsconderJanelas() }
     fun mostrarAreaDeTrabalho() { painel = null; janelas = janelas.minimizarTodas(); aoEsconderJanelas() }
     fun organizar() { painel = null; janelas = janelas.organizar(area); aoEsconderJanelas() }
@@ -212,9 +363,10 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     fun fechar(id: Int) {
         confirmandoFechar = null
         janelas = janelas.fechar(id)
-        terminais.remove(id)?.getOrNull()?.encerrar()
+        terminais.remove(id)?.abas?.forEach { it.sessao.getOrNull()?.encerrar() }
         documentos.remove(id)
-        abas.remove(id)?.destruir()
+        paginas.remove(id)?.abas?.forEach { it.destruir() }
+        if (janelas.janelas.isEmpty()) visaoGeral = false
         reprodutores.remove(id)?.fechar()
         atualizarServico()
     }
@@ -232,13 +384,9 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     private fun novaAba(id: Int, url: String): AbaDoNavegador = AbaDoNavegador(
         url,
-        aoNavegar = { endereco, titulo ->
-            // Mudar o estado das janelas a cada evento da página redesenharia o desktop à toa.
-            val atual = janelas.janelas.find { it.id == id }
-            val nome = titulo.ifBlank { Programa.NAVEGADOR.titulo }
-            if (atual != null && (atual.titulo != nome || atual.argumento != endereco)) {
-                janelas = janelas.renomear(id, nome).mudarArgumento(id, endereco)
-            }
+        aoNavegar = { aba ->
+            web.visitar(aba.titulo, aba.url)
+            if (paginas[id]?.pagina === aba) aoNavegar(id, aba)
         },
         aoBaixar = { pedido ->
             downloads.iniciar(pedido)
@@ -246,19 +394,33 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         },
     )
 
-    private fun iniciarTerminal(id: Int, pasta: File, comando: String? = null) {
+    /** O título da janela acompanha a aba da frente. Só muda o estado se algo mudou mesmo. */
+    private fun aoNavegar(id: Int, aba: AbaDoNavegador) {
+        val atual = janelas.janelas.find { it.id == id } ?: return
+        val nome = aba.titulo.ifBlank { Programa.NAVEGADOR.titulo }
+        val enderecos = paginas[id]?.abas?.joinToString("\n") { it.url } ?: aba.url
+        if (atual.titulo != nome || atual.argumento != enderecos) {
+            janelas = janelas.renomear(id, nome).mudarArgumento(id, enderecos)
+        }
+    }
+
+    fun novoTerminal(id: Int, pasta: File = explorador.raiz, comando: String? = null) {
+        val grupo = terminais[id] ?: return
+        val aba = proximoTerminal++
         // Falha ao carregar o código nativo é Error, não Exception; não pode derrubar o desktop.
-        terminais[id] = runCatching {
-            SessaoDeTerminal(explorador.raiz, pasta, contexto.cacheDir, ouvinte(id)).apply {
+        val sessao = runCatching {
+            SessaoDeTerminal(explorador.raiz, pasta, contexto.cacheDir, ouvinte(id, aba)).apply {
                 iniciar()
                 comando?.let { escrever(it + "\r") }
             }
         }.onFailure { historico.registrar(Nivel.ERRO, "Terminal", "Não abriu: $it") }
             .onSuccess { historico.registrar(Nivel.INFO, "Terminal", "Shell iniciado (processo ${it.pid})") }
+        grupo.abas += GrupoDeTerminais.Aba(aba, sessao)
+        grupo.atual = grupo.abas.lastIndex
         atualizarServico()
     }
 
-    private fun aoEsconderJanelas() = janelas.janelas.filter { it.minimizada }.forEach { abas[it.id]?.esconder() }
+    private fun aoEsconderJanelas() = janelas.janelas.filter { it.minimizada }.forEach { paginas[it.id]?.pagina?.esconder() }
 
     // endregion
     // region Avisos
@@ -271,7 +433,8 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     fun alternarPainel(qual: Painel) {
         painel = if (painel == qual) null else qual
-        if (painel == Painel.AVISOS) avisosNovos = 0
+        visaoGeral = false
+        if (painel == Painel.AGENDA) avisosNovos = 0
         if (painel == Painel.MENU) carregarAplicativos()
     }
 
@@ -330,7 +493,8 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     /** Descarta o que dá para refazer: páginas em janelas minimizadas e ícones. */
     fun liberarMemoria() {
-        janelas.janelas.filter { it.minimizada }.forEach { abas[it.id]?.descartar() }
+        janelas.janelas.filter { it.minimizada }.forEach { j -> paginas[j.id]?.abas?.forEach { it.descartar() } }
+        paginas.values.forEach { g -> g.abas.forEach { if (it !== g.pagina) it.descartar() } }
         if (painel != Painel.MENU) aplicativos = emptyList()
         historico.registrar(Nivel.AVISO, "Memória", "O Android pediu memória; páginas minimizadas foram descartadas")
     }
@@ -357,10 +521,10 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         documentos.values.filter { it.alterado }.forEach { guardarRascunho(it.arquivo?.name ?: "Sem título.txt", it.texto) }
         documentos.clear()
         downloads.cancelarTodos()
-        terminais.values.forEach { it.getOrNull()?.encerrar() }
+        terminais.values.forEach { g -> g.abas.forEach { it.sessao.getOrNull()?.encerrar() } }
         terminais.clear()
-        abas.values.forEach { it.destruir() }
-        abas.clear()
+        paginas.values.forEach { g -> g.abas.forEach { it.destruir() } }
+        paginas.clear()
         reprodutores.values.forEach { it.fechar() }
         reprodutores.clear()
         janelas = EstadoDasJanelas()
@@ -370,7 +534,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() = encerrarTudo()
 
-    private fun terminaisAtivos() = terminais.values.count { it.getOrNull()?.executando == true }
+    private fun terminaisAtivos() = terminais.values.sumOf { g -> g.abas.count { it.sessao.getOrNull()?.executando == true } }
 
     private fun guardarRascunho(nome: String, texto: String) {
         runCatching {
@@ -406,8 +570,13 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     private fun recuperar(j: Janela, texto: String?): Boolean {
         val argumento = j.argumento
         when (Programa.valueOf(j.programa)) {
-            Programa.TERMINAL -> iniciarTerminal(j.id, argumento?.let(::File)?.takeIf { it.isDirectory } ?: explorador.raiz)
-            Programa.NAVEGADOR -> (argumento ?: PAGINA_INICIAL).let { abas[j.id] = novaAba(j.id, it) }
+            Programa.TERMINAL -> {
+                terminais[j.id] = GrupoDeTerminais()
+                novoTerminal(j.id, argumento?.let(::File)?.takeIf { it.isDirectory } ?: explorador.raiz)
+            }
+            Programa.NAVEGADOR -> paginas[j.id] = GrupoDePaginas().apply {
+                (argumento ?: PAGINA_INICIAL).lines().take(MAXIMO_DE_ABAS_RECUPERADAS).forEach { abas += novaAba(j.id, it) }
+            }
             Programa.MIDIA -> return argumento == null
             Programa.EDITOR -> {
                 val arquivo = argumento?.let(::File)
@@ -438,14 +607,13 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     // endregion
 
-    private fun ouvinte(id: Int) = object : OuvinteDoTerminal {
+    private fun ouvinte(id: Int, aba: Int) = object : OuvinteDoTerminal {
         private val transferencia = contexto.getSystemService(ClipboardManager::class.java)
 
         override fun aoTerminar(codigo: Int) {
             // Fechar a janela já encerra o shell; só interessa quando ele termina sozinho.
-            if (id in terminais) {
+            if (terminais[id]?.abas?.any { it.id == aba } == true) {
                 historico.registrar(Nivel.INFO, "Terminal", "Shell terminou com código $codigo")
-                janelas = janelas.renomear(id, "Terminal (encerrado)")
                 atualizarServico()
             }
         }
@@ -456,13 +624,14 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         override fun aoPedirColagem(): String? {
             val texto = transferencia.primaryClip?.getItemAt(0)?.coerceToText(contexto)?.toString() ?: return null
             if ('\n' !in texto.trimEnd('\n') && !texto.endsWith('\n')) return texto
-            colagem = id to texto
+            colagem = terminais[id]?.abas?.find { it.id == aba }?.sessao?.getOrNull()?.let { it to texto }
             return null
         }
     }
 
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
+        private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
 
         fun tipoDe(nome: String): String =
             MimeTypeMap.getSingleton().getMimeTypeFromExtension(nome.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"

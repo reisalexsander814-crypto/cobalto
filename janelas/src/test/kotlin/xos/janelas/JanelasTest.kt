@@ -107,4 +107,32 @@ class JanelasTest {
         assertEquals(EstadoDasJanelas(), lerJanelas(""))
         assertEquals(1, lerJanelas("lixo\n1\t2\n" + EstadoDasJanelas().abrir("a", "A", celular).gravar() + "\n%%%").janelas.size)
     }
+
+    @Test fun iconesNuncaSeSobrepoem() {
+        val chaves = (1..12).map { "i$it" }
+        val escolhidas = mapOf("i5" to Casa(0, 0), "i6" to Casa(0, 0), "i7" to Casa(9, 9), "i8" to Casa(1, 1))
+        val g = distribuirIcones(chaves, escolhidas, 3, 5)
+        assertEquals(12, g.values.toSet().size)
+        assertEquals(Casa(0, 0), g["i5"])
+        assertEquals(Casa(1, 1), g["i8"])
+        assertEquals(Casa(0, 1), g["i1"])
+        assertEquals(20, distribuirIcones((1..20).map { "$it" }, emptyMap(), 1, 3).values.toSet().size)
+        assertEquals(1, distribuirIcones(listOf("a"), emptyMap(), 0, 0).size)
+    }
+
+    @Test fun encaixeNasBordas() {
+        val deitada = Area(800f, 360f)
+        assertEquals(Encaixe.PRIMEIRA_METADE, Encaixe.aoSoltarEm(5f, 200f, deitada))
+        assertEquals(Encaixe.SEGUNDA_METADE, Encaixe.aoSoltarEm(790f, 200f, deitada))
+        assertEquals(Encaixe.INTEIRA, Encaixe.aoSoltarEm(400f, 3f, deitada))
+        assertNull(Encaixe.aoSoltarEm(400f, 200f, deitada))
+        val e = tres().encaixar(1, Encaixe.PRIMEIRA_METADE, deitada).encaixar(2, Encaixe.SEGUNDA_METADE, deitada)
+        val a = e.janelas.first { it.id == 1 }.visivelEm(deitada)
+        val b = e.janelas.first { it.id == 2 }.visivelEm(deitada)
+        assertEquals(b.x, a.x + a.largura)
+        assertEquals(800f, a.largura + b.largura)
+        assertEquals(2, e.ativa?.id)
+        assertTrue(e.encaixar(1, Encaixe.INTEIRA, celular).ativa!!.maximizada)
+        assertEquals(400f, Encaixe.SEGUNDA_METADE.em(celular).y)
+    }
 }

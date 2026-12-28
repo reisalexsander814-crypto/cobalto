@@ -2,6 +2,7 @@ package io.github.reisalexsander814_crypto.cobalto
 
 import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -33,6 +34,19 @@ class MainActivity : ComponentActivity() {
             SideEffect {
                 if (manterLigada) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            val brilho = c.brilho
+            val orientacao = c.orientacao
+            SideEffect {
+                // Vale só para esta janela: ao sair, o Android volta ao brilho e à rotação da pessoa.
+                window.attributes = window.attributes.apply {
+                    screenBrightness = if (brilho < 0) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else brilho.coerceIn(0.02f, 1f)
+                }
+                requestedOrientation = when (orientacao) {
+                    Orientacao.AUTOMATICA -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    Orientacao.DEITADA -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    Orientacao.EM_PE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                }
             }
             CobaltoTheme(c.modo, c.destaque) { Desktop(sistema, aoSair = ::sair) }
         }
@@ -100,6 +114,8 @@ enum class Atalho(val teclas: String, val descricao: String, val tecla: Int, val
     PROXIMA("Ctrl+Alt+→", "Próxima janela", KeyEvent.KEYCODE_DPAD_RIGHT, { it.proximaJanela() }),
     MAXIMIZAR("Ctrl+Alt+↑", "Maximizar ou restaurar", KeyEvent.KEYCODE_DPAD_UP, { s -> s.janelas.ativa?.let { s.alternarMaximizada(it.id) } }),
     MINIMIZAR("Ctrl+Alt+↓", "Minimizar", KeyEvent.KEYCODE_DPAD_DOWN, { s -> s.janelas.ativa?.let { s.minimizar(it.id) } }),
+    VISAO("Ctrl+Alt+V", "Visão geral das janelas", KeyEvent.KEYCODE_V, { it.alternarVisaoGeral() }),
+    EXPLORADOR("Ctrl+Alt+E", "Abrir o Explorador", KeyEvent.KEYCODE_E, { it.abrir(Programa.ARQUIVOS) }),
     ORGANIZAR("Ctrl+Alt+O", "Organizar as janelas", KeyEvent.KEYCODE_O, { it.organizar() }),
     AREA("Ctrl+Alt+D", "Mostrar a área de trabalho", KeyEvent.KEYCODE_D, { it.mostrarAreaDeTrabalho() }),
     FECHAR("Ctrl+Alt+W", "Fechar a janela", KeyEvent.KEYCODE_W, { s -> s.janelas.ativa?.let { s.pedirFechar(it.id) } }),

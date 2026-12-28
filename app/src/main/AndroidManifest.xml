@@ -13,6 +13,11 @@
     <!-- Abrir a confirmação de desinstalação do próprio Android. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!-- Mostrar se o Bluetooth está ligado. Do Android 12 em diante não é preciso. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+
     <!-- Só valem se a pessoa conceder. O X-OS funciona sem elas. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission

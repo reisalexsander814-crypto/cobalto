@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,10 +35,7 @@ fun TelaDeAplicativos(sistema: Sistema) {
     val lista = sistema.aplicativos.filter { it.nome.contains(busca.trim(), true) || it.pacote.contains(busca.trim(), true) }
     val cores = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize()) {
-        OutlinedTextField(
-            busca, { busca = it }, Modifier.fillMaxWidth().padding(10.dp),
-            label = { Text("Buscar") }, singleLine = true,
-        )
+        CampoPC(busca, { busca = it }, "Pesquisar aplicativos", "busca-de-aplicativos", Modifier.fillMaxWidth().padding(10.dp), R.drawable.ic_pesquisar)
         Text(
             "Com ícone no celular: ${sistema.aplicativos.size}. Eles abrem em tela cheia, fora do X-OS.",
             Modifier.padding(horizontal = 16.dp), color = cores.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
@@ -52,29 +47,26 @@ fun TelaDeAplicativos(sistema: Sistema) {
                     Modifier.fillMaxWidth().clickable { sistema.abrirDoAndroid(app.componente) }.padding(start = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FiguraDoPrograma(null, app)
+                    atalhoDe(app, sistema).figura(Modifier.size(34.dp))
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Text(app.nome, color = cores.onSurface, maxLines = 1, style = MaterialTheme.typography.bodyLarge)
                         Text(app.pacote, color = cores.onSurfaceVariant, maxLines = 1, style = MaterialTheme.typography.bodySmall)
                     }
                     Box {
                         BotaoDeIcone(R.drawable.ic_mais, "Ações para ${app.nome}", "acoes-${app.pacote}") { menu = true }
-                        DropdownMenu(menu, { menu = false }) {
-                            DropdownMenuItem({ Text("Informações, espaço e permissões") }, {
-                                menu = false
+                        MenuPC(menu, { menu = false }, listOfNotNull(
+                            ItemDeMenu("Abrir") { sistema.abrirDoAndroid(app.componente) },
+                            ItemDeMenu("Informações, espaço e permissões") {
                                 sistema.tentarAbrir(
                                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.pacote, null)),
                                     "A tela do Android não abriu",
                                 )
-                            })
+                            },
                             // O Android mostra a confirmação dele; o X-OS não consegue desinstalar sozinho.
-                            if (!app.doSistema) {
-                                DropdownMenuItem({ Text("Desinstalar") }, {
-                                    menu = false
-                                    sistema.tentarAbrir(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.pacote, null)), "O Android não permitiu")
-                                })
-                            }
-                        }
+                            if (app.doSistema) null else ItemDeMenu("Desinstalar") {
+                                sistema.tentarAbrir(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.pacote, null)), "O Android não permitiu")
+                            },
+                        ))
                     }
                 }
             }

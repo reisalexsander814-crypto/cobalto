@@ -16,34 +16,50 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -54,90 +70,246 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TelaDeConfiguracoes(sistema: Sistema) {
+    val categoria = CategoriaDeAjuste.entries.find { it.name == sistema.categoria } ?: CategoriaDeAjuste.SISTEMA
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("configuracoes")) {
+        val estreita = maxWidth < 480.dp
+        Row {
+            Column(
+                Modifier.width(if (estreita) 46.dp else 184.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceVariant)
+                    .verticalScroll(rememberScrollState()).padding(4.dp),
+            ) {
+                CategoriaDeAjuste.entries.forEach { c ->
+                    LinhaDeCategoria(c, c == categoria, estreita) { sistema.categoria = c.name }
+                }
+            }
+            key(categoria) {
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    Text(categoria.titulo, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+                    Conteudo(categoria, sistema)
+                }
+            }
+        }
+    }
+}
+
+enum class CategoriaDeAjuste(val titulo: String, val icone: Int) {
+    SISTEMA("Sistema", R.drawable.ic_monitor), TELA("Tela", R.drawable.ic_brilho), PERSONALIZACAO("Personalização", R.drawable.ic_visualizador),
+    BARRA("Barra de tarefas", R.drawable.ic_menu), APLICATIVOS("Aplicativos", R.drawable.ic_aplicativos), ARMAZENAMENTO("Armazenamento", R.drawable.ic_arquivos),
+    REDE("Rede e Internet", R.drawable.ic_wifi), BLUETOOTH("Bluetooth", R.drawable.ic_bluetooth), SOM("Som", R.drawable.ic_volume),
+    BATERIA("Bateria", R.drawable.ic_energia), PRIVACIDADE("Privacidade e segurança", R.drawable.ic_selecionar),
+    ACESSIBILIDADE("Acessibilidade", R.drawable.ic_renomear), TECLADO("Teclado e mouse", R.drawable.ic_calculadora), SOBRE("Sobre", R.drawable.ic_historico)
+}
+
+@Composable
+private fun LinhaDeCategoria(c: CategoriaDeAjuste, escolhida: Boolean, soIcone: Boolean, aoTocar: () -> Unit) {
+    val cores = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().height(36.dp).clip(RoundedCornerShape(6.dp)).background(if (escolhida) cores.secondaryContainer else Color.Transparent)
+            .clickable(role = Role.Tab, onClick = aoTocar).semantics { contentDescription = c.titulo }.testTag("categoria-${c.name}").padding(horizontal = 9.dp),
+        horizontalArrangement = if (soIcone) Arrangement.Center else Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(c.icone), null, Modifier.size(18.dp), tint = if (escolhida) cores.tertiary else cores.onSurfaceVariant)
+        if (!soIcone) Text(c.titulo, color = cores.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
     val c = sistema.configuracoes
     val contexto = LocalContext.current
-    val cores = MaterialTheme.colorScheme
+    fun abrirNoAndroid(acao: String) = sistema.tentarAbrir(Intent(acao), "A tela do Android não abriu")
+    when (categoria) {
+        CategoriaDeAjuste.SISTEMA -> {
+            Dados("Aparelho", "Memória")
+            BotaoPC("Abrir Desempenho", "abrir-desempenho") { sistema.abrir(Programa.MONITOR) }
+        }
+        CategoriaDeAjuste.TELA -> {
+            Linha("Escala da interface", "Menor mostra mais coisas; maior facilita o toque") {
+                BotaoPC("-", "escala-menor", ativo = c.escala > Configuracoes.ESCALAS.first) { c.escala -= 5 }
+                Text("${c.escala} %", Modifier.testTag("escala"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                BotaoPC("+", "escala-maior", ativo = c.escala < Configuracoes.ESCALAS.last) { c.escala += 5 }
+            }
+            Text("Orientação do X-OS", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+            Escolha(Orientacao.entries, c.orientacao, { it.titulo }, "orientacao") { c.orientacao = it }
+            ControleDeBrilho(sistema)
+            Opcao("Manter a tela ligada no X-OS", c.manterTelaLigada) { c.manterTelaLigada = it }
+        }
+        CategoriaDeAjuste.PERSONALIZACAO -> Personalizacao(sistema)
+        CategoriaDeAjuste.BARRA -> {
+            Texto("Programas fixados. Também dá para fixar segurando um programa na barra ou no menu iniciar.")
+            Programa.entries.forEach { p ->
+                Opcao(p.titulo, p.name in c.fixados) { c.fixados = if (it) c.fixados + p.name else c.fixados - p.name }
+            }
+        }
+        CategoriaDeAjuste.APLICATIVOS -> {
+            Texto("Veja, abra ou desinstale o que está no celular. Aplicativos do Android abrem em tela cheia, fora do X-OS.")
+            BotaoPC("Abrir Aplicativos", "abrir-aplicativos", principal = true) { sistema.abrir(Programa.APLICATIVOS) }
+        }
+        CategoriaDeAjuste.ARMAZENAMENTO -> {
+            Dados("Armazenamento")
+            BotaoPC("Abrir a Lixeira", "abrir-lixeira") { sistema.abrirLocal(Local.LIXEIRA) }
+            BotaoPC("Armazenamento do Android", "armazenamento-android") { abrirNoAndroid(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }
+        }
+        CategoriaDeAjuste.REDE -> {
+            Dados("Rede")
+            Texto("Ligar e desligar o Wi-Fi é permitido só ao Android.")
+            BotaoPC("Abrir o painel de internet", "painel-internet") { abrirNoAndroid(Settings.Panel.ACTION_INTERNET_CONNECTIVITY) }
+        }
+        CategoriaDeAjuste.BLUETOOTH -> {
+            Texto(when (remember { bluetoothLigado(contexto) }) { true -> "O Bluetooth está ligado."; false -> "O Bluetooth está desligado."; null -> "Este aparelho não informa o Bluetooth." })
+            Texto("Conecte teclado e mouse pela tela do Android. O X-OS os reconhece na hora.")
+            BotaoPC("Abrir o Bluetooth do Android", "tela-bluetooth") { abrirNoAndroid(Settings.ACTION_BLUETOOTH_SETTINGS) }
+        }
+        CategoriaDeAjuste.SOM -> {
+            ControleDeVolume()
+            BotaoPC("Som no Android", "tela-som") { abrirNoAndroid(Settings.ACTION_SOUND_SETTINGS) }
+        }
+        CategoriaDeAjuste.BATERIA -> {
+            Dados("Bateria", "Temperatura")
+            BotaoPC("Bateria no Android", "tela-bateria") { abrirNoAndroid(Intent.ACTION_POWER_USAGE_SUMMARY) }
+        }
+        CategoriaDeAjuste.PRIVACIDADE -> {
+            Permissoes(sistema)
+            Linha("Histórico do navegador", "Páginas guardadas: ${sistema.web.historico.size}") {
+                BotaoPC("Limpar", "limpar-navegador", ativo = sistema.web.historico.isNotEmpty()) { sistema.web.limparHistorico() }
+            }
+            Linha("Itens recentes do menu iniciar", "Guardados: ${c.recentes.size}") {
+                BotaoPC("Limpar", "limpar-recentes", ativo = c.recentes.isNotEmpty()) { c.recentes = emptyList() }
+            }
+        }
+        CategoriaDeAjuste.ACESSIBILIDADE -> {
+            Opcao("Abrir ícones com um toque", c.abrirComUmToque) { c.abrirComUmToque = it }
+            Opcao("Animações", c.animacoes) { c.animacoes = it }
+            Linha("Letra do terminal", "Tamanho ${c.fonteDoTerminal}") {
+                BotaoPC("Menor", "fonte-menor", ativo = c.fonteDoTerminal > Configuracoes.FONTES.first) { c.fonteDoTerminal-- }
+                BotaoPC("Maior", "fonte-maior", ativo = c.fonteDoTerminal < Configuracoes.FONTES.last) { c.fonteDoTerminal++ }
+            }
+        }
+        CategoriaDeAjuste.TECLADO -> {
+            Atalho.entries.forEach { a -> Par(a.descricao, a.teclas) }
+            Texto("Com o mouse: duplo clique abre, botão direito mostra o menu e Ctrl+clique seleciona vários arquivos.")
+        }
+        CategoriaDeAjuste.SOBRE -> {
+            val versao = remember { contexto.packageManager.getPackageInfo(contexto.packageName, 0).versionName }
+            Par("X-OS", "Versão $versao")
+            var editando by remember { mutableStateOf(false) }
+            Linha("Nome do perfil", c.perfil) { BotaoPC("Mudar", "mudar-perfil") { editando = true } }
+            if (editando) PedirNome("Nome do perfil", c.perfil, { c.perfil = it.trim(); editando = false }, { editando = false })
+            Texto("O X-OS é um aplicativo. Ele não substitui nem modifica o Android, e ao sair tudo volta ao normal.")
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Personalizacao(sistema: Sistema) {
+    val c = sistema.configuracoes
+    val contexto = LocalContext.current
     val escopo = rememberCoroutineScope()
     var erro by remember { mutableStateOf<String?>(null) }
     val escolherFoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) escopo.launch {
             val r = withContext(Dispatchers.IO) { runCatching { guardarFotoDeFundo(contexto.applicationContext, uri) } }
-            erro = r.exceptionOrNull()?.let { "A foto não pôde ser usada: ${it.message}" }
+            erro = r.exceptionOrNull()?.let { "A imagem não pôde ser usada: ${it.message}" }
             if (r.isSuccess) {
                 c.versaoDaFoto++
                 c.fundo = Fundo.FOTO
             }
         }
     }
+    erro?.let { Aviso(it) }
+    Text("Tema", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+    Escolha(Modo.entries, c.modo, { it.titulo }, "modo") { c.modo = it }
+    Text("Cor de destaque", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Destaque.entries.forEach { d ->
+            Box(
+                Modifier.size(34.dp).background(d.cheio, RoundedCornerShape(7.dp))
+                    .border(2.dp, if (c.destaque == d) MaterialTheme.colorScheme.onSurface else Color.Transparent, RoundedCornerShape(7.dp))
+                    .clickable(role = Role.RadioButton) { c.destaque = d }
+                    .semantics { contentDescription = "Cor ${d.titulo}" + if (c.destaque == d) ", escolhida" else "" },
+            )
+        }
+    }
+    Text("Papel de parede", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+    Escolha(Fundo.entries, c.fundo, { it.titulo }, "fundo") {
+        if (it == Fundo.FOTO) escolherFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) else c.fundo = it
+    }
+    if (c.fundo == Fundo.FOTO) {
+        Texto("Preenchimento")
+        Escolha(Preenchimento.entries, c.preenchimento, { it.titulo }, "preenchimento") { c.preenchimento = it }
+        if (c.preenchimento == Preenchimento.PREENCHER) {
+            Texto("Enquadramento")
+            Escolha(Enquadramento.entries, c.enquadramento, { it.titulo }, "enquadramento") { c.enquadramento = it }
+        }
+    }
+}
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("configuracoes").padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        erro?.let { Aviso(it) }
-        TituloDeSecao("Aparência")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Modo.entries.forEach { m -> FilterChip(c.modo == m, { c.modo = m }, { Text(m.titulo) }, Modifier.testTag("modo-${m.name}")) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Destaque.entries.forEach { d ->
-                Box(
-                    Modifier.size(48.dp).clickable { c.destaque = d }
-                        .semantics { contentDescription = "Cor ${d.titulo}" + if (c.destaque == d) ", escolhida" else "" },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        Modifier.size(32.dp).background(d.noEscuro, CircleShape)
-                            .border(if (c.destaque == d) 3.dp else 0.dp, if (c.destaque == d) cores.onSurface else d.noEscuro, CircleShape),
-                    )
-                }
-            }
-        }
-        Text("Fundo", color = cores.onSurface, style = MaterialTheme.typography.bodyLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Fundo.entries.forEach { f ->
-                FilterChip(c.fundo == f, {
-                    if (f == Fundo.FOTO) escolherFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    else c.fundo = f
-                }, { Text(f.titulo) })
-            }
-        }
-        Opcao("Painel de recursos na área de trabalho", c.mostrarPainel) { c.mostrarPainel = it }
-        Text(
-            "Segure um ícone no menu para colocá-lo na área de trabalho.",
-            color = cores.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-        )
+// region Peças
 
-        TituloDeSecao("Uso")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Letra do terminal: ${c.fonteDoTerminal}", Modifier.weight(1f), color = cores.onSurface, style = MaterialTheme.typography.bodyLarge)
-            TextButton({ c.fonteDoTerminal-- }, enabled = c.fonteDoTerminal > Configuracoes.FONTES.first) { Text("Menor") }
-            TextButton({ c.fonteDoTerminal++ }, enabled = c.fonteDoTerminal < Configuracoes.FONTES.last) { Text("Maior") }
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T : Enum<T>> Escolha(opcoes: List<T>, atual: T, nome: (T) -> String, etiqueta: String, aoMudar: (T) -> Unit) {
+    val cores = MaterialTheme.colorScheme
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        opcoes.forEach { o ->
+            val sim = o == atual
+            Box(
+                Modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(6.dp)).background(if (sim) cores.primaryContainer else cores.surfaceContainerHighest)
+                    .clickable(role = Role.RadioButton) { aoMudar(o) }.semantics { selected = sim }.testTag("$etiqueta-${o.name}").padding(horizontal = 13.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(nome(o), color = if (sim) cores.onPrimaryContainer else cores.onSurface, style = MaterialTheme.typography.bodyMedium) }
         }
-        Opcao("Manter a tela ligada no X-OS", c.manterTelaLigada) { c.manterTelaLigada = it }
+    }
+}
 
-        TituloDeSecao("Permissões")
-        Permissoes(sistema)
+@Composable
+private fun Texto(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 
-        TituloDeSecao("Atalhos de teclado")
-        Atalho.entries.forEach { a ->
-            Row {
-                Text(a.descricao, Modifier.weight(1f), color = cores.onSurface, style = MaterialTheme.typography.bodyMedium)
-                Text(a.teclas, color = cores.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
+@Composable
+private fun Par(nome: String, valor: String) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Text(nome, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+    Text(valor, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun Linha(nome: String, detalhe: String, controles: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(nome, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+            Texto(detalhe)
         }
-        val versao = remember { contexto.packageManager.getPackageInfo(contexto.packageName, 0).versionName }
-        Text("X-OS $versao", Modifier.padding(top = 16.dp), color = cores.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        controles()
     }
 }
 
 @Composable
 private fun Opcao(texto: String, ligada: Boolean, aoMudar: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(texto, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-        Switch(ligada, aoMudar)
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Switch) { aoMudar(!ligada) }, verticalAlignment = Alignment.CenterVertically) {
+        Text(texto, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+        Switch(ligada, null, Modifier.padding(vertical = 3.dp).scale(0.8f))
     }
 }
+
+/** Leituras reais do módulo de monitoramento, dos grupos pedidos. */
+@Composable
+private fun Dados(vararg grupos: String) {
+    val contexto = LocalContext.current.applicationContext
+    val leituras by produceState<List<xos.nucleo.Leitura>>(emptyList()) {
+        value = withContext(Dispatchers.IO) { xos.monitor.MonitorDeHardware(contexto).lerTudo() }.filter { it.titulo in grupos }.flatMap { it.leituras }
+    }
+    leituras.forEach { l ->
+        when (l) {
+            is xos.nucleo.Leitura.Disponivel -> Par(l.nome, l.valor)
+            is xos.nucleo.Leitura.Indisponivel -> Par(l.nome, "Indisponível")
+        }
+    }
+}
+
+// endregion
 
 /** Mostra o estado real de cada permissão e leva à tela do Android que a controla. */
 @Composable
@@ -169,27 +341,19 @@ private fun Permissoes(sistema: Sistema) {
         "Internet, tipo de conexão, segundo plano e pedido de desinstalação são concedidos na instalação.",
         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
     )
-    TextButton({
+    BotaoPC("Ver todas no Android", "ver-permissoes") {
         sistema.tentarAbrir(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", contexto.packageName, null)),
             "A tela de configurações não abriu",
         )
-    }) { Text("Ver todas no Android") }
+    }
 }
 
 @Composable
-private fun LinhaDePermissao(nome: String, motivo: String, concedida: Boolean, aoMudar: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(nome, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "${if (concedida) "Concedida" else "Não concedida"}. $motivo",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        TextButton(aoMudar) { Text(if (concedida) "Mudar" else "Permitir") }
+private fun LinhaDePermissao(nome: String, motivo: String, concedida: Boolean, aoMudar: () -> Unit) =
+    Linha(nome, "${if (concedida) "Concedida" else "Não concedida"}. $motivo") {
+        BotaoPC(if (concedida) "Mudar" else "Permitir", "permissao-$nome", aoTocar = aoMudar)
     }
-}
 
 fun pedirAcessoAosArquivos(sistema: Sistema, pacote: String) {
     val especifica = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", pacote, null))

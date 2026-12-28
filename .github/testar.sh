@@ -48,33 +48,49 @@ for _ in 1 2 3 4 5; do
   sleep 2
 done
 adb shell am force-stop $ID
+# Arquivos de exemplo na memória do celular virtual, para o Explorador ter o que mostrar.
+adb shell appops set --uid $ID MANAGE_EXTERNAL_STORAGE allow
+adb push app/src/main/res/drawable-nodpi/papel_cobalto.webp /sdcard/Pictures/Papel_de_parede.webp
+adb push README.md /sdcard/Documents/Leia-me.txt
+adb push docs/arquitetura.md /sdcard/Documents/Plano.md
+adb push .github/testar.sh /sdcard/Documents/testar.sh
+adb shell mkdir -p /sdcard/Documents/Projetos /sdcard/Documents/Contratos
+
+girar() { adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation "$1"; sleep 3; }
+teclas() { adb shell input keycombination CTRL_LEFT ALT_LEFT "$1"; sleep 1.5; }
+digitar() { adb shell input text "$1"; adb shell input keyevent ENTER; sleep 1; }
+
 adb shell input keyevent KEYCODE_HOME
 sleep 3
-adb shell screenrecord --time-limit 170 --bit-rate 5000000 --size 720x1600 /sdcard/demo.mp4 &
+girar 1
+adb shell screenrecord --time-limit 175 --bit-rate 5000000 /sdcard/demo.mp4 &
 GRAVACAO=$!
 sleep 2
 adb shell am start -W -n $ID/.MainActivity
 sleep 6; foto 01-desktop; medir "só o desktop"
-tocar menu; foto 02-menu
-tocar menu-MONITOR; sleep 2; foto 03-monitor
-tocar menu; tocar menu-CALCULADORA; foto 04-calculadora
-tocar menu; tocar menu-TERMINAL; tocar terminal-3
-adb shell input text 'ls%s/system'; adb shell input keyevent ENTER
-sleep 2; foto 05-terminal
-adb shell input keyevent BACK; sleep 1
-medir "monitor, calculadora e terminal"
-tocar menu; tocar organizar; foto 06-organizadas
-tocar menu; tocar menu-NAVEGADOR; sleep 12; foto 07-navegador; medir "com o navegador aberto"
-adb shell dumpsys meminfo | grep -m3 -iE "sandboxed_process|webview" >> $MEDIDAS || true
-adb shell toybox | wc -w | xargs echo "comandos do toybox:" >> $MEDIDAS
-tocar menu; tocar menu-ARQUIVOS; tocar local-celular; foto 08-arquivos-sem-permissao
-tocar menu; tocar menu-APLICATIVOS; sleep 2; foto 09-aplicativos
-tocar menu; tocar menu-CONFIGURACOES; tocar modo-CLARO; foto 10-claro
-tocar avisos; foto 11-avisos; tocar avisos
+tocar menu; foto 02-menu-iniciar; tocar menu
+tocar barra-ARQUIVOS; tocar local-celular; tocar maximizar-1; sleep 1; foto 03-explorador
+tocar minimizar-1
+tocar barra-NAVEGADOR; sleep 12; foto 04-navegador; medir "com o navegador aberto"
+tocar minimizar-2
+tocar barra-TERMINAL; tocar terminal-3
+digitar 'uname%s-sm'; digitar 'ls%s/sdcard/Documents'
+adb shell input keyevent BACK; sleep 2; foto 05-terminal
+tocar barra-ARQUIVOS; teclas O; foto 06-duas-janelas
+tocar menu; tocar menu-CONFIGURACOES; tocar categoria-PERSONALIZACAO; foto 07-configuracoes
+medir "explorador, navegador, terminal e configurações"
+tocar visao-geral; sleep 1; foto 08-visao-geral; tocar visao-geral
+tocar rapido; foto 09-ajustes-rapidos
+tocar relogio; foto 10-calendario; tocar relogio
+girar 0
+teclas D; foto 11-em-pe-desktop
+tocar menu; foto 12-em-pe-menu; tocar menu
+tocar barra-ARQUIVOS; foto 13-em-pe-explorador
+tocar barra-TERMINAL; foto 14-em-pe-janelas
 # Queda forçada: o desktop precisa voltar sozinho.
 sleep 4; adb shell am force-stop $ID; sleep 2
-adb shell am start -W -n $ID/.MainActivity; sleep 5; foto 12-recuperado
-tocar sair; foto 13-depois-de-sair
+adb shell am start -W -n $ID/.MainActivity; sleep 5; foto 15-recuperado
+tocar sair; foto 16-depois-de-sair
 sleep 1
 adb shell pkill -INT screenrecord || true
 wait $GRAVACAO || true
@@ -90,6 +106,7 @@ fi
 
 # Os testes automáticos usam a versão de depuração.
 adb shell pm clear $ID
+girar 0
 adb logcat -c
 RC=0
 ./gradlew :app:connectedDebugAndroidTest --stacktrace || RC=$?

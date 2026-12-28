@@ -133,4 +133,28 @@ class ExploradorTest {
             outro.deleteRecursively()
         }
     }
+
+    @Test fun lixeiraGuardaERestaura() {
+        val l = Lixeira(e, e.raiz) { 7L }
+        val p = e.criarPasta(e.raiz, "docs")
+        e.salvarTexto(e.criarArquivo(p, "a ção.txt"), "oi")
+        l.descartar(File(p, "a ção.txt"))
+        l.descartar(p)
+        assertFalse(p.exists())
+        assertEquals(setOf("docs", "a ção.txt"), l.listar().map { it.nome }.toSet())
+        // A pasta de origem foi para a lixeira; restaurar o arquivo a recria.
+        val volta = l.restaurar(l.listar().first { it.nome == "a ção.txt" })
+        assertEquals("oi", volta.readText())
+        assertEquals(p.canonicalFile, volta.parentFile.canonicalFile)
+        // O nome foi ocupado enquanto isso: não sobrescreve.
+        assertEquals("docs (2)", l.restaurar(l.listar().single()).name)
+        assertTrue(l.listar().isEmpty())
+        l.descartar(volta)
+        falha { l.descartar(l.listar().single().local) }
+        l.esvaziar()
+        assertTrue(l.listar().isEmpty())
+        assertFalse(File(e.raiz, Lixeira.NOME).exists())
+        falha { l.descartar(File(fora, "importante.txt")) }
+        assertTrue(File(fora, "importante.txt").exists())
+    }
 }

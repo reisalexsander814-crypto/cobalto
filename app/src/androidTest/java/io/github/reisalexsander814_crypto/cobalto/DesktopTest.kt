@@ -2,7 +2,10 @@ package io.github.reisalexsander814_crypto.cobalto
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -44,6 +47,7 @@ class DesktopTest {
 
     @Before fun abrir() {
         home.deleteRecursively()
+        contexto.getSharedPreferences("configuracoes", 0).edit().clear().commit()
         cena = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -58,6 +62,7 @@ class DesktopTest {
     /** Abre pelo menu, como uma pessoa faria, e devolve o número da janela. */
     private fun abrirPeloMenu(p: Programa): Int {
         compose.onNodeWithTag("menu").performClick()
+        compose.onNodeWithTag("secao-TODOS").performClick()
         compose.onNodeWithTag("lista-do-menu").performScrollToNode(hasTestTag("menu-${p.name}"))
         compose.onNodeWithTag("menu-${p.name}").performClick()
         val id = noSistema { it.janelas.ativa!!.id }
@@ -73,8 +78,8 @@ class DesktopTest {
         }
     }
 
-    private fun textoDoTerminal(id: Int) = noSistema { it.terminais[id]!!.getOrThrow().texto() }
-    private fun escrever(id: Int, texto: String) = noSistema { it.terminais[id]!!.getOrThrow().escrever(texto) }
+    private fun textoDoTerminal(id: Int) = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().texto() }
+    private fun escrever(id: Int, texto: String) = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().escrever(texto) }
 
     @Test fun umToqueSaiVinteVezesSeguidasMesmoComTerminalAberto() {
         repeat(20) { vez ->
@@ -87,7 +92,7 @@ class DesktopTest {
 
     @Test fun sairEncerraOProcessoDoShell() {
         val id = abrirPeloMenu(Programa.TERMINAL)
-        val pid = noSistema { it.terminais[id]!!.getOrThrow().pid }
+        val pid = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().pid }
         assertTrue(File("/proc/$pid").exists())
         compose.onNodeWithTag("sair").performClick()
         esperar("shell $pid terminar") { !File("/proc/$pid").exists() }
@@ -113,7 +118,7 @@ class DesktopTest {
         compose.onNodeWithTag("minimizar-$terminal").performClick()
         compose.onNodeWithTag("janela-$terminal").assertDoesNotExist()
         compose.onNodeWithTag("janela-$monitor").assertIsDisplayed()
-        compose.onNodeWithTag("barra-$terminal").performClick()
+        compose.onNodeWithTag("barra-TERMINAL").performClick()
         compose.onNodeWithTag("janela-$terminal").assertIsDisplayed()
         // É a mesma sessão, com o mesmo estado, não um terminal novo.
         escrever(terminal, "echo a-\$X-b\r")
@@ -178,14 +183,21 @@ class DesktopTest {
 
     @Test fun criarPastaPelaInterfaceApareceNoDisco() {
         abrirPeloMenu(Programa.ARQUIVOS)
-        compose.onNodeWithTag("nova-pasta").performClick()
-        compose.onNodeWithTag("nome").performTextInput("projetos")
+        compose.onNodeWithTag("local-DOCUMENTOS").performClick()
+        compose.onNodeWithTag("novo").performClick()
+        compose.onNodeWithTag("opcao-Nova pasta").performClick()
+        compose.onNodeWithTag("nome").performTextReplacement("projetos")
         compose.onNodeWithTag("confirmar").performClick()
-        esperar("pasta no disco") { File(home, "projetos").isDirectory }
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("projetos").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("projetos").performClick()
-        compose.onNodeWithText("~/projetos").assertIsDisplayed()
+        esperar("pasta no disco") { File(home, "Documentos/projetos").isDirectory }
+        esperarNaTela("item-projetos")
+        compose.onNodeWithTag("item-projetos").performTouchInput { doubleClick() }
+        compose.waitUntil(5_000) { runCatching { compose.onNodeWithTag("endereco-da-pasta").assertTextContains("~/Documentos/projetos") }.isSuccess }
+        compose.onNodeWithTag("explorador-voltar").performClick()
+        esperarNaTela("item-projetos")
     }
+
+    private fun esperarNaTela(etiqueta: String) =
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag(etiqueta).fetchSemanticsNodes().isNotEmpty() }
 
     @Test fun editorSalvaScriptEOTerminalExecuta() {
         val id = abrirPeloMenu(Programa.EDITOR)
@@ -209,17 +221,17 @@ class DesktopTest {
 
     @Test fun janelasETerminalSobrevivemARecriacaoDaTela() {
         val id = abrirPeloMenu(Programa.TERMINAL)
-        val pid = noSistema { it.terminais[id]!!.getOrThrow().pid }
+        val pid = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().pid }
         cena.recreate()
         compose.onNodeWithTag("janela-$id").assertIsDisplayed()
-        assertEquals(pid, noSistema { it.terminais[id]!!.getOrThrow().pid })
+        assertEquals(pid, noSistema { it.terminais[id]!!.sessao!!.getOrThrow().pid })
         escrever(id, "echo ok-$((1+1))\r")
         esperar("terminal vivo depois de recriar") { "ok-2" in textoDoTerminal(id) }
     }
 
     @Test fun processosMostramEEncerramSoOsDoXos() {
         val id = abrirPeloMenu(Programa.TERMINAL)
-        val pid = noSistema { it.terminais[id]!!.getOrThrow().pid }
+        val pid = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().pid }
         val g = GerenciadorDeProcessos()
         val lista = g.listar()
         assertEquals(android.os.Process.myPid(), lista.single { it.principal }.pid)
@@ -272,9 +284,9 @@ class DesktopTest {
             esperar("título da página") { noSistema { s -> s.janelas.janelas.single().titulo == "Titulo Real com JS" } }
             compose.onNodeWithTag("minimizar-$id").performClick()
             noSistema { it.liberarMemoria() }
-            compose.onNodeWithTag("barra-$id").performClick()
+            compose.onNodeWithTag("barra-NAVEGADOR").performClick()
             compose.onNodeWithTag("pagina").assertIsDisplayed()
-            esperar("página de volta") { noSistema { s -> s.abas[id]!!.let { it.url == srv.url && it.erro == null && it.progresso == 100 } } }
+            esperar("página de volta") { noSistema { s -> s.paginas[id]!!.pagina!!.let { it.url == srv.url && it.erro == null && it.progresso == 100 } } }
         }
     }
 
@@ -353,10 +365,11 @@ class DesktopTest {
 
     @Test fun menuListaAplicativosDoCelularEAbreDeVerdade() {
         compose.onNodeWithTag("menu").performClick()
+        compose.onNodeWithTag("secao-CELULAR").performClick()
         esperar("lista de aplicativos") { noSistema { it.aplicativos.isNotEmpty() } }
         val app = noSistema { s -> s.aplicativos.first { "settings" in it.pacote } }
-        compose.onNodeWithTag("lista-do-menu").performScrollToNode(hasTestTag("app-${app.pacote}"))
-        compose.onNodeWithTag("app-${app.pacote}").performClick()
+        compose.onNodeWithTag("lista-do-menu").performScrollToNode(hasTestTag("menu-${app.chave}"))
+        compose.onNodeWithTag("menu-${app.chave}").performClick()
         esperar("X-OS sair da frente") { cena.state == Lifecycle.State.CREATED || cena.state == Lifecycle.State.STARTED }
         InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME)
     }
@@ -376,7 +389,7 @@ class DesktopTest {
             assertEquals(listOf("EDITOR", "TERMINAL", "MONITOR"), outro.janelas.janelas.map { it.programa })
             assertEquals("mudança não salva", outro.documentos.values.single().texto)
             assertTrue(outro.documentos.values.single().alterado)
-            assertTrue(outro.terminais.values.single().getOrThrow().executando)
+            assertTrue(outro.terminais.values.single().sessao!!.getOrThrow().executando)
             // Se cair de novo durante a recuperação, não insiste, mas guarda o texto.
             val terceiro = Sistema(app)
             assertTrue(terceiro.janelas.janelas.isEmpty())
@@ -413,7 +426,7 @@ class DesktopTest {
         esperar("permissão") { android.os.Environment.isExternalStorageManager() }
         abrirPeloMenu(Programa.ARQUIVOS)
         compose.onNodeWithTag("local-celular").performClick()
-        compose.waitUntil(8_000) { compose.onAllNodesWithText("Android").fetchSemanticsNodes().isNotEmpty() }
+        esperarNaTela("item-Android")
         // Ida e volta entre a pasta do X-OS e a memória do celular, que são discos diferentes.
         noSistema { s ->
             val ex = s.explorador
@@ -465,9 +478,130 @@ class DesktopTest {
 
     @Test fun temaClaroMudaEFicaGuardado() {
         abrirPeloMenu(Programa.CONFIGURACOES)
+        compose.onNodeWithTag("categoria-PERSONALIZACAO").performClick()
         compose.onNodeWithTag("modo-CLARO").performClick()
         assertEquals(Modo.CLARO, Configuracoes(contexto).modo)
-        compose.onNodeWithTag("modo-SISTEMA").performClick()
-        assertEquals(Modo.SISTEMA, Configuracoes(contexto).modo)
+        compose.onNodeWithTag("modo-ESCURO").performClick()
+        assertEquals(Modo.ESCURO, Configuracoes(contexto).modo)
+    }
+
+    @Test fun iconesSelecionamAbremMovemETemMenu() {
+        val icone = compose.onNodeWithTag("icone-TERMINAL")
+        icone.performClick()
+        compose.waitUntil(3_000) { runCatching { icone.assertIsSelected() }.isSuccess }
+        assertTrue("um toque só seleciona", noSistema { it.janelas.janelas.isEmpty() })
+        icone.performTouchInput { swipe(center, center.copy(x = centerX + width * 2f, y = centerY + height * 1f), 300) }
+        compose.waitForIdle()
+        val casa = noSistema { it.configuracoes.casas["TERMINAL"] }
+        assertTrue("$casa", casa != null && casa.coluna >= 2)
+        icone.performTouchInput { doubleClick() }
+        esperar("abrir com duplo toque") { noSistema { s -> s.janelas.ativa?.programa == "TERMINAL" } }
+        noSistema { it.mostrarAreaDeTrabalho() }
+        icone.performTouchInput { longClick() }
+        compose.onNodeWithTag("opcao-Remover atalho").performClick()
+        compose.onNodeWithTag("icone-TERMINAL").assertDoesNotExist()
+    }
+
+    @Test fun arquivoNaAreaDeTrabalhoVaiParaALixeiraEVolta() {
+        val nota = File(home, "Área de Trabalho/nota.txt")
+        noSistema { it.explorador.salvarTexto(it.explorador.criarArquivo(nota.parentFile!!, nota.name), "guardar"); it.avisarMudancaNosArquivos() }
+        val etiqueta = "icone-${noSistema { File(it.pastaDe(Local.MESA), "nota.txt").path }}"
+        esperarNaTela(etiqueta)
+        compose.onNodeWithTag(etiqueta).performTouchInput { longClick() }
+        compose.onNodeWithTag("opcao-Mover para a Lixeira").performClick()
+        esperar("sair da mesa") { !nota.exists() }
+        compose.onNodeWithTag("icone-@lixeira").performTouchInput { doubleClick() }
+        esperarNaTela("restaurar-nota.txt")
+        compose.onNodeWithTag("restaurar-nota.txt").performClick()
+        esperar("voltar") { nota.exists() && nota.readText() == "guardar" }
+    }
+
+    @Test fun visaoGeralMostraTodasEVoltaParaAEscolhida() {
+        val a = abrirPeloMenu(Programa.MONITOR)
+        val b = abrirPeloMenu(Programa.CALCULADORA)
+        val c = abrirPeloMenu(Programa.TERMINAL)
+        escrever(c, "X=vivo\r")
+        compose.onNodeWithTag("minimizar-$c").performClick()
+        compose.onNodeWithTag("visao-geral").performClick()
+        listOf(a, b, c).forEach { compose.onNodeWithTag("miniatura-$it").assertIsDisplayed() }
+        compose.onNodeWithTag("fechar-miniatura-$b").performClick()
+        compose.onNodeWithTag("miniatura-$b").assertDoesNotExist()
+        compose.onNodeWithTag("miniatura-$c").performClick()
+        compose.waitForIdle()
+        assertEquals(c, noSistema { it.janelas.ativa!!.id })
+        assertFalse(noSistema { it.visaoGeral })
+        escrever(c, "echo a-\$X\r")
+        esperar("mesma sessão") { "a-vivo" in textoDoTerminal(c) }
+    }
+
+    @Test fun arrastarAteABordaEncaixaAJanela() {
+        val id = abrirPeloMenu(Programa.MONITOR)
+        compose.onNodeWithTag("titulo-$id").performTouchInput {
+            down(center.copy(x = width * 0.3f)); repeat(12) { moveBy(androidx.compose.ui.geometry.Offset(0f, 30f)) }
+            repeat(25) { moveBy(androidx.compose.ui.geometry.Offset(0f, -30f)) }; up()
+        }
+        compose.waitForIdle()
+        assertTrue("topo maximiza", noSistema { it.janelas.ativa!!.maximizada })
+        compose.onNodeWithTag("sair").assertIsDisplayed()
+        noSistema { it.encaixar(id, xos.janelas.Encaixe.SEGUNDA_METADE) }
+        assertFalse(noSistema { it.janelas.ativa!!.maximizada })
+    }
+
+    @Test fun abasDoTerminalSaoShellsSeparados() {
+        val id = abrirPeloMenu(Programa.TERMINAL)
+        val primeiro = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().pid }
+        compose.onNodeWithTag("nova-aba").performClick()
+        val segundo = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().pid }
+        assertTrue(primeiro != segundo && File("/proc/$primeiro").exists())
+        escrever(id, "echo aba-$((1+1))\r")
+        esperar("segunda aba") { "aba-2" in textoDoTerminal(id) }
+        compose.onNodeWithTag("fechar-aba-1").performClick()
+        esperar("segundo shell terminar") { !File("/proc/$segundo").exists() }
+        compose.onNodeWithTag("aba-0").performClick()
+        assertFalse("aba-2" in textoDoTerminal(id))
+        assertTrue(File("/proc/$primeiro").exists())
+    }
+
+    @Test fun abasEFavoritosDoNavegador() {
+        Servidor("<title>Pagina</title>oi".toByteArray(), "text/html").use { srv ->
+            val id = abrirPeloMenu(Programa.NAVEGADOR)
+            noSistema { it.novaPagina(id, srv.url) }
+            esperar("página na segunda aba") { noSistema { s -> s.paginas[id]!!.let { it.atual == 1 && it.pagina!!.titulo == "Pagina" } } }
+            compose.onNodeWithTag("favoritar").performClick()
+            assertTrue(noSistema { s -> s.web.favoritos.any { it.url == srv.url } })
+            assertTrue(DadosDoNavegador(contexto).historico.any { it.url == srv.url })
+            compose.onNodeWithTag("fechar-aba-0").performClick()
+            assertEquals(srv.url, noSistema { it.paginas[id]!!.pagina!!.url })
+            compose.onNodeWithTag("favoritar").performClick()
+            noSistema { it.web.limparHistorico() }
+        }
+    }
+
+    @Test fun escalaDaInterfaceMudaDeVerdade() {
+        val antes = noSistema { it.area.largura }
+        noSistema { it.configuracoes.escala = 70 }
+        compose.waitForIdle()
+        val depois = noSistema { it.area.largura }
+        assertEquals(antes * 85 / 70, depois, 2f)
+        compose.onNodeWithTag("sair").assertIsDisplayed()
+    }
+
+    @Test fun paineisDaBandejaAbrem() {
+        compose.onNodeWithTag("rapido").performClick()
+        compose.onNodeWithTag("ajustes-rapidos").assertIsDisplayed()
+        compose.onNodeWithTag("volume").assertIsDisplayed()
+        compose.onNodeWithTag("relogio").performClick()
+        compose.onNodeWithTag("agenda").assertIsDisplayed()
+        compose.onNodeWithTag("mes-seguinte").performClick()
+        compose.onNodeWithTag("relogio").performClick()
+        compose.onNodeWithTag("agenda").assertDoesNotExist()
+    }
+
+    @Test fun todasAsCategoriasDeConfiguracaoAbrem() {
+        abrirPeloMenu(Programa.CONFIGURACOES)
+        CategoriaDeAjuste.entries.forEach {
+            noSistema { s -> s.categoria = it.name }
+            compose.onAllNodesWithText(it.titulo).fetchSemanticsNodes().let { n -> assertTrue(it.name, n.isNotEmpty()) }
+        }
     }
 }

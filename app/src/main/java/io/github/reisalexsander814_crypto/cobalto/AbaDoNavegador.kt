@@ -26,8 +26,10 @@ import androidx.compose.runtime.setValue
  * Uma página do navegador. A visualização da web é pesada, por isso pode ser descartada quando a
  * janela está minimizada e a memória aperta; ao voltar, a página é recarregada.
  */
-class AbaDoNavegador(inicial: String, private val aoNavegar: (String, String) -> Unit, private val aoBaixar: (PedidoDeDownload) -> Unit) {
+class AbaDoNavegador(inicial: String, private val aoNavegar: (AbaDoNavegador) -> Unit, private val aoBaixar: (PedidoDeDownload) -> Unit) {
     var url by mutableStateOf(inicial)
+        private set
+    var titulo by mutableStateOf("")
         private set
     var progresso by mutableIntStateOf(100)
         private set
@@ -115,7 +117,10 @@ class AbaDoNavegador(inicial: String, private val aoNavegar: (String, String) ->
         webViewClient = Cliente()
         webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView, p: Int) { progresso = p }
-            override fun onReceivedTitle(view: WebView, titulo: String?) = aoNavegar(this@AbaDoNavegador.url, titulo.orEmpty())
+            override fun onReceivedTitle(view: WebView, nome: String?) {
+                titulo = nome.orEmpty()
+                aoNavegar(this@AbaDoNavegador)
+            }
         }
         setDownloadListener { link, agente, disposicao, tipo, _ ->
             aoBaixar(
@@ -164,7 +169,8 @@ class AbaDoNavegador(inicial: String, private val aoNavegar: (String, String) ->
             url = endereco
             podeVoltar = view.canGoBack()
             podeAvancar = view.canGoForward()
-            aoNavegar(endereco, view.title.orEmpty())
+            titulo = view.title.orEmpty()
+            aoNavegar(this@AbaDoNavegador)
         }
     }
 

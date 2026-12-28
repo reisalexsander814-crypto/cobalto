@@ -2,8 +2,8 @@ package io.github.reisalexsander814_crypto.cobalto
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,19 +13,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -64,15 +61,10 @@ import xos.terminal.TelaDoTerminal
 @Composable
 fun ConteudoDaJanela(janela: Janela, sistema: Sistema) {
     when (Programa.valueOf(janela.programa)) {
-        Programa.TERMINAL -> sistema.terminais[janela.id]?.fold(
-            onSuccess = {
-                TelaDoTerminal(it, sistema.configuracoes.fonteDoTerminal, Modifier.fillMaxSize().testTag("terminal-${janela.id}"))
-            },
-            onFailure = { Aviso("O terminal não abriu: ${it.message ?: it}") },
-        )
-        Programa.ARQUIVOS -> TelaDeArquivos(sistema)
+        Programa.TERMINAL -> JanelaDoTerminal(janela, sistema)
+        Programa.ARQUIVOS -> TelaDeArquivos(janela, sistema)
         Programa.EDITOR -> sistema.documentos[janela.id]?.let { Editor(it, janela.id, sistema) }
-        Programa.NAVEGADOR -> sistema.abas[janela.id]?.let { TelaDoNavegador(it) }
+        Programa.NAVEGADOR -> TelaDoNavegador(janela, sistema)
         Programa.DOWNLOADS -> TelaDeDownloads(sistema)
         Programa.VISUALIZADOR -> TelaDoVisualizador(janela, sistema)
         Programa.MIDIA -> TelaDeMidia(janela, sistema)
@@ -106,18 +98,27 @@ private fun leiturasDoAparelho(intervaloMs: Long): State<List<GrupoDeLeituras>> 
     return lerPeriodicamente(emptyList(), intervaloMs, monitor::lerTudo)
 }
 
-/** Resumo no fundo do desktop: só leituras reais que têm um máximo conhecido. A origem fica no Monitor. */
+/** Uma ou mais sessões, cada aba com o seu próprio shell. */
 @Composable
-fun PainelDoDesktop() {
-    val grupos by leiturasDoAparelho(5_000)
-    val resumo = grupos.filter { it.titulo in setOf("Memória", "Armazenamento", "Bateria") }
-        .flatMap { it.leituras }.filterIsInstance<Leitura.Disponivel>().filter { it.fracao != null }
-    if (resumo.isEmpty()) return
-    Column(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), RoundedCornerShape(16.dp))
-            .testTag("painel").padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) { resumo.forEach { LinhaDeLeitura(it, mostrarOrigem = false) } }
+private fun JanelaDoTerminal(janela: Janela, sistema: Sistema) {
+    val grupo = sistema.terminais[janela.id] ?: return
+    Column(Modifier.fillMaxSize()) {
+        FaixaDeAbas(
+            grupo.abas.mapIndexed { i, a ->
+                "Sessão ${i + 1}" + if (a.sessao.getOrNull()?.executando == false) " (encerrada)" else ""
+            },
+            grupo.atual, { grupo.atual = it }, { sistema.fecharTerminal(janela.id, it) }, { sistema.novoTerminal(janela.id) }, "Nova sessão",
+        )
+        val aba = grupo.abas.getOrNull(grupo.atual) ?: return@Column
+        key(aba.id) {
+            aba.sessao.fold(
+                onSuccess = {
+                    TelaDoTerminal(it, sistema.configuracoes.fonteDoTerminal, Modifier.weight(1f).fillMaxWidth().testTag("terminal-${janela.id}"))
+                },
+                onFailure = { Aviso("O terminal não abriu: ${it.message ?: it}") },
+            )
+        }
+    }
 }
 
 @Composable
@@ -135,7 +136,7 @@ private fun Monitor(sistema: Sistema) {
 }
 
 @Composable
-private fun LinhaDeLeitura(leitura: Leitura, modifier: Modifier = Modifier, mostrarOrigem: Boolean = true) {
+private fun LinhaDeLeitura(leitura: Leitura, modifier: Modifier = Modifier) {
     val cores = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(leitura.nome, color = cores.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
@@ -149,12 +150,10 @@ private fun LinhaDeLeitura(leitura: Leitura, modifier: Modifier = Modifier, most
             is Leitura.Indisponivel ->
                 Text("Indisponível. ${leitura.motivo}", color = cores.onSurface, style = MaterialTheme.typography.bodyMedium)
         }
-        if (mostrarOrigem) {
-            Text(
-                "Origem: ${leitura.origem}", color = cores.onSurfaceVariant,
-                fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        Text(
+            "Origem: ${leitura.origem}", color = cores.onSurfaceVariant,
+            fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
@@ -187,7 +186,7 @@ private fun Processos(sistema: Sistema) {
                     )
                 }
                 if (!p.principal) {
-                    TextButton(onClick = { encerrar = p }, Modifier.testTag("encerrar-${p.pid}")) { Text("Encerrar") }
+                    BotaoPC("Encerrar", "encerrar-${p.pid}") { encerrar = p }
                 }
             }
         }
@@ -227,13 +226,10 @@ private fun Editor(d: Documento, id: Int, sistema: Sistema) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge,
             )
             if (d.arquivo?.extension == "sh") {
-                TextButton(onClick = { tentar { sistema.salvar(id); sistema.executar(id) } }) { Text("Salvar e executar") }
+                BotaoPC("Salvar e executar", "executar-$id") { tentar { sistema.salvar(id); sistema.executar(id) } }
+                Box(Modifier.padding(start = 6.dp))
             }
-            TextButton(
-                onClick = { if (d.arquivo == null) pedindoNome = true else tentar { sistema.salvar(id) } },
-                enabled = d.alterado || d.arquivo == null,
-                modifier = Modifier.testTag("salvar-$id"),
-            ) { Text("Salvar") }
+            BotaoPC("Salvar", "salvar-$id", ativo = d.alterado || d.arquivo == null) { if (d.arquivo == null) pedindoNome = true else tentar { sistema.salvar(id) } }
         }
         erro?.let { Aviso(it) }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -272,7 +268,7 @@ private fun HistoricoDeEventos(sistema: Sistema) {
                 "Eventos guardados: ${visiveis.size}", Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge,
             )
-            TextButton(onClick = { limpando = true }, enabled = visiveis.isNotEmpty()) { Text("Limpar") }
+            BotaoPC("Limpar", "limpar-historico", ativo = visiveis.isNotEmpty()) { limpando = true }
         }
         LazyColumn(Modifier.weight(1f).testTag("historico"), contentPadding = PaddingValues(horizontal = 16.dp)) {
             items(visiveis) { e ->
@@ -316,33 +312,3 @@ internal fun Aviso(texto: String) = Text(
     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
 )
 
-@Composable
-internal fun Confirmacao(
-    titulo: String,
-    texto: String,
-    acao: String,
-    aoConfirmar: () -> Unit,
-    aoCancelar: () -> Unit,
-) = AlertDialog(
-    onDismissRequest = aoCancelar,
-    title = { Text(titulo) },
-    text = { Text(texto) },
-    confirmButton = { TextButton(onClick = aoConfirmar, Modifier.testTag("confirmar")) { Text(acao) } },
-    dismissButton = { TextButton(onClick = aoCancelar) { Text("Cancelar") } },
-)
-
-@Composable
-internal fun PedirNome(titulo: String, inicial: String, aoConfirmar: (String) -> Unit, aoCancelar: () -> Unit) {
-    var nome by remember { mutableStateOf(inicial) }
-    AlertDialog(
-        onDismissRequest = aoCancelar,
-        title = { Text(titulo) },
-        text = {
-            OutlinedTextField(nome, { nome = it }, Modifier.testTag("nome"), label = { Text("Nome") }, singleLine = true)
-        },
-        confirmButton = {
-            TextButton(onClick = { aoConfirmar(nome) }, Modifier.testTag("confirmar"), enabled = nome.isNotBlank()) { Text("OK") }
-        },
-        dismissButton = { TextButton(onClick = aoCancelar) { Text("Cancelar") } },
-    )
-}

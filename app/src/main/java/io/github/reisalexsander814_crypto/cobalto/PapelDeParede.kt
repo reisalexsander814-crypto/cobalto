@@ -10,9 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
@@ -22,50 +22,56 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/** Fundo do desktop. É desenhado uma vez e guardado: não custa bateria parado. */
+/** Fundo do desktop. O desenho fica guardado: parado, não custa bateria. */
 @Composable
 fun Modifier.papelDeParede(c: Configuracoes): Modifier {
     val cores = MaterialTheme.colorScheme
-    val base = cores.background
+    val base = if (c.fundo == Fundo.LISO || c.fundo == Fundo.MALHA) cores.surfaceVariant.copy(alpha = 0.6f).compositeOver(Color(0xFF090D14)) else Color(0xFF090D14)
     val fundo = c.fundo
     if (fundo == Fundo.LISO) return background(base)
     val contexto = LocalContext.current.applicationContext
-    val foto by produceState<ImageBitmap?>(null, fundo, c.versaoDaFoto) {
-        value = if (fundo != Fundo.FOTO) null else withContext(Dispatchers.IO) { lerFotoDeFundo(contexto) }
+    val imagem by produceState<ImageBitmap?>(null, fundo, c.versaoDaFoto) {
+        value = withContext(Dispatchers.IO) {
+            when (fundo) {
+                Fundo.FOTO -> lerFotoDeFundo(contexto)
+                Fundo.COBALTO -> runCatching { abrirImagem(ImageDecoder.createSource(contexto.resources, R.drawable.papel_cobalto), 1440) }.getOrNull()
+                else -> null
+            }
+        }
     }
     val tom = cores.primary
+    // O papel que vem com o X-OS foi feito para preencher; os ajustes valem para a imagem da pessoa.
+    val modo = if (fundo == Fundo.FOTO) c.preenchimento else Preenchimento.PREENCHER
+    val fracao = if (fundo == Fundo.FOTO) c.enquadramento.fracao else 0.62f
     return drawWithCache {
-        val brilho = Brush.linearGradient(
-            listOf(tom.copy(alpha = 0.20f).compositeOver(base), base, base),
-            start = Offset(size.width, 0f), end = Offset(0f, size.height * 0.75f),
-        )
         val traco = Stroke(1.dp.toPx())
-        val desenho = when (fundo) {
-            Fundo.MALHA -> malha(size, 34.dp.toPx())
-            Fundo.ONDAS -> ondas(size)
-            else -> null
-        }
+        val desenho = if (fundo == Fundo.MALHA) malha(size, 34.dp.toPx()) else null
         onDrawBehind {
-            drawRect(brilho)
+            drawRect(base)
             desenho?.let { drawPath(it, tom.copy(alpha = 0.13f), style = traco) }
-            foto?.let { f ->
-                val escala = max(size.width / f.width, size.height / f.height)
-                val l = (f.width * escala).roundToInt()
-                val a = (f.height * escala).roundToInt()
+            imagem?.let { f ->
+                val ex = size.width / f.width
+                val ey = size.height / f.height
+                val (fx, fy) = when (modo) {
+                    Preenchimento.PREENCHER -> max(ex, ey).let { it to it }
+                    Preenchimento.AJUSTAR -> min(ex, ey).let { it to it }
+                    Preenchimento.ESTICAR -> ex to ey
+                }
+                val l = (f.width * fx).roundToInt()
+                val a = (f.height * fy).roundToInt()
                 drawImage(
-                    f, dstOffset = IntOffset(((size.width - l) / 2).roundToInt(), ((size.height - a) / 2).roundToInt()),
-                    dstSize = IntSize(l, a),
+                    f, dstOffset = IntOffset(((size.width - l) * fracao).roundToInt(), ((size.height - a) * fracao).roundToInt()),
+                    dstSize = IntSize(l, a), filterQuality = FilterQuality.Medium,
                 )
-                // Os nomes dos ícones precisam continuar legíveis sobre qualquer foto.
-                drawRect(base.copy(alpha = 0.45f))
             }
         }
     }
@@ -88,14 +94,6 @@ private fun malha(area: Size, raio: Float) = Path().apply {
         }
         y += raio * 1.5f
         linha++
-    }
-}
-
-private fun ondas(area: Size) = Path().apply {
-    repeat(14) { n ->
-        val y = area.height * (0.15f + n * 0.07f)
-        moveTo(0f, y)
-        cubicTo(area.width * 0.35f, y - area.height * 0.16f, area.width * 0.6f, y + area.height * 0.14f, area.width, y - area.height * 0.05f)
     }
 }
 

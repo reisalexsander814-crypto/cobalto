@@ -21,7 +21,7 @@ const val ALTURA_MINIMA = 160f
 
 /** Parte da barra de título que sempre fica alcançável para arrastar a janela de volta. */
 const val ALCA_VISIVEL = 96f
-const val ALTURA_DO_TITULO = 48f
+const val ALTURA_DO_TITULO = 38f
 
 /**
  * Estado imutável do gerenciador de janelas. A ordem da lista é a ordem de empilhamento:
@@ -34,11 +34,15 @@ data class EstadoDasJanelas(
     val ativa: Janela? get() = janelas.lastOrNull { !it.minimizada }
 
     fun abrir(programa: String, titulo: String, area: Area, argumento: String? = null): EstadoDasJanelas {
-        val largura = (area.largura * 0.94f).coerceAtMost(560f)
-        val altura = (area.altura * 0.66f).coerceAtMost(480f)
-        val passo = (janelas.size % 5) * 28f
+        val deitada = area.largura > area.altura
+        val largura = (area.largura * if (deitada) 0.7f else 0.94f).coerceAtMost(860f)
+        val altura = (area.altura * if (deitada) 0.86f else 0.62f).coerceAtMost(640f)
+        val passo = (janelas.size % 5) * 26f
         val folgaX = (area.largura - largura).coerceAtLeast(0f)
-        val posicao = Retangulo((folgaX / 2 + passo).coerceAtMost(folgaX), 12f + passo, largura, altura)
+        val folgaY = (area.altura - altura).coerceAtLeast(0f)
+        val posicao = Retangulo(
+            (folgaX / 2 + passo).coerceAtMost(folgaX), (8f + passo).coerceAtMost(folgaY.coerceAtLeast(8f)), largura, altura,
+        )
         val nova = Janela(proximoId, programa, titulo, limitar(posicao, area), argumento = argumento)
         return copy(janelas = janelas + nova, proximoId = proximoId + 1)
     }
@@ -74,6 +78,12 @@ data class EstadoDasJanelas(
                 ),
             )
         }
+    }
+
+    /** Ocupa a parte da tela indicada. Metades ficam lado a lado na tela deitada e empilhadas na em pé. */
+    fun encaixar(id: Int, onde: Encaixe, area: Area): EstadoDasJanelas {
+        if (onde == Encaixe.INTEIRA) return alterar(id) { it.copy(maximizada = true) }.focar(id)
+        return alterar(id) { it.copy(maximizada = false, posicao = onde.em(area)) }.focar(id)
     }
 
     fun renomear(id: Int, titulo: String) = alterar(id) { it.copy(titulo = titulo) }
@@ -113,6 +123,39 @@ data class EstadoDasJanelas(
 
     private fun alterar(id: Int, mudanca: (Janela) -> Janela) =
         copy(janelas = janelas.map { if (it.id == id) mudanca(it) else it })
+}
+
+enum class Encaixe {
+    INTEIRA, PRIMEIRA_METADE, SEGUNDA_METADE;
+
+    fun em(area: Area): Retangulo {
+        val deitada = area.largura > area.altura
+        val l = if (deitada) area.largura / 2 else area.largura
+        val a = if (deitada) area.altura else area.altura / 2
+        return when (this) {
+            INTEIRA -> Retangulo(0f, 0f, area.largura, area.altura)
+            PRIMEIRA_METADE -> Retangulo(0f, 0f, l, a)
+            SEGUNDA_METADE -> if (deitada) Retangulo(l, 0f, l, a) else Retangulo(0f, a, l, a)
+        }
+    }
+
+    companion object {
+        /** O encaixe pedido quando a janela é solta com o ponteiro neste ponto, ou nulo no meio da tela. */
+        fun aoSoltarEm(x: Float, y: Float, area: Area): Encaixe? = when {
+            area.largura > area.altura -> when {
+                x <= BORDA -> PRIMEIRA_METADE
+                x >= area.largura - BORDA -> SEGUNDA_METADE
+                y <= BORDA / 2 -> INTEIRA
+                else -> null
+            }
+            y <= BORDA / 2 -> INTEIRA
+            x <= BORDA -> PRIMEIRA_METADE
+            x >= area.largura - BORDA -> SEGUNDA_METADE
+            else -> null
+        }
+
+        private const val BORDA = 24f
+    }
 }
 
 /**
