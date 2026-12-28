@@ -415,12 +415,13 @@ private fun Locais(sistema: Sistema, destino: String, estreita: Boolean, aoIr: (
         Modifier.width(if (estreita) 46.dp else 168.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState()).padding(4.dp),
     ) {
-        (listOf(Local.COMPUTADOR) + Local.entries.filter { it.pasta != null }).forEach { l ->
-            val alvo = if (l.pasta == null) l.chave else sistema.pastaDe(l).path
+        ItemLateral(Local.COMPUTADOR.icone, Local.COMPUTADOR.titulo, destino == Local.COMPUTADOR.chave, "local-COMPUTADOR", estreita) { aoIr(Local.COMPUTADOR.chave) }
+        ItemLateral(R.drawable.pc_celular, "Memória do celular", destino == sistema.memoriaDoCelular.path, "local-celular", estreita) { aoIr(sistema.memoriaDoCelular.path) }
+        Local.entries.filter { it.pasta != null }.forEach { l ->
+            val alvo = sistema.pastaDe(l).path
             ItemLateral(l.icone, l.titulo, destino == alvo, "local-${l.name}", estreita) { aoIr(alvo) }
         }
         ItemLateral(R.drawable.pc_pasta, "Pasta pessoal", destino == sistema.explorador.raiz.path, "local-xos", estreita) { aoIr(sistema.explorador.raiz.path) }
-        ItemLateral(R.drawable.pc_celular, "Memória do celular", destino == sistema.memoriaDoCelular.path, "local-celular", estreita) { aoIr(sistema.memoriaDoCelular.path) }
         ItemLateral(Local.LIXEIRA.icone, Local.LIXEIRA.titulo, destino == Local.LIXEIRA.chave, "local-LIXEIRA", estreita) { aoIr(Local.LIXEIRA.chave) }
     }
 }

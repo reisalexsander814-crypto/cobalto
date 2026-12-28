@@ -71,7 +71,7 @@ sleep 6; medir "só o desktop"
 # Deita pela opção do próprio X-OS, como a pessoa faria.
 tocar rapido; tocar quadro-Tela; sleep 2; tocar rapido; foto 01-desktop
 tocar menu; foto 02-menu-iniciar; tocar menu
-tocar barra-ARQUIVOS; tocar local-celular; tocar maximizar-1; sleep 1; foto 03-explorador
+tocar barra-ARQUIVOS; tocar maximizar-1; tocar local-celular; sleep 1; foto 03-explorador
 tocar minimizar-1
 tocar barra-NAVEGADOR; sleep 12; foto 04-navegador; medir "com o navegador aberto"
 tocar minimizar-2
