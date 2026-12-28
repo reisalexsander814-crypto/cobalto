@@ -9,7 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -297,7 +296,7 @@ fun TelaDeArquivos(janela: Janela, sistema: Sistema) {
             }
             // Comandos
             if (pasta != null && !semAcesso) {
-                BarraDeFerramentas(Modifier.horizontalScroll(rememberScrollState())) {
+                BarraDeFerramentas(rolar = true) {
                     MenuEmBotao("Novo", R.drawable.ic_nova, "novo", menuDaPasta.take(3))
                     DivisorVertical()
                     BotaoDeFerramenta(R.drawable.ic_recortar, "Recortar", "recortar", temSelecao) { transferir(true) }
@@ -421,7 +420,7 @@ private fun Locais(sistema: Sistema, destino: String, estreita: Boolean, aoIr: (
             ItemLateral(l.icone, l.titulo, destino == alvo, "local-${l.name}", estreita) { aoIr(alvo) }
         }
         ItemLateral(R.drawable.pc_pasta, "Pasta pessoal", destino == sistema.explorador.raiz.path, "local-xos", estreita) { aoIr(sistema.explorador.raiz.path) }
-        ItemLateral(R.drawable.pc_pc, "Memória do celular", destino == sistema.memoriaDoCelular.path, "local-celular", estreita) { aoIr(sistema.memoriaDoCelular.path) }
+        ItemLateral(R.drawable.pc_celular, "Memória do celular", destino == sistema.memoriaDoCelular.path, "local-celular", estreita) { aoIr(sistema.memoriaDoCelular.path) }
         ItemLateral(Local.LIXEIRA.icone, Local.LIXEIRA.titulo, destino == Local.LIXEIRA.chave, "local-LIXEIRA", estreita) { aoIr(Local.LIXEIRA.chave) }
     }
 }
@@ -447,7 +446,7 @@ private fun EsteComputador(sistema: Sistema, acesso: Boolean, aoIr: (String) -> 
             Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).toque("disco") { aoIr(sistema.memoriaDoCelular.path) }.padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Image(painterResource(R.drawable.pc_pc), null, Modifier.size(40.dp))
+            Image(painterResource(R.drawable.pc_celular), null, Modifier.size(40.dp))
             Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                 Text("Memória do celular", color = cores.onSurface, style = MaterialTheme.typography.bodyMedium)
                 espaco?.takeIf { it.second > 0 }?.let { (livre, total) ->

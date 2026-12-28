@@ -98,7 +98,7 @@ private fun Quadro(icone: Int, nome: String, estado: String, ligado: Boolean, mo
     Row(
         modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(7.dp))
             .background(if (ligado) cores.secondaryContainer else cores.surfaceContainerHighest)
-            .clickable(role = Role.Button, onClick = aoTocar).padding(horizontal = 10.dp, vertical = 6.dp),
+            .clickable(role = Role.Button, onClick = aoTocar).testTag("quadro-$nome").padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(icone), null, Modifier.size(18.dp), tint = if (ligado) cores.tertiary else cores.onSurface)

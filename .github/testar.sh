@@ -38,6 +38,7 @@ foto() { adb exec-out screencap -p > "telas/$1.png"; }
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put system show_touches 1
 adb shell cmd uimode night yes
+adb shell settings put system time_12_24 24
 adb shell getprop ro.build.version.release >> $MEDIDAS
 adb shell cat /proc/meminfo | head -1 >> $MEDIDAS
 ls -l app/build/outputs/apk/release/app-release.apk | awk '{print "tamanho do APK:", $5}' >> $MEDIDAS
@@ -62,12 +63,13 @@ digitar() { adb shell input text "$1"; adb shell input keyevent ENTER; sleep 1; 
 
 adb shell input keyevent KEYCODE_HOME
 sleep 3
-girar 1
 adb shell screenrecord --time-limit 175 --bit-rate 5000000 /sdcard/demo.mp4 &
 GRAVACAO=$!
 sleep 2
 adb shell am start -W -n $ID/.MainActivity
-sleep 6; foto 01-desktop; medir "só o desktop"
+sleep 6; medir "só o desktop"
+# Deita pela opção do próprio X-OS, como a pessoa faria.
+tocar rapido; tocar quadro-Tela; sleep 2; tocar rapido; foto 01-desktop
 tocar menu; foto 02-menu-iniciar; tocar menu
 tocar barra-ARQUIVOS; tocar local-celular; tocar maximizar-1; sleep 1; foto 03-explorador
 tocar minimizar-1
@@ -76,13 +78,13 @@ tocar minimizar-2
 tocar barra-TERMINAL; tocar terminal-3
 digitar 'uname%s-sm'; digitar 'ls%s/sdcard/Documents'
 adb shell input keyevent BACK; sleep 2; foto 05-terminal
-tocar barra-ARQUIVOS; teclas O; foto 06-duas-janelas
+tocar barra-ARQUIVOS; teclas O; sleep 1; foto 06-duas-janelas
 tocar menu; tocar menu-CONFIGURACOES; tocar categoria-PERSONALIZACAO; foto 07-configuracoes
 medir "explorador, navegador, terminal e configurações"
 tocar visao-geral; sleep 1; foto 08-visao-geral; tocar visao-geral
 tocar rapido; foto 09-ajustes-rapidos
 tocar relogio; foto 10-calendario; tocar relogio
-girar 0
+tocar rapido; tocar quadro-Tela; sleep 2; tocar rapido
 teclas D; foto 11-em-pe-desktop
 tocar menu; foto 12-em-pe-menu; tocar menu
 tocar barra-ARQUIVOS; foto 13-em-pe-explorador

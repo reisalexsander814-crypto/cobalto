@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -170,8 +171,9 @@ fun BarraDeMenus(menus: List<Pair<String, List<ItemDeMenu?>>>) {
 // region Barras e botões
 
 @Composable
-fun BarraDeFerramentas(modifier: Modifier = Modifier, conteudo: @Composable RowScope.() -> Unit) = Row(
-    modifier.fillMaxWidth().height(42.dp).background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 4.dp),
+fun BarraDeFerramentas(rolar: Boolean = false, conteudo: @Composable RowScope.() -> Unit) = Row(
+    Modifier.fillMaxWidth().height(42.dp).background(MaterialTheme.colorScheme.surfaceVariant)
+        .then(if (rolar) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(horizontal = 4.dp),
     verticalAlignment = Alignment.CenterVertically, content = conteudo,
 )
 

@@ -51,19 +51,20 @@ enum class Programa(
     val titulo: String,
     @param:DrawableRes val icone: Int,
     val categoria: Categoria,
+    /** Mantém o teclado aberto ao vir para a frente. Nos outros, ele abre só ao tocar em um campo. */
     val usaTeclado: Boolean = false,
     /** Mostra sempre a mesma coisa, então uma janela basta. */
     val unico: Boolean = false,
 ) {
-    ARQUIVOS("Explorador", R.drawable.pc_explorador, Categoria.ACESSORIOS, usaTeclado = true),
+    ARQUIVOS("Explorador", R.drawable.pc_explorador, Categoria.ACESSORIOS),
     NAVEGADOR("Navegador", R.drawable.pc_navegador, Categoria.INTERNET, usaTeclado = true),
     TERMINAL("Terminal", R.drawable.pc_terminal, Categoria.SISTEMA, usaTeclado = true),
     EDITOR("Editor", R.drawable.pc_editor, Categoria.ACESSORIOS, usaTeclado = true),
-    DOWNLOADS("Downloads", R.drawable.pc_downloads, Categoria.INTERNET, usaTeclado = true, unico = true),
+    DOWNLOADS("Downloads", R.drawable.pc_downloads, Categoria.INTERNET, unico = true),
     VISUALIZADOR("Visualizador", R.drawable.pc_visualizador, Categoria.MULTIMIDIA),
     MIDIA("Reprodutor", R.drawable.pc_midia, Categoria.MULTIMIDIA),
     CALCULADORA("Calculadora", R.drawable.pc_calculadora, Categoria.ACESSORIOS),
-    APLICATIVOS("Aplicativos", R.drawable.pc_aplicativos, Categoria.SISTEMA, usaTeclado = true, unico = true),
+    APLICATIVOS("Aplicativos", R.drawable.pc_aplicativos, Categoria.SISTEMA, unico = true),
     MONITOR("Desempenho", R.drawable.pc_monitor, Categoria.SISTEMA, unico = true),
     PROCESSOS("Processos", R.drawable.pc_processos, Categoria.SISTEMA, unico = true),
     HISTORICO("Histórico", R.drawable.pc_historico, Categoria.SISTEMA, unico = true),

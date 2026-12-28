@@ -119,8 +119,8 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuraco
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 val area = Area(maxWidth.value, maxHeight.value)
                 SideEffect { sistema.area = area }
-                // Coberta por uma janela maximizada, a área de trabalho não precisa gastar bateria.
-                if (ativa?.maximizada != true || sistema.visaoGeral) AreaDeTrabalho(sistema, area)
+                // Coberta por uma janela maximizada ou pela visão geral, a área de trabalho não precisa gastar bateria.
+                if (ativa?.maximizada != true && !sistema.visaoGeral) AreaDeTrabalho(sistema, area)
                 Janelas(sistema, area)
                 if (sistema.painel != null) {
                     Box(
@@ -212,17 +212,18 @@ private fun AvisoRapido(sistema: Sistema, modifier: Modifier) {
 
 // region Janelas
 
-/** Uma célula por janela, com espaço para o nome em cima. */
-private fun celulasDaVisaoGeral(quantas: Int, area: Area): List<Retangulo> {
-    val colunas = (1..quantas).minBy { c ->
-        val linhas = ceil(quantas / c.toFloat())
-        val proporcao = (area.largura / c) / (area.altura / linhas)
-        kotlin.math.abs(proporcao - 1.45f)
+/** Uma célula por janela, com espaço para o nome em cima. Usa as colunas que deixam as miniaturas maiores. */
+private fun celulasDaVisaoGeral(janelas: List<Janela>, area: Area): List<Retangulo> {
+    val lugares = janelas.map { it.visivelEm(area) }
+    fun celulas(colunas: Int): List<Retangulo> {
+        val linhas = ceil(janelas.size / colunas.toFloat())
+        val l = area.largura / colunas
+        val a = area.altura / linhas
+        return List(janelas.size) { Retangulo(it % colunas * l + 12f, it / colunas * a + 40f, l - 24f, a - 52f) }
     }
-    val linhas = ceil(quantas / colunas.toFloat()).toInt()
-    val l = area.largura / colunas
-    val a = area.altura / linhas
-    return List(quantas) { Retangulo(it % colunas * l + 12f, it / colunas * a + 40f, l - 24f, a - 52f) }
+    return (1..janelas.size.coerceAtLeast(1)).map(::celulas).maxBy { cs ->
+        cs.zip(lugares).minOfOrNull { (c, w) -> min(c.largura / w.largura, c.altura / w.altura) } ?: 0f
+    }
 }
 
 @Composable
@@ -231,7 +232,7 @@ private fun BoxScope.Janelas(sistema: Sistema, area: Area) {
     val estado = sistema.janelas
     var previa by remember { mutableStateOf<Encaixe?>(null) }
     val porId = estado.janelas.withIndex().sortedBy { it.value.id }
-    val celulas = if (sistema.visaoGeral) celulasDaVisaoGeral(porId.size, area) else emptyList()
+    val celulas = if (sistema.visaoGeral) celulasDaVisaoGeral(porId.map { it.value }, area) else emptyList()
 
     if (sistema.visaoGeral) {
         Box(

@@ -367,6 +367,7 @@ class DesktopTest {
         compose.onNodeWithTag("menu").performClick()
         compose.onNodeWithTag("secao-CELULAR").performClick()
         esperar("lista de aplicativos") { noSistema { it.aplicativos.isNotEmpty() } }
+        compose.waitForIdle()
         val app = noSistema { s -> s.aplicativos.first { "settings" in it.pacote } }
         compose.onNodeWithTag("lista-do-menu").performScrollToNode(hasTestTag("menu-${app.chave}"))
         compose.onNodeWithTag("menu-${app.chave}").performClick()
@@ -566,6 +567,7 @@ class DesktopTest {
         Servidor("<title>Pagina</title>oi".toByteArray(), "text/html").use { srv ->
             val id = abrirPeloMenu(Programa.NAVEGADOR)
             noSistema { it.novaPagina(id, srv.url) }
+            compose.waitForIdle()
             esperar("página na segunda aba") { noSistema { s -> s.paginas[id]!!.let { it.atual == 1 && it.pagina!!.titulo == "Pagina" } } }
             compose.onNodeWithTag("favoritar").performClick()
             assertTrue(noSistema { s -> s.web.favoritos.any { it.url == srv.url } })
@@ -584,6 +586,20 @@ class DesktopTest {
         val depois = noSistema { it.area.largura }
         assertEquals(antes * 85 / 70, depois, 2f)
         compose.onNodeWithTag("sair").assertIsDisplayed()
+    }
+
+    @Test fun telaDeitadaPeloProprioXosMostraJanelasLadoALado() {
+        abrirPeloMenu(Programa.MONITOR)
+        abrirPeloMenu(Programa.CALCULADORA)
+        noSistema { it.configuracoes.orientacao = Orientacao.DEITADA }
+        compose.waitForIdle()
+        esperar("girar") { compose.waitForIdle(); noSistema { it.area.largura > it.area.altura } }
+        noSistema { it.organizar() }
+        compose.waitForIdle()
+        val p = noSistema { s -> s.janelas.janelas.map { it.posicao }.sortedBy { it.x } }
+        assertTrue("$p", p[0].x + p[0].largura <= p[1].x + 1)
+        compose.onNodeWithTag("sair").assertIsDisplayed()
+        noSistema { it.configuracoes.orientacao = Orientacao.AUTOMATICA }
     }
 
     @Test fun paineisDaBandejaAbrem() {
