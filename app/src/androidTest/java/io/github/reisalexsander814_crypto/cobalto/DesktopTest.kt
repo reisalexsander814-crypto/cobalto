@@ -365,7 +365,7 @@ class DesktopTest {
 
     @Test fun menuListaAplicativosDoCelularEAbreDeVerdade() {
         compose.onNodeWithTag("menu").performClick()
-        compose.onNodeWithTag("secao-CELULAR").performClick()
+        compose.onNodeWithTag("secao-CELULAR").performScrollTo().performClick()
         esperar("lista de aplicativos") { noSistema { it.aplicativos.isNotEmpty() } }
         compose.waitForIdle()
         val app = noSistema { s -> s.aplicativos.first { "settings" in it.pacote } }
