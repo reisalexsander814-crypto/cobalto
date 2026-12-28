@@ -81,6 +81,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -451,8 +452,15 @@ private fun BarraDeTarefas(sistema: Sistema, ativa: Int?, aoSair: () -> Unit) {
     Surface(color = cores.surface, shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp), shadowElevation = 6.dp) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             BotaoDeIcone(R.drawable.ic_menu, "Menu", "menu", cores.primary) { sistema.alternarPainel(Painel.MENU) }
+            val rolagem = rememberScrollState()
+            val passo = with(LocalDensity.current) { 50.dp.roundToPx() }
+            // Com muitas janelas, mantém à vista o botão da que está na frente.
+            LaunchedEffect(ativa) {
+                val posicao = janelas.indexOfFirst { it.id == ativa }
+                if (posicao >= 0) rolagem.animateScrollTo(posicao * passo)
+            }
             Row(
-                Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                Modifier.weight(1f).horizontalScroll(rolagem),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) { janelas.forEach { BotaoDaJanela(it, it.id == ativa, sistema) } }
             Relogio()

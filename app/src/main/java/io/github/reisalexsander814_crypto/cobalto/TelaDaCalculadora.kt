@@ -5,14 +5,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,35 +62,42 @@ fun TelaDaCalculadora() {
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            conta.ifEmpty { "0" },
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(), reverseScrolling = true).testTag("conta"),
-            color = cores.onSurface, maxLines = 1, style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            mensagem ?: previa?.takeIf { it != conta }?.let { "= $it" } ?: "",
-            Modifier.fillMaxWidth().testTag("resultado"),
-            color = if (mensagem != null) cores.error else cores.onSurfaceVariant,
-            maxLines = 1, style = MaterialTheme.typography.titleMedium,
-        )
-        TECLAS.forEach { linha ->
-            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                linha.forEach { t ->
-                    val igual = t == "="
-                    val numero = t[0].isDigit() || t == ","
-                    Box(
-                        Modifier.weight(if (igual) 2.12f else 1f).fillMaxHeight()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (igual) cores.primary else if (numero) cores.surfaceVariant else cores.secondaryContainer)
-                            .clickable { tocar(t) }
-                            .testTag("tecla-$t"),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            t, color = if (igual) cores.onPrimary else if (numero) cores.onSurface else cores.onSecondaryContainer,
-                            style = MaterialTheme.typography.titleLarge,
-                        )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // As teclas crescem com a janela, mas nunca ficam pequenas demais para o dedo: aí a tela rola.
+        val altura = ((maxHeight - 134.dp) / TECLAS.size).coerceAtLeast(44.dp)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                conta.ifEmpty { "0" },
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(), reverseScrolling = true).testTag("conta"),
+                color = cores.onSurface, maxLines = 1, style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(
+                mensagem ?: previa?.takeIf { it != conta }?.let { "= $it" } ?: "",
+                Modifier.fillMaxWidth().testTag("resultado"),
+                color = if (mensagem != null) cores.error else cores.onSurfaceVariant,
+                maxLines = 1, style = MaterialTheme.typography.titleMedium,
+            )
+            TECLAS.forEach { linha ->
+                Row(Modifier.height(altura).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    linha.forEach { t ->
+                        val igual = t == "="
+                        val numero = t[0].isDigit() || t == ","
+                        Box(
+                            Modifier.weight(if (igual) 2.12f else 1f).fillMaxHeight()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (igual) cores.primary else if (numero) cores.surfaceVariant else cores.secondaryContainer)
+                                .clickable { tocar(t) }
+                                .testTag("tecla-$t"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                t, color = if (igual) cores.onPrimary else if (numero) cores.onSurface else cores.onSecondaryContainer,
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                        }
                     }
                 }
             }

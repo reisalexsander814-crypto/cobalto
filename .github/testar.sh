@@ -65,6 +65,8 @@ adb shell input keyevent BACK; sleep 1
 medir "monitor, calculadora e terminal"
 tocar menu; tocar organizar; foto 06-organizadas
 tocar menu; tocar menu-NAVEGADOR; sleep 12; foto 07-navegador; medir "com o navegador aberto"
+adb shell dumpsys meminfo | grep -m3 -iE "sandboxed_process|webview" >> $MEDIDAS || true
+adb shell toybox | wc -w | xargs echo "comandos do toybox:" >> $MEDIDAS
 tocar menu; tocar menu-ARQUIVOS; tocar local-celular; foto 08-arquivos-sem-permissao
 tocar menu; tocar menu-APLICATIVOS; sleep 2; foto 09-aplicativos
 tocar menu; tocar menu-CONFIGURACOES; tocar modo-CLARO; foto 10-claro

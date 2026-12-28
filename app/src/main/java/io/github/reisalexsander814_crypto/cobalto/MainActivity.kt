@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
 import android.os.Bundle
 import android.view.KeyEvent
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Atalhos com Ctrl+Alt, que não brigam com os do Android nem com os do terminal. */
+    @SuppressLint("RestrictedApi") // O método é público no Android; só a versão intermediária da biblioteca é restrita.
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.isCtrlPressed && event.isAltPressed) {
             val atalho = Atalho.entries.find { it.tecla == event.keyCode }

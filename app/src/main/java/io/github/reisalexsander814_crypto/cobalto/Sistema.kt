@@ -63,7 +63,7 @@ enum class Programa(
     MONITOR("Monitor", "Memória, bateria, rede e sensores", R.drawable.ic_monitor, unico = true),
     PROCESSOS("Processos", "O que o X-OS está executando", R.drawable.ic_processos, unico = true),
     HISTORICO("Histórico", "Eventos e falhas registrados", R.drawable.ic_historico, unico = true),
-    CONFIGURACOES("Configurações", "Aparência, permissões e atalhos", R.drawable.ic_configuracoes, unico = true),
+    CONFIGURACOES("Ajustes", "Aparência, permissões e atalhos", R.drawable.ic_configuracoes, unico = true),
 }
 
 /** Texto aberto em uma janela do editor. */

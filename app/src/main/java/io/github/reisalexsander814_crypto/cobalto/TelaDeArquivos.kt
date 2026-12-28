@@ -334,7 +334,7 @@ private fun SemAcesso(aoPedir: () -> Unit) {
         )
         Text(
             "Com ele, este programa e o Terminal podem ler, mudar e apagar qualquer arquivo seu. Sem ele, " +
-                "use Importar e Exportar, um arquivo por vez. Dá para retirar o acesso em Configurações.",
+                "use Importar e Exportar, um arquivo por vez. Dá para retirar o acesso em Ajustes.",
             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
         )
         Button(aoPedir) { Text("Abrir a permissão no Android") }

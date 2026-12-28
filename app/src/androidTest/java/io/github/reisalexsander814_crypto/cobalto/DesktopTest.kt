@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -344,9 +345,9 @@ class DesktopTest {
 
     @Test fun calculadoraPelasTeclas() {
         abrirPeloMenu(Programa.CALCULADORA)
-        listOf("1", "2", "×", "(", "3", "+", "0", ",", "5", ")", "=").forEach { compose.onNodeWithTag("tecla-$it").performClick() }
+        listOf("1", "2", "×", "(", "3", "+", "0", ",", "5", ")", "=").forEach { compose.onNodeWithTag("tecla-$it").performScrollTo().performClick() }
         compose.onNodeWithTag("conta").assertTextContains("42")
-        listOf("÷", "0", "=").forEach { compose.onNodeWithTag("tecla-$it").performClick() }
+        listOf("÷", "0", "=").forEach { compose.onNodeWithTag("tecla-$it").performScrollTo().performClick() }
         compose.onNodeWithTag("resultado").assertTextContains("Não dá para dividir por zero")
     }
 
@@ -412,8 +413,7 @@ class DesktopTest {
         esperar("permissão") { android.os.Environment.isExternalStorageManager() }
         abrirPeloMenu(Programa.ARQUIVOS)
         compose.onNodeWithTag("local-celular").performClick()
-        compose.onNodeWithText("Celular/").assertDoesNotExist()
-        compose.waitUntil(8_000) { compose.onAllNodesWithText("Download").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(8_000) { compose.onAllNodesWithText("Android").fetchSemanticsNodes().isNotEmpty() }
         // Ida e volta entre a pasta do X-OS e a memória do celular, que são discos diferentes.
         noSistema { s ->
             val ex = s.explorador

@@ -122,7 +122,10 @@ fun PainelDoDesktop() {
 
 @Composable
 private fun Monitor(sistema: Sistema) {
-    val grupos = leiturasDoAparelho(2_000).value + sistema.servicosInternos()
+    val leituras by leiturasDoAparelho(2_000)
+    // Mostrar parte dos grupos antes da primeira leitura faria a lista abrir rolada no fim.
+    if (leituras.isEmpty()) return
+    val grupos = leituras + sistema.servicosInternos()
     LazyColumn(Modifier.fillMaxSize().testTag("monitor"), contentPadding = PaddingValues(16.dp)) {
         grupos.forEach { grupo ->
             item(key = grupo.titulo) { TituloDeSecao(grupo.titulo) }
