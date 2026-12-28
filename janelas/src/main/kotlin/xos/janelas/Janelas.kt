@@ -78,6 +78,39 @@ data class EstadoDasJanelas(
 
     fun renomear(id: Int, titulo: String) = alterar(id) { it.copy(titulo = titulo) }
 
+    fun mudarArgumento(id: Int, argumento: String?) = alterar(id) { it.copy(argumento = argumento) }
+
+    fun minimizarTodas() = copy(janelas = janelas.map { it.copy(minimizada = true) })
+
+    /** Percorre todas as janelas, inclusive as minimizadas, sempre trazendo a de trás. */
+    fun proxima(): EstadoDasJanelas = janelas.firstOrNull()?.let { if (janelas.size == 1) focar(it.id) else trazer(it) } ?: this
+
+    /** Divide a área entre as janelas visíveis, em faixas na tela em pé e em colunas na deitada. */
+    fun organizar(area: Area): EstadoDasJanelas {
+        val visiveis = janelas.filter { !it.minimizada }
+        if (visiveis.isEmpty()) return this
+        val emPe = area.altura >= area.largura
+        val extensao = if (emPe) area.altura else area.largura
+        val minimo = if (emPe) ALTURA_MINIMA else LARGURA_MINIMA
+        // Em tela pequena, só as da frente cabem; as outras ficam minimizadas.
+        val cabem = visiveis.takeLast((extensao / minimo).toInt().coerceIn(1, 4))
+        val fatia = extensao / cabem.size
+        val ids = cabem.map { it.id }.sorted()
+        return copy(janelas = janelas.map { j ->
+            val n = ids.indexOf(j.id)
+            when {
+                j.minimizada -> j
+                n < 0 -> j.copy(minimizada = true)
+                else -> j.copy(
+                    maximizada = false,
+                    posicao = if (emPe) Retangulo(0f, n * fatia, area.largura, fatia) else Retangulo(n * fatia, 0f, fatia, area.altura),
+                )
+            }
+        })
+    }
+
+    private fun trazer(j: Janela) = copy(janelas = janelas - j + j.copy(minimizada = false))
+
     private fun alterar(id: Int, mudanca: (Janela) -> Janela) =
         copy(janelas = janelas.map { if (it.id == id) mudanca(it) else it })
 }

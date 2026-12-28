@@ -1,10 +1,5 @@
 package io.github.reisalexsander814_crypto.cobalto
 
-import android.content.Intent
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
@@ -26,7 +21,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import java.text.DateFormat
+import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -64,8 +60,6 @@ import xos.nucleo.Nivel
 import xos.nucleo.formatarBytes
 import xos.nucleo.formatarDuracao
 import xos.terminal.TelaDoTerminal
-import java.text.DateFormat
-import java.util.Date
 
 @Composable
 fun ConteudoDaJanela(janela: Janela, sistema: Sistema) {
@@ -78,7 +72,13 @@ fun ConteudoDaJanela(janela: Janela, sistema: Sistema) {
         )
         Programa.ARQUIVOS -> TelaDeArquivos(sistema)
         Programa.EDITOR -> sistema.documentos[janela.id]?.let { Editor(it, janela.id, sistema) }
-        Programa.MONITOR -> Monitor()
+        Programa.NAVEGADOR -> sistema.abas[janela.id]?.let { TelaDoNavegador(it) }
+        Programa.DOWNLOADS -> TelaDeDownloads(sistema)
+        Programa.VISUALIZADOR -> TelaDoVisualizador(janela, sistema)
+        Programa.MIDIA -> TelaDeMidia(janela, sistema)
+        Programa.CALCULADORA -> TelaDaCalculadora()
+        Programa.APLICATIVOS -> TelaDeAplicativos(sistema)
+        Programa.MONITOR -> Monitor(sistema)
         Programa.PROCESSOS -> Processos(sistema)
         Programa.HISTORICO -> HistoricoDeEventos(sistema)
         Programa.CONFIGURACOES -> TelaDeConfiguracoes(sistema)
@@ -106,7 +106,7 @@ private fun leiturasDoAparelho(intervaloMs: Long): State<List<GrupoDeLeituras>> 
     return lerPeriodicamente(emptyList(), intervaloMs, monitor::lerTudo)
 }
 
-/** Resumo no fundo do desktop: só leituras reais que têm um máximo conhecido. */
+/** Resumo no fundo do desktop: só leituras reais que têm um máximo conhecido. A origem fica no Monitor. */
 @Composable
 fun PainelDoDesktop() {
     val grupos by leiturasDoAparelho(5_000)
@@ -114,15 +114,15 @@ fun PainelDoDesktop() {
         .flatMap { it.leituras }.filterIsInstance<Leitura.Disponivel>().filter { it.fracao != null }
     if (resumo.isEmpty()) return
     Column(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), RoundedCornerShape(16.dp))
             .testTag("painel").padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) { resumo.forEach { LinhaDeLeitura(it) } }
+    ) { resumo.forEach { LinhaDeLeitura(it, mostrarOrigem = false) } }
 }
 
 @Composable
-private fun Monitor() {
-    val grupos by leiturasDoAparelho(2_000)
+private fun Monitor(sistema: Sistema) {
+    val grupos = leiturasDoAparelho(2_000).value + sistema.servicosInternos()
     LazyColumn(Modifier.fillMaxSize().testTag("monitor"), contentPadding = PaddingValues(16.dp)) {
         grupos.forEach { grupo ->
             item(key = grupo.titulo) { TituloDeSecao(grupo.titulo) }
@@ -132,24 +132,26 @@ private fun Monitor() {
 }
 
 @Composable
-private fun LinhaDeLeitura(leitura: Leitura, modifier: Modifier = Modifier) {
+private fun LinhaDeLeitura(leitura: Leitura, modifier: Modifier = Modifier, mostrarOrigem: Boolean = true) {
     val cores = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(leitura.nome, color = cores.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
         when (leitura) {
             is Leitura.Disponivel -> {
-                Text(leitura.valor, color = cores.onSurface, style = MaterialTheme.typography.titleMedium)
+                Text(leitura.valor + if (leitura.estimativa) " (estimativa)" else "", color = cores.onSurface, style = MaterialTheme.typography.titleMedium)
                 leitura.fracao?.let { f ->
-                    LinearProgressIndicator(progress = { f }, Modifier.fillMaxWidth(), trackColor = cores.outline)
+                    LinearProgressIndicator(progress = { f }, Modifier.fillMaxWidth(), trackColor = cores.outlineVariant)
                 }
             }
             is Leitura.Indisponivel ->
                 Text("Indisponível. ${leitura.motivo}", color = cores.onSurface, style = MaterialTheme.typography.bodyMedium)
         }
-        Text(
-            "Origem: ${leitura.origem}", color = cores.onSurfaceVariant,
-            fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
-        )
+        if (mostrarOrigem) {
+            Text(
+                "Origem: ${leitura.origem}", color = cores.onSurfaceVariant,
+                fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 
@@ -231,7 +233,7 @@ private fun Editor(d: Documento, id: Int, sistema: Sistema) {
             ) { Text("Salvar") }
         }
         erro?.let { Aviso(it) }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         BasicTextField(
             value = d.texto,
             onValueChange = { d.texto = it },
@@ -296,63 +298,6 @@ private fun HistoricoDeEventos(sistema: Sistema) {
             aoConfirmar = { limpando = false; sistema.historico.limpar(); recarga++ },
             aoCancelar = { limpando = false },
         )
-    }
-}
-
-@Composable
-private fun TelaDeConfiguracoes(sistema: Sistema) {
-    val c = sistema.configuracoes
-    val contexto = LocalContext.current
-    val permissoes = remember { lerPermissoes(contexto.packageManager, contexto.packageName) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("configuracoes").padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        TituloDeSecao("Preferências")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Letra do terminal: ${c.fonteDoTerminal}", Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge,
-            )
-            TextButton(onClick = { c.fonteDoTerminal-- }, enabled = c.fonteDoTerminal > Configuracoes.FONTES.first) { Text("Menor") }
-            TextButton(
-                onClick = { c.fonteDoTerminal++ }, enabled = c.fonteDoTerminal < Configuracoes.FONTES.last,
-                modifier = Modifier.testTag("fonte-maior"),
-            ) { Text("Maior") }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "Manter a tela ligada no X-OS", Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge,
-            )
-            Switch(checked = c.manterTelaLigada, onCheckedChange = { c.manterTelaLigada = it })
-        }
-        TituloDeSecao("Permissões do X-OS")
-        permissoes.forEach { (nome, concedida) ->
-            Text(nome, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                if (concedida) "Concedida" else "Não concedida",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        TextButton(onClick = {
-            contexto.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", contexto.packageName, null)),
-            )
-        }) { Text("Abrir nas configurações do Android") }
-    }
-}
-
-private fun lerPermissoes(pm: PackageManager, pacote: String): List<Pair<String, Boolean>> {
-    val info = pm.getPackageInfo(pacote, PackageManager.GET_PERMISSIONS)
-    val estados = info.requestedPermissionsFlags ?: return emptyList()
-    return info.requestedPermissions.orEmpty().mapIndexed { i, nome ->
-        val texto = when (nome) {
-            "android.permission.INTERNET" -> "Internet, para comandos de rede no Terminal"
-            "android.permission.ACCESS_NETWORK_STATE" -> "Ver o tipo de conexão, para o Monitor"
-            else -> if (nome.startsWith(pacote)) "Uso interno do próprio X-OS" else nome
-        }
-        texto to (estados[i] and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0)
     }
 }
 

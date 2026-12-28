@@ -1,0 +1,4 @@
+<paths>
+    <files-path name="xos" path="home/" />
+    <external-path name="celular" path="." />
+</paths>

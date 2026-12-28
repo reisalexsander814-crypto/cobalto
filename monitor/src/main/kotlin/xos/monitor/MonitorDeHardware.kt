@@ -143,6 +143,14 @@ class MonitorDeHardware(private val contexto: Context) {
                     else -> null
                 }?.let { Leitura.Disponivel("Situação", it, origem) }
             })
+            add(ler("Tempo para carregar", "BatteryManager.computeChargeTimeRemaining", "Só aparece durante a carga") {
+                contexto.getSystemService(BatteryManager::class.java).computeChargeTimeRemaining().takeIf { it > 0 }?.let {
+                    Leitura.Disponivel(
+                        "Tempo para carregar", formatarDuracao(it / 1000),
+                        "BatteryManager.computeChargeTimeRemaining", estimativa = true,
+                    )
+                }
+            })
             add(ler("Tensão", origem) {
                 campo(BatteryManager.EXTRA_VOLTAGE).takeIf { it > 0 }
                     ?.let { Leitura.Disponivel("Tensão", "$it mV", origem) }

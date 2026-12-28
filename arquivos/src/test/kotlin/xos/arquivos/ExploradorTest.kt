@@ -92,4 +92,45 @@ class ExploradorTest {
         assertEquals("novo", e.nomeLivre(e.raiz, "novo"))
         assertEquals(".conf (2)", e.nomeLivre(e.raiz, ".conf"))
     }
+
+    @Test fun pesquisaIgnoraAcentoEMaiusculaENaoSegueAtalho() {
+        val p = e.criarPasta(e.raiz, "Relatórios")
+        e.criarArquivo(p, "RELAÇÃO final.txt")
+        e.criarArquivo(p, "outro.txt")
+        Files.createSymbolicLink(File(p, "x").toPath(), fora.toPath())
+        assertEquals(listOf("Relatórios"), e.pesquisar(e.raiz, "relatorio").map { it.nome })
+        assertEquals(setOf("Relatórios", "RELAÇÃO final.txt"), e.pesquisar(e.raiz, "RELA").map { it.nome }.toSet())
+        assertTrue(e.pesquisar(e.raiz, "importante").isEmpty())
+        assertTrue(e.pesquisar(e.raiz, " ").isEmpty())
+        assertEquals(1, e.pesquisar(e.raiz, "txt", limite = 1).size)
+        assertTrue(e.pesquisar(e.raiz, "txt") { false }.isEmpty())
+        falha { e.pesquisar(fora, "a") }
+    }
+
+    @Test fun duasRaizes() {
+        val celular = tmp.newFolder("celular")
+        val x = Explorador(e.raiz, listOf(celular))
+        val f = x.criarArquivo(x.raiz, "a.txt")
+        x.mover(f, celular)
+        assertTrue(File(celular, "a.txt").exists())
+        assertEquals(celular.canonicalFile, x.raizDe(File(celular, "a.txt")))
+        falha { x.listar(fora) }
+        falha { x.excluir(celular) }
+    }
+
+    @Test fun moverEntreDiscosDiferentes() {
+        val memoria = File("/dev/shm")
+        org.junit.Assume.assumeTrue(memoria.canWrite() && Files.getFileStore(memoria.toPath()) != Files.getFileStore(e.raiz.toPath()))
+        val outro = Files.createTempDirectory(memoria.toPath(), "xos").toFile()
+        try {
+            val x = Explorador(e.raiz, listOf(outro))
+            val p = x.criarPasta(x.raiz, "pasta")
+            x.salvarTexto(x.criarArquivo(p, "a.txt"), "oi")
+            x.mover(p, outro)
+            assertFalse(p.exists())
+            assertEquals("oi", File(outro, "pasta/a.txt").readText())
+        } finally {
+            outro.deleteRecursively()
+        }
+    }
 }

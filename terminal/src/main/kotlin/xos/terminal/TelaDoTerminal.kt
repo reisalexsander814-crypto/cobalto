@@ -35,6 +35,8 @@ import com.termux.terminal.TerminalSession
 import com.termux.view.TerminalView
 import com.termux.view.TerminalViewClient
 
+private const val FUNDO = 0xFF0B0F16.toInt()
+
 /** Mostra uma sessão e uma fileira com as teclas que o teclado do celular não tem. */
 @Composable
 fun TelaDoTerminal(sessao: SessaoDeTerminal, tamanhoDaFonte: Int, modifier: Modifier = Modifier) {
@@ -52,6 +54,8 @@ fun TelaDoTerminal(sessao: SessaoDeTerminal, tamanhoDaFonte: Int, modifier: Modi
                     setTypeface(Typeface.MONOSPACE)
                     isFocusable = true
                     isFocusableInTouchMode = true
+                    // O emulador só pinta fundos que os programas pedem; o texto padrão é claro.
+                    setBackgroundColor(FUNDO)
                     contentDescription = "Terminal"
                     attachSession(sessao.sessao)
                     sessao.aoMudar = { onScreenUpdated() }

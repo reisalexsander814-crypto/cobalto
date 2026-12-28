@@ -82,4 +82,33 @@ class NucleoTest {
             assertEquals(nome, p.inputStream.bufferedReader().readText())
         }
     }
+
+    @Test fun calculadoraAcertaContas() {
+        mapOf(
+            "2+3×4" to "14", "(2+3)*4" to "20", "0,1+0,2" to "0,3", "-2^2" to "-4", "2^-1" to "0,5",
+            "2^3^2" to "512", "50%" to "0,5", "200×10%" to "20", "√(9)+√16" to "7", "2(3+4)" to "14",
+            "10÷4" to "2,5", "1/3" to "0,333333333333333", "--5" to "5", "7-−2" to "9", " 1 000 + 1 " to "1001",
+            "1/3×3" to "1", "9999999999×9999999999" to "9,999999998E+19", "2√9" to "6", "2^0,5^2" to "1,18920711500272",
+        ).forEach { (conta, certo) -> assertEquals(conta, certo, formatarResultado(calcular(conta))) }
+    }
+
+    @Test fun calculadoraExplicaErrosSemQuebrar() {
+        listOf(
+            "", "2+", "1/0", "0^-1", "(2", "2)", "1,2,3", "√-1", "abc", "9^999999", "(".repeat(400), "-".repeat(400) + "1",
+            "999^999^2", "5 5 x",
+        ).forEach { conta ->
+            val e = runCatching { calcular(conta) }.exceptionOrNull()
+            assertTrue("$conta -> $e", e is ErroDeCalculo && !e.message.isNullOrBlank())
+        }
+    }
+
+    @Test fun barraDoNavegador() {
+        assertEquals("https://exemplo.com.br/a?b=1", enderecoOuPesquisa(" exemplo.com.br/a?b=1 "))
+        assertEquals("http://localhost:8000/x", enderecoOuPesquisa("localhost:8000/x"))
+        assertEquals("https://a.com", enderecoOuPesquisa("https://a.com"))
+        assertEquals("https://duckduckgo.com/?q=pre%C3%A7o+do+p%C3%A3o", enderecoOuPesquisa("preço do pão"))
+        assertEquals("https://duckduckgo.com/?q=kotlin", enderecoOuPesquisa("kotlin"))
+        assertEquals("https://duckduckgo.com/?q=javascript%3Aalert%281%29", enderecoOuPesquisa("javascript:alert(1)"))
+        assertEquals("https://duckduckgo.com/?q=file%3A%2F%2F%2Fdata", enderecoOuPesquisa("file:///data"))
+    }
 }

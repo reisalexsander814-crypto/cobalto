@@ -59,6 +59,9 @@ class SessaoDeTerminal(
 
     fun escrever(texto: String) = sessao.write(texto)
 
+    /** Respeita o modo de colagem do programa em execução. */
+    fun colar(texto: String) { sessao.emulator?.paste(texto) }
+
     fun texto(): String = sessao.emulator?.screen?.transcriptText.orEmpty()
 
     /** Encerra o shell e o grupo dele. O fechamento do pseudoterminal avisa os demais filhos. */

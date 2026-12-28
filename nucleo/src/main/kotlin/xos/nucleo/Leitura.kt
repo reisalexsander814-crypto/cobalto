@@ -8,12 +8,16 @@ sealed interface Leitura {
     val nome: String
     val origem: String
 
-    /** [fracao] vai de 0 a 1 e só existe quando o valor tem um máximo conhecido. */
+    /**
+     * [fracao] vai de 0 a 1 e só existe quando o valor tem um máximo conhecido.
+     * [estimativa] marca cálculos do Android ou do X-OS que não são medidas diretas.
+     */
     data class Disponivel(
         override val nome: String,
         val valor: String,
         override val origem: String,
         val fracao: Float? = null,
+        val estimativa: Boolean = false,
     ) : Leitura
 
     data class Indisponivel(

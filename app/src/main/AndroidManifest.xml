@@ -1,20 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Permissões normais: o Android concede na instalação, sem acesso a dados pessoais. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Concedidas na instalação, sem acesso a dados pessoais. -->
     <!-- Tipo de conexão mostrado no Monitor. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Comandos de rede no Terminal, como ping. -->
+    <!-- Navegador, downloads e comandos de rede no Terminal. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Manter terminais e downloads vivos em segundo plano. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Abrir a confirmação de desinstalação do próprio Android. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- Só valem se a pessoa conceder. O X-OS funciona sem elas. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <!-- Ver os aplicativos que têm ícone, para o menu e o gerenciador. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:name=".XosApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/seguranca_de_rede"
         android:supportsRtl="true"
         android:theme="@style/Theme.Cobalto">
+        <!-- A tela se adapta sozinha a estas mudanças, sem fechar páginas do navegador. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
             android:exported="true"
             android:launchMode="singleTask"
             android:resizeableActivity="true"
@@ -24,5 +48,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".ServicoDeSessao"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Mantém os terminais e downloads abertos pela pessoa enquanto ela usa outro aplicativo" />
+        </service>
+
+        <!-- Usado só em "Abrir com outro aplicativo", um arquivo por vez. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.arquivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/pastas_compartilhadas" />
+        </provider>
     </application>
 </manifest>

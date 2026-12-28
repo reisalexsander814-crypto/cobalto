@@ -5,6 +5,7 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
+import java.nio.file.FileSystemException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -12,6 +13,7 @@ import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
+import java.text.Normalizer
 
 data class Item(
     val arquivo: File,
@@ -26,11 +28,15 @@ data class Item(
 class ErroDeArquivo(mensagem: String) : IOException(mensagem)
 
 /**
- * Gerenciador de arquivos preso a uma pasta raiz. Nenhuma operação sai dela, nem por "..",
- * nem por atalho simbólico, e excluir uma pasta nunca segue atalhos.
+ * Gerenciador de arquivos preso à pasta do X-OS e, se houver, a [outrasRaizes]. Nenhuma operação
+ * sai delas, nem por "..", nem por atalho simbólico, e excluir uma pasta nunca segue atalhos.
  */
-class Explorador(raiz: File) {
+class Explorador(raiz: File, outrasRaizes: List<File> = emptyList()) {
     val raiz: File = raiz.apply { mkdirs() }.canonicalFile
+    private val raizes = listOf(this.raiz) + outrasRaizes.map { it.canonicalFile }
+
+    /** A raiz a que o item pertence. */
+    fun raizDe(f: File): File = f.canonicalFile.let { real -> raizes.find { dentro(real, it) } } ?: raiz
 
     fun listar(pasta: File): List<Item> {
         val dir = conferir(pasta)
@@ -54,9 +60,45 @@ class Explorador(raiz: File) {
         return destino
     }
 
-    fun mover(item: File, para: File): File = transferir(item, para) { de, ate -> Files.move(de, ate) }
+    fun mover(item: File, para: File): File = transferir(item, para) { de, ate ->
+        try {
+            Files.move(de, ate)
+        } catch (e: FileSystemException) {
+            // Entre a pasta do X-OS e a memória do celular não dá para só trocar o nome.
+            // O original só é apagado depois que a cópia inteira terminou.
+            copiarArvore(de, ate)
+            excluir(de.toFile())
+        }
+    }
 
     fun copiar(item: File, para: File): File = transferir(item, para, ::copiarArvore)
+
+    /**
+     * Procura pelo nome, sem diferenciar maiúsculas nem acentos. Para ao achar [limite] itens ou
+     * quando [continuar] disser que não.
+     */
+    fun pesquisar(pasta: File, termo: String, limite: Int = 200, continuar: () -> Boolean = { true }): List<Item> {
+        val inicio = conferir(pasta).toPath()
+        val procurado = simplificar(termo.trim())
+        if (procurado.isEmpty()) return emptyList()
+        val achados = mutableListOf<Item>()
+        fun olhar(p: Path, a: BasicFileAttributes): FileVisitResult {
+            if (!continuar() || achados.size >= limite) return FileVisitResult.TERMINATE
+            val nome = p.fileName.toString()
+            if (p != inicio && procurado in simplificar(nome)) {
+                achados += Item(p.toFile(), nome, a.isDirectory, a.isSymbolicLink, if (a.isRegularFile) a.size() else 0, a.lastModifiedTime().toMillis())
+            }
+            return FileVisitResult.CONTINUE
+        }
+        Files.walkFileTree(inicio, object : SimpleFileVisitor<Path>() {
+            override fun preVisitDirectory(p: Path, a: BasicFileAttributes) = olhar(p, a)
+            override fun visitFile(p: Path, a: BasicFileAttributes) = olhar(p, a)
+            // O Android bloqueia algumas pastas; a busca segue sem elas.
+            override fun visitFileFailed(p: Path, e: IOException) = FileVisitResult.CONTINUE
+            override fun postVisitDirectory(p: Path, e: IOException?) = FileVisitResult.CONTINUE
+        })
+        return achados
+    }
 
     fun excluir(item: File) {
         conferirItem(item)
@@ -125,7 +167,15 @@ class Explorador(raiz: File) {
         return destino
     }
 
-    private fun copiarArvore(de: Path, ate: Path) {
+    /** Se falhar no meio, por falta de espaço por exemplo, desfaz o que já tinha copiado. */
+    private fun copiarArvore(de: Path, ate: Path) = try {
+        copiarTudo(de, ate)
+    } catch (e: IOException) {
+        runCatching { excluir(ate.toFile()) }
+        throw e
+    }
+
+    private fun copiarTudo(de: Path, ate: Path) {
         Files.walkFileTree(de, object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(p: Path, a: BasicFileAttributes): FileVisitResult {
                 Files.createDirectories(ate.resolve(de.relativize(p)))
@@ -154,7 +204,7 @@ class Explorador(raiz: File) {
     /** O destino real, já resolvidos os atalhos, precisa estar dentro da raiz. */
     private fun conferir(f: File): File {
         val real = f.canonicalFile
-        if (!dentro(real, raiz)) throw ErroDeArquivo("Fora da pasta do X-OS")
+        if (raizes.none { dentro(real, it) }) throw ErroDeArquivo("Fora das pastas que o X-OS pode usar")
         return real
     }
 
@@ -168,9 +218,13 @@ class Explorador(raiz: File) {
 
     private fun dentro(f: File, pasta: File) = f == pasta || f.path.startsWith(pasta.path + File.separator)
 
+    private fun simplificar(t: String) =
+        Normalizer.normalize(t, Normalizer.Form.NFD).replace(ACENTOS, "").lowercase()
+
     private fun File.existeMesmo() = Files.exists(toPath(), LinkOption.NOFOLLOW_LINKS)
 
     companion object {
         const val LIMITE_DO_EDITOR = 200L * 1024
+        private val ACENTOS = Regex("\\p{M}+")
     }
 }

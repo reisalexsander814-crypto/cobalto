@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.reisalexsander814_crypto.cobalto"
         minSdk = 30
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -25,6 +25,16 @@ android {
             storePassword = "android"
             keyAlias = "testes"
             keyPassword = "android"
+        }
+    }
+
+    buildTypes {
+        release {
+            // Versão entregue: menor, mais rápida e com menos memória que a de depuração.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "regras-r8.pro")
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -50,6 +60,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

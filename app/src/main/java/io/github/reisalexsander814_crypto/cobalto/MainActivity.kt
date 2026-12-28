@@ -1,6 +1,8 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import android.content.ComponentCallbacks2
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,6 +12,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -20,18 +27,51 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         ocultarBarras()
         setContent {
-            val manterLigada = sistema.configuracoes.manterTelaLigada
+            val c = sistema.configuracoes
+            val manterLigada = c.manterTelaLigada
             SideEffect {
                 if (manterLigada) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
-            CobaltoTheme { Desktop(sistema, aoSair = ::sair) }
+            CobaltoTheme(c.modo, c.destaque) { Desktop(sistema, aoSair = ::sair) }
         }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    delay(3_000)
+                    sistema.guardarSessao()
+                }
+            }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        sistema.pausarMidia()
+        sistema.guardarSessao()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) ocultarBarras()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // UI_HIDDEN só avisa que a pessoa trocou de aplicativo; não é falta de memória.
+        if (level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && level >= NIVEL_DE_APERTO) sistema.liberarMemoria()
+    }
+
+    /** Atalhos com Ctrl+Alt, que não brigam com os do Android nem com os do terminal. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.isCtrlPressed && event.isAltPressed) {
+            val atalho = Atalho.entries.find { it.tecla == event.keyCode }
+            if (atalho != null) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) atalho.acao(sistema)
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     /** Tela cheia. Deslizar da borda sempre revela as barras do Android. */
@@ -48,4 +88,17 @@ class MainActivity : ComponentActivity() {
         sistema.encerrarTudo()
         finishAndRemoveTask()
     }
+
+    private companion object { const val NIVEL_DE_APERTO = 10 }
+}
+
+enum class Atalho(val teclas: String, val descricao: String, val tecla: Int, val acao: (Sistema) -> Unit) {
+    MENU("Ctrl+Alt+M", "Abrir o menu", KeyEvent.KEYCODE_M, { it.alternarPainel(Painel.MENU) }),
+    TERMINAL("Ctrl+Alt+T", "Novo terminal", KeyEvent.KEYCODE_T, { it.abrir(Programa.TERMINAL) }),
+    PROXIMA("Ctrl+Alt+→", "Próxima janela", KeyEvent.KEYCODE_DPAD_RIGHT, { it.proximaJanela() }),
+    MAXIMIZAR("Ctrl+Alt+↑", "Maximizar ou restaurar", KeyEvent.KEYCODE_DPAD_UP, { s -> s.janelas.ativa?.let { s.alternarMaximizada(it.id) } }),
+    MINIMIZAR("Ctrl+Alt+↓", "Minimizar", KeyEvent.KEYCODE_DPAD_DOWN, { s -> s.janelas.ativa?.let { s.minimizar(it.id) } }),
+    ORGANIZAR("Ctrl+Alt+O", "Organizar as janelas", KeyEvent.KEYCODE_O, { it.organizar() }),
+    AREA("Ctrl+Alt+D", "Mostrar a área de trabalho", KeyEvent.KEYCODE_D, { it.mostrarAreaDeTrabalho() }),
+    FECHAR("Ctrl+Alt+W", "Fechar a janela", KeyEvent.KEYCODE_W, { s -> s.janelas.ativa?.let { s.pedirFechar(it.id) } }),
 }

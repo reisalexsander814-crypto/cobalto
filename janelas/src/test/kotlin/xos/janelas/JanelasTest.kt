@@ -79,4 +79,32 @@ class JanelasTest {
         val e = tres()
         assertEquals(e, e.focar(99).fechar(99).minimizar(99).mover(99, 1f, 1f, celular))
     }
+
+    @Test fun proximaPassaPorTodasInclusiveMinimizadas() {
+        var e = tres().minimizar(2)
+        val vistas = (1..3).map { e = e.proxima(); e.ativa!!.id }
+        assertEquals(setOf(1, 2, 3), vistas.toSet())
+        assertEquals(EstadoDasJanelas(), EstadoDasJanelas().proxima())
+        assertEquals(1, EstadoDasJanelas().abrir("a", "A", celular).minimizar(1).proxima().ativa?.id)
+    }
+
+    @Test fun organizarNaoSobrepoeENaoPassaDaArea() {
+        listOf(celular, Area(800f, 360f)).forEach { area ->
+            val v = tres().organizar(area).janelas.map { it.visivelEm(area) }
+            v.forEach { assertTrue("$it", it.x >= 0 && it.y >= 0 && it.x + it.largura <= area.largura + 1 && it.y + it.altura <= area.altura + 1) }
+            v.forEachIndexed { i, a -> v.drop(i + 1).forEach { b ->
+                assertTrue("$a $b", a.x + a.largura <= b.x + 1 || b.x + b.largura <= a.x + 1 || a.y + a.altura <= b.y + 1 || b.y + b.altura <= a.y + 1)
+            } }
+        }
+        val pequena = tres().organizar(Area(320f, 330f))
+        assertEquals(2, pequena.janelas.count { !it.minimizada })
+        assertEquals(3, pequena.ativa?.id)
+    }
+
+    @Test fun gravarELerDevolveOMesmoDesktop() {
+        val e = tres().minimizar(1).alternarMaximizada(2).renomear(3, "nome\tcom\nquebra ção").mudarArgumento(3, "/a b/ç.txt")
+        assertEquals(e, lerJanelas(e.gravar()))
+        assertEquals(EstadoDasJanelas(), lerJanelas(""))
+        assertEquals(1, lerJanelas("lixo\n1\t2\n" + EstadoDasJanelas().abrir("a", "A", celular).gravar() + "\n%%%").janelas.size)
+    }
 }
