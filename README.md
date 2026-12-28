@@ -2,7 +2,7 @@
 
 Um desktop em tela cheia dentro de um aplicativo Android. Não usa root e não modifica o sistema. O nome do repositório é Cobalto.
 
-**Situação: etapa 2 de 7.** Funcionam o desktop com janelas, terminal, arquivos, editor, monitor, processos, histórico e configurações. Linux, servidores, automações, Gaming Control e System Control ainda não existem. A lista completa está em [docs/arquitetura.md](docs/arquitetura.md).
+**Situação: versão 0.4, aguardando aprovação visual.** Funcionam a área de trabalho com ícones, a barra de tarefas, o menu Iniciar, as janelas, o Explorador, o Navegador, o Terminal, o Editor simples, downloads, mídia, visualizador, calculadora, processos, desempenho e configurações. Linux, servidores, automações e Performance Engine ainda não existem. O relatório está em [docs/relatorio-0.4.md](docs/relatorio-0.4.md).
 
 ## Instalar
 
@@ -13,17 +13,19 @@ Requer Android 11 ou superior. Instalar por cima da versão anterior mantém os 
 
 ## Usar
 
-- **Sair:** botão vermelho, sempre visível. Encerra os terminais e guarda em `Rascunhos` o texto que não foi salvo.
-- **Janelas:** arraste pela barra de título e redimensione pelo canto inferior direito. O ícone na barra de tarefas minimiza e traz de volta.
-- **Voltar do Android:** minimiza a janela da frente.
-- **Terminal:** toque nele para abrir o teclado. `CTRL` vale para a próxima letra.
-- **Arquivos:** mostra a mesma pasta do terminal. Use Importar e Exportar para trocar arquivos com o celular.
+- **Sair:** botão vermelho no canto da barra de tarefas. Encerra os terminais e guarda em `Rascunhos` o texto que não foi salvo.
+- **Teclado aberto com o celular deitado:** a janela ocupa todo o espaço e a barra some. Feche o teclado para ela voltar.
+- **Janelas:** arraste pela barra de título e redimensione pelo canto. Levar a janela até a borda a encaixa em metade da tela.
+- **Celular deitado:** use Tela, nos ajustes rápidos.
+- **Arquivos do celular:** exigem a permissão "todos os arquivos", pedida só quando você abre essa área.
 
 ## Limitações atuais
 
-- Com o X-OS em segundo plano, o Android pode fechar os terminais para liberar memória.
-- As janelas não voltam depois que o aplicativo é fechado.
-- O terminal só tem os comandos que já vêm no Android.
+- Nada foi testado em um celular real, só no emulador.
+- O Terminal só tem os comandos que já vêm no Android.
+- O Editor não tem abas, número de linha nem cores de sintaxe.
+- Os aplicativos do celular abrem no Android, fora das janelas do X-OS.
+- Wi-Fi e Bluetooth abrem o painel do Android.
 
 ## Compilar
 

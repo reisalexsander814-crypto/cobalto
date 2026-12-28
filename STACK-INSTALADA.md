@@ -54,5 +54,5 @@ Repositório mantido e licença clara. Nenhum foi testado ainda.
 
 ## Pendências do teste final
 
-- Context7: não consultado, falta conectar.
+- Context7: conectado no aplicativo Claude em 28/12/2026.
 - Projeto Android descartável: não criado. O APK do próprio X-OS já prova a compilação.

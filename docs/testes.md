@@ -6,15 +6,13 @@ Rodam no GitHub a cada envio. O resultado da última compilação está em `ORIG
 
 | Onde | O que confere |
 | --- | --- |
-| `nucleo` (9 testes) | Leituras, formatos, `/proc`, histórico e proteção de nomes no shell |
-| `janelas` (9 testes) | Foco, empilhamento, limites, maximizar, teclado aberto |
-| `arquivos` (7 testes) | Criar, copiar, mover, excluir, não sair da pasta, não seguir atalhos |
+| `nucleo`, `janelas` e `arquivos` (37 testes) | Leituras, cálculo, endereços, regras de janelas, encaixe, grade de ícones, arquivos e lixeira |
 | `terminal-emulator` | Testes originais do Termux |
-| Emulador, Android 15 (15 testes) | Sair 20 vezes com terminal aberto, shell encerrado ao sair, todos os programas, comandos reais, arquivos no disco, editor, rascunhos, giro de tela, processos, monitor e teclado |
+| Emulador, Android 14, 3 GB de RAM, 720x1600 (39 testes) | Sair 20 vezes, shell encerrado ao sair, janelas, encaixe, visão geral, comandos reais, navegador, downloads, mídia, lixeira, recuperação, tela deitada, teclado virtual e físico |
 
-## No Infinix Hot 60 Pro
+## No Infinix Hot 60 Pro e no Realme Note 60
 
-Nenhum teste foi executado no aparelho ainda. Só marcar como aprovado o que foi realmente testado.
+Nenhum teste foi executado nos aparelhos ainda. Só marcar como aprovado o que foi realmente testado.
 
 | Teste | Resultado | Data |
 | --- | --- | --- |
