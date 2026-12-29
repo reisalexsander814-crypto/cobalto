@@ -14,7 +14,11 @@ data class Janela(
     val maximizada: Boolean = false,
     /** Dado que o programa recebeu ao abrir, como o caminho de um arquivo. */
     val argumento: String? = null,
+    /** Área de trabalho em que a janela está, a partir de zero. */
+    val mesa: Int = 0,
 )
+
+const val AREAS_DE_TRABALHO = 3
 
 const val LARGURA_MINIMA = 220f
 const val ALTURA_MINIMA = 160f
@@ -30,27 +34,38 @@ const val ALTURA_DO_TITULO = 38f
 data class EstadoDasJanelas(
     val janelas: List<Janela> = emptyList(),
     val proximoId: Int = 1,
+    /** Área de trabalho na tela. As janelas das outras continuam abertas, só não aparecem. */
+    val mesa: Int = 0,
 ) {
-    val ativa: Janela? get() = janelas.lastOrNull { !it.minimizada }
+    /** Janelas da área de trabalho atual, inclusive as minimizadas. */
+    val daMesa: List<Janela> get() = janelas.filter { it.mesa == mesa }
+    val ativa: Janela? get() = janelas.lastOrNull { !it.minimizada && it.mesa == mesa }
+
+    fun naTela(j: Janela) = !j.minimizada && j.mesa == mesa
+
+    fun irPara(novaMesa: Int) = copy(mesa = novaMesa.coerceIn(0, AREAS_DE_TRABALHO - 1))
+
+    /** Leva a janela para outra área sem sair da atual. */
+    fun levar(id: Int, novaMesa: Int) = alterar(id) { it.copy(mesa = novaMesa.coerceIn(0, AREAS_DE_TRABALHO - 1)) }
 
     fun abrir(programa: String, titulo: String, area: Area, argumento: String? = null): EstadoDasJanelas {
         val deitada = area.largura > area.altura
         val largura = (area.largura * if (deitada) 0.7f else 0.94f).coerceAtMost(860f)
         val altura = (area.altura * if (deitada) 0.86f else 0.62f).coerceAtMost(640f)
-        val passo = (janelas.size % 5) * 26f
+        val passo = (daMesa.size % 5) * 26f
         val folgaX = (area.largura - largura).coerceAtLeast(0f)
         val folgaY = (area.altura - altura).coerceAtLeast(0f)
         val posicao = Retangulo(
             (folgaX / 2 + passo).coerceAtMost(folgaX), (8f + passo).coerceAtMost(folgaY.coerceAtLeast(8f)), largura, altura,
         )
-        val nova = Janela(proximoId, programa, titulo, limitar(posicao, area), argumento = argumento)
+        val nova = Janela(proximoId, programa, titulo, limitar(posicao, area), argumento = argumento, mesa = mesa)
         return copy(janelas = janelas + nova, proximoId = proximoId + 1)
     }
 
     fun focar(id: Int): EstadoDasJanelas {
         val alvo = janelas.find { it.id == id } ?: return this
         if (alvo == ativa) return this
-        return copy(janelas = janelas - alvo + alvo.copy(minimizada = false))
+        return copy(janelas = janelas - alvo + alvo.copy(minimizada = false), mesa = alvo.mesa)
     }
 
     fun fechar(id: Int) = copy(janelas = janelas.filterNot { it.id == id })
@@ -90,14 +105,14 @@ data class EstadoDasJanelas(
 
     fun mudarArgumento(id: Int, argumento: String?) = alterar(id) { it.copy(argumento = argumento) }
 
-    fun minimizarTodas() = copy(janelas = janelas.map { it.copy(minimizada = true) })
+    fun minimizarTodas() = copy(janelas = janelas.map { if (it.mesa == mesa) it.copy(minimizada = true) else it })
 
-    /** Percorre todas as janelas, inclusive as minimizadas, sempre trazendo a de trás. */
-    fun proxima(): EstadoDasJanelas = janelas.firstOrNull()?.let { if (janelas.size == 1) focar(it.id) else trazer(it) } ?: this
+    /** Percorre as janelas da área atual, inclusive as minimizadas, sempre trazendo a de trás. */
+    fun proxima(): EstadoDasJanelas = daMesa.firstOrNull()?.let { if (daMesa.size == 1) focar(it.id) else trazer(it) } ?: this
 
     /** Divide a área entre as janelas visíveis, em faixas na tela em pé e em colunas na deitada. */
     fun organizar(area: Area): EstadoDasJanelas {
-        val visiveis = janelas.filter { !it.minimizada }
+        val visiveis = janelas.filter(::naTela)
         if (visiveis.isEmpty()) return this
         val emPe = area.altura >= area.largura
         val extensao = if (emPe) area.altura else area.largura
@@ -109,7 +124,7 @@ data class EstadoDasJanelas(
         return copy(janelas = janelas.map { j ->
             val n = ids.indexOf(j.id)
             when {
-                j.minimizada -> j
+                !naTela(j) -> j
                 n < 0 -> j.copy(minimizada = true)
                 else -> j.copy(
                     maximizada = false,

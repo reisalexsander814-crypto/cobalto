@@ -48,6 +48,9 @@ class DesktopTest {
     @Before fun abrir() {
         home.deleteRecursively()
         contexto.getSharedPreferences("configuracoes", 0).edit().clear().commit()
+        contexto.getSharedPreferences("novidades", 0).edit().putInt("vista", Int.MAX_VALUE).commit()
+        // Os testes não consultam a internet sozinhos.
+        contexto.getSharedPreferences("atualizacao", 0).edit().clear().putLong("procurado", System.currentTimeMillis()).commit()
         cena = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -790,5 +793,97 @@ class DesktopTest {
         android.util.Log.i("XOS_SAIDA", "memória depois de 5, 15, 25 e 35 rodadas: $medidas MB")
         assertTrue(noSistema { it.terminais.isEmpty() && it.paginas.isEmpty() && it.documentos.isEmpty() })
         assertTrue("cresceu demais: $medidas", medidas.last() - medidas[1] < 30)
+    }
+
+    @Test fun areasDeTrabalhoPelaBarra() {
+        val a = abrirPeloMenu(Programa.TERMINAL)
+        escrever(a, "X=viva\r")
+        compose.onNodeWithTag("areas").performClick()
+        compose.onNodeWithTag("opcao-Área 2").performClick()
+        compose.onNodeWithTag("janela-$a").assertDoesNotExist()
+        val b = abrirPeloMenu(Programa.CALCULADORA)
+        noSistema { it.mostrarAreaDeTrabalho() }
+        noSistema { it.irParaMesa(0) }
+        compose.onNodeWithTag("janela-$a").assertIsDisplayed()
+        compose.onNodeWithTag("janela-$b").assertDoesNotExist()
+        escrever(a, "echo a-\$X\r")
+        esperar("mesma sessão") { "a-viva" in textoDoTerminal(a) }
+        // Tocar na barra leva à área em que o programa está.
+        compose.onNodeWithTag("barra-CALCULADORA").performClick()
+        compose.onNodeWithTag("janela-$b").assertIsDisplayed()
+        assertEquals(1, noSistema { it.janelas.mesa })
+        noSistema { it.levarParaMesa(b, 0) }
+        assertTrue(noSistema { it.janelas.ativa } == null)
+    }
+
+    @Test fun jogosMedemAntesEDepoisSemInventar() {
+        abrirPeloMenu(Programa.JOGOS)
+        compose.onNodeWithTag("jogos").assertIsDisplayed()
+        noSistema { s ->
+            val pacote = "exemplo.de.jogo"
+            s.jogos.aoAbrir(pacote)
+            assertTrue("menos de um minuto não é partida", s.jogos.aoVoltar() == null)
+            val m = s.jogos.medir()
+            assertTrue("$m", m.ramTotal > 0 && m.ramLivre in 1..m.ramTotal && m.bateria in 0..100)
+            s.jogos.guardar(pacote, PerfilDeJogo("Gráficos: Suave", xos.nucleo.Compatibilidade.FUNCIONA, false, listOf(Partida(m, m.copy(em = m.em + 600_000)))))
+            val lido = s.jogos.perfil(pacote)
+            assertEquals("Gráficos: Suave", lido.ajustes)
+            assertEquals(m, lido.partidas.single().antes)
+            contexto.getSharedPreferences("jogos", 0).edit().clear().commit()
+        }
+    }
+
+    @Test fun roteiroDeTestesGeraRelatorioSemDadosPessoais() {
+        contexto.getSharedPreferences("testes", 0).edit().clear().commit()
+        File(home, "segredo-da-pessoa.txt").writeText("x")
+        abrirPeloMenu(Programa.TESTES)
+        compose.onNodeWithTag("medir-uso").performClick()
+        compose.onNodeWithTag("medir-uso").performClick()
+        compose.onNodeWithTag("uso-medido").assertIsDisplayed()
+        compose.onNodeWithTag("testes").performScrollToNode(hasTestTag("teste-ABERTURA-PASSOU"))
+        compose.onNodeWithTag("teste-ABERTURA-PASSOU").performClick()
+        val texto = noSistema { it.testes.relatorio("Equilibrado", 900, listOf("400 ms")) }
+        assertTrue(texto, "Abrir e sair: Passou" in texto && "Janelas: Pendente" in texto && android.os.Build.MODEL in texto && "RAM em uso" in texto)
+        assertFalse(texto, "segredo-da-pessoa" in texto)
+    }
+
+    /** Usa o próprio APK instalado como se fosse a versão anunciada. */
+    @Test fun atualizacaoConfereOArquivoAntesDeInstalar() {
+        val apk = File(contexto.applicationInfo.sourceDir).readBytes()
+        val sha = java.security.MessageDigest.getInstance("SHA-256").digest(apk).joinToString("") { "%02x".format(it) }
+        Servidor(apk, "application/octet-stream").use { srv ->
+            val a = noSistema { it.atualizador }
+            a.endereco = srv.url
+            val certa = VersaoNova(a.codigoAtual, "x", srv.url, sha, apk.size.toLong(), emptyList())
+            assertTrue(a.trazer(certa).exists())
+            fun recusa(v: VersaoNova) = assertTrue("$v", runCatching { a.trazer(v) }.exceptionOrNull() is java.io.IOException)
+            recusa(certa.copy(sha256 = "0".repeat(64)))
+            recusa(certa.copy(codigo = a.codigoAtual + 1))
+            recusa(certa.copy(tamanho = apk.size - 1L))
+            recusa(certa.copy(apk = "https://example.com/a.apk"))
+            assertTrue(File(contexto.cacheDir, "atualizacao").list().orEmpty().isEmpty())
+        }
+        val anuncio = """{"codigo":999,"versao":"9.9","apk":"cobalto.apk","sha256":"aa","tamanho":10,"novidades":["Teste"]}"""
+        Servidor(anuncio.toByteArray(), "application/json").use { srv ->
+            noSistema { it.atualizador.endereco = srv.url; it.atualizador.procurar(silencioso = true) }
+            esperarNaTela("atualizar-depois")
+            compose.onNodeWithTag("atualizar-depois").performClick()
+            compose.onNodeWithTag("atualizar-depois").assertDoesNotExist()
+            noSistema { it.atualizador.procurar(silencioso = true) }
+            esperar("segunda procura") { noSistema { it.atualizador.estado } is EstadoDaAtualizacao.Disponivel }
+            assertTrue("não insiste depois de Agora não", noSistema { it.atualizador.oferta } == null)
+        }
+    }
+
+    @Test fun permissoesDoAplicativoVemDoAndroid() {
+        noSistema { it.carregarAplicativos() }
+        esperar("aplicativos") { noSistema { it.aplicativos.isNotEmpty() } }
+        abrirPeloMenu(Programa.APLICATIVOS)
+        val app = noSistema { s -> s.aplicativos.first { "settings" in it.pacote } }
+        compose.onNodeWithTag("busca-de-aplicativos").performTextInput(app.pacote)
+        compose.onNodeWithTag("acoes-${app.pacote}").performClick()
+        compose.onNodeWithTag("opcao-Ver permissões").performClick()
+        compose.onNodeWithTag("permissoes-do-app").assertIsDisplayed()
+        compose.onNodeWithTag("fechar-permissoes").performClick()
     }
 }

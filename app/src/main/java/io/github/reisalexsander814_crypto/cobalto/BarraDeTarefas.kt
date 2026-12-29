@@ -131,14 +131,44 @@ fun BarraDeTarefas(sistema: Sistema, largura: Float, aoSair: () -> Unit) {
                     Text("Pesquisar", color = cores.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            BotaoDeFerramenta(R.drawable.ic_visao, "Visão geral das janelas", "visao-geral", sistema.janelas.janelas.isNotEmpty(), sistema.visaoGeral) {
+            BotaoDeFerramenta(R.drawable.ic_visao, "Visão geral das janelas", "visao-geral", sistema.janelas.daMesa.isNotEmpty(), sistema.visaoGeral) {
                 sistema.alternarVisaoGeral()
             }
+            BotaoDasAreas(sistema)
             Programas(sistema, Modifier.weight(1f))
             Bandeja(sistema, ampla)
             BotaoDeFerramenta(R.drawable.ic_energia, "Sair do X-OS", "sair", cor = cores.error, aoTocar = aoSair)
             Spacer(Modifier.width(4.dp))
         }
+    }
+}
+
+/** Mostra em qual área de trabalho a pessoa está, troca de área e leva a janela da frente para outra. */
+@Composable
+private fun BotaoDasAreas(sistema: Sistema) {
+    val cores = MaterialTheme.colorScheme
+    val e = sistema.janelas
+    var aberto by remember { mutableStateOf(false) }
+    Box {
+        Box(
+            Modifier.size(30.dp, 44.dp).clickable(role = Role.Button) { sistema.painel = null; aberto = true }
+                .semantics { contentDescription = "Área de trabalho ${e.mesa + 1} de ${xos.janelas.AREAS_DE_TRABALHO}" }.testTag("areas"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(20.dp).background(cores.surfaceContainerHighest, RoundedCornerShape(5.dp)), contentAlignment = Alignment.Center) {
+                Text("${e.mesa + 1}", color = cores.onSurface, fontSize = 12.sp, lineHeight = 14.sp)
+            }
+        }
+        MenuPC(aberto, { aberto = false }, buildList {
+            repeat(xos.janelas.AREAS_DE_TRABALHO) { n ->
+                val quantas = e.janelas.count { it.mesa == n }
+                add(ItemDeMenu("Área ${n + 1}" + if (quantas > 0) ", janelas: $quantas" else "", marcado = n == e.mesa) { sistema.irParaMesa(n) })
+            }
+            e.ativa?.let { j ->
+                add(null)
+                repeat(xos.janelas.AREAS_DE_TRABALHO) { n -> if (n != e.mesa) add(ItemDeMenu("Levar ${j.titulo.take(18)} para a área ${n + 1}") { sistema.levarParaMesa(j.id, n) }) }
+            }
+        })
     }
 }
 

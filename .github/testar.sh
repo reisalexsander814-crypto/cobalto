@@ -17,7 +17,7 @@ provar_atualizacao() {
   adb shell dumpsys package $ID | grep -m1 versionName | tee -a telas/atualizacao.txt
   adb shell am start -W -n $ID/.MainActivity; sleep 5
   # A janela do terminal volta sozinha, porque a versão anterior foi interrompida.
-  tocar terminal-1; sleep 2
+  foto 00-novidades; tocar fechar-novidades; tocar terminal-1; sleep 2
   adb shell input text 'cat%sDocumentos/prova.txt%s\>%s/sdcard/prova.txt'; adb shell input keyevent ENTER; sleep 2
   adb shell cat /sdcard/prova.txt | tee -a telas/atualizacao.txt
   adb exec-out screencap -p > telas/00-atualizacao.png
@@ -90,6 +90,7 @@ GRAVACAO=$!
 sleep 2
 adb shell am start -W -n $ID/.MainActivity
 sleep 6; medir "só o desktop"
+tocar fechar-novidades || true
 # Deita pela opção do próprio X-OS, como a pessoa faria.
 tocar rapido; tocar quadro-Tela; sleep 2; tocar rapido; foto 01-desktop
 tocar menu; foto 02-menu-iniciar; tocar menu
@@ -117,6 +118,9 @@ tocar barra-ARQUIVOS; foto 13-em-pe-explorador
 tocar barra-TERMINAL; foto 14-em-pe-janelas
 # Programas novos, no fim para não mudar o resto da demonstração.
 abrir_novo() { tocar menu; tocar secao-SISTEMA; tocar "menu-$1"; sleep 2; foto "$2"; }
+abrir_novo TESTES 19-testes || true
+tocar menu; tocar secao-MULTIMIDIA; tocar menu-JOGOS; sleep 3; foto 20-jogos
+tocar areas; foto 21-areas; adb shell input keyevent BACK
 abrir_novo WINDOWS 17-windows || true
 abrir_novo LINUX 18-linux || true
 # Queda forçada: o desktop precisa voltar sozinho.

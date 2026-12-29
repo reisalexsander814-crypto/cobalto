@@ -47,6 +47,11 @@ class Configuracoes(contexto: Context) {
     val animar: Boolean get() = animacoes && modoDeUso.animacoes
     var perfil: String by Preferencia({ getString("perfil", null) ?: "Usuário local" }) { putString("perfil", it) }
 
+    var avisarAtualizacao by Preferencia({ getBoolean("avisarAtualizacao", true) }) { putBoolean("avisarAtualizacao", it) }
+
+    /** Pacotes que a pessoa incluiu como jogo porque o Android não identificou. */
+    var jogosExtras: List<String> by Lista("jogosExtras", emptyList())
+
     /** Programas presos à barra de tarefas. */
     var fixados: List<String> by Lista("fixados", listOf(Programa.ARQUIVOS.name, Programa.NAVEGADOR.name, Programa.TERMINAL.name))
 
@@ -55,7 +60,7 @@ class Configuracoes(contexto: Context) {
         "noMenu",
         listOf(
             Programa.NAVEGADOR, Programa.ARQUIVOS, Programa.EDITOR, Programa.TERMINAL, Programa.CONFIGURACOES,
-            Programa.PROCESSOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS,
+            Programa.JOGOS, Programa.PROCESSOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS, Programa.TESTES,
         ).map { it.name },
     )
 
@@ -83,7 +88,7 @@ class Configuracoes(contexto: Context) {
         "atalhos",
         listOf(
             Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.ARQUIVOS.name, Programa.TERMINAL.name,
-            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name,
+            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name, Programa.JOGOS.name, Programa.WINDOWS.name, Programa.TESTES.name,
         ),
     )
 

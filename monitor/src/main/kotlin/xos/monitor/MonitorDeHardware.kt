@@ -16,6 +16,7 @@ import android.os.StatFs
 import android.os.SystemClock
 import xos.nucleo.GrupoDeLeituras
 import xos.nucleo.Leitura
+import xos.nucleo.Medida
 import xos.nucleo.TempoDeCpu
 import xos.nucleo.formatarBytes
 import xos.nucleo.formatarDecimal
@@ -41,6 +42,22 @@ class MonitorDeHardware(private val contexto: Context) {
     private var anterior: Amostra? = null
 
     private companion object { const val MENOR_FREQUENCIA_KHZ = 10_000L }
+
+    /** Retrato rápido, para comparar antes e depois. */
+    fun medir(): Medida {
+        val m = ActivityManager.MemoryInfo().also { contexto.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+        val b = contexto.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val nivel = b?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val escala = b?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        return Medida(
+            em = System.currentTimeMillis(),
+            bateria = if (nivel < 0 || escala <= 0) null else nivel * 100 / escala,
+            carregando = (b?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0,
+            temperatura = b?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)?.takeIf { it != Int.MIN_VALUE }?.let { it / 10.0 },
+            ramLivre = m.availMem, ramTotal = m.totalMem, ramDoXos = Debug.getPss() * 1024,
+            calor = runCatching { contexto.getSystemService(PowerManager::class.java).currentThermalStatus }.getOrNull(),
+        )
+    }
 
     @Synchronized
     fun lerTudo(): List<GrupoDeLeituras> {

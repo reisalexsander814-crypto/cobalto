@@ -166,6 +166,15 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuraco
             aoCancelar = { sistema.confirmandoEsvaziar = false },
         )
     }
+    when {
+        sistema.mostrarNovidades -> JanelaDeNovidades(sistema)
+        else -> sistema.atualizador.oferta?.let { OfertaDeAtualizacao(it, sistema) }
+    }
+    LaunchedEffect(Unit) {
+        // Espera o desktop aparecer: procurar atualização nunca pode atrasar a abertura.
+        delay(5_000)
+        if (sistema.configuracoes.avisarAtualizacao) sistema.atualizador.procurarSozinho()
+    }
     sistema.confirmandoFechar?.let { id ->
         Confirmacao(
             titulo = "Fechar sem salvar?",
@@ -241,7 +250,7 @@ private fun BoxScope.Janelas(sistema: Sistema, area: Area) {
     val guardado = rememberSaveableStateHolder()
     val estado = sistema.janelas
     var previa by remember { mutableStateOf<Encaixe?>(null) }
-    val porId = estado.janelas.withIndex().sortedBy { it.value.id }
+    val porId = estado.janelas.withIndex().filter { it.value.mesa == estado.mesa }.sortedBy { it.value.id }
     val celulas = if (sistema.visaoGeral) celulasDaVisaoGeral(porId.map { it.value }, area) else emptyList()
 
     if (sistema.visaoGeral) {

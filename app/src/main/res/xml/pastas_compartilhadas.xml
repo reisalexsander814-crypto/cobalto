@@ -1,4 +1,5 @@
 <paths>
     <files-path name="xos" path="home/" />
+    <cache-path name="atualizacao" path="atualizacao/" />
     <external-path name="celular" path="." />
 </paths>

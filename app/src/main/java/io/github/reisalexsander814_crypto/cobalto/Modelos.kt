@@ -33,6 +33,8 @@ enum class Programa(
     APLICATIVOS("Aplicativos", R.drawable.pc_aplicativos, Categoria.SISTEMA, unico = true),
     MONITOR("Desempenho", R.drawable.pc_monitor, Categoria.SISTEMA, unico = true),
     PROCESSOS("Processos", R.drawable.pc_processos, Categoria.SISTEMA, unico = true),
+    JOGOS("Jogos", R.drawable.pc_jogos, Categoria.MULTIMIDIA, unico = true),
+    TESTES("Testes do aparelho", R.drawable.pc_testes, Categoria.SISTEMA, unico = true),
     WINDOWS("Programas do Windows", R.drawable.pc_windows, Categoria.SISTEMA, unico = true),
     LINUX("Linux pelo Termux", R.drawable.pc_linux, Categoria.SISTEMA, unico = true),
     HISTORICO("Histórico", R.drawable.pc_historico, Categoria.SISTEMA, unico = true),
@@ -66,7 +68,7 @@ class Documento(arquivo: File?, texto: String, salvo: String = texto) {
     val alterado: Boolean get() = texto != salvo
 }
 
-data class AppInstalado(val componente: ComponentName, val nome: String, val icone: ImageBitmap?, val doSistema: Boolean) {
+data class AppInstalado(val componente: ComponentName, val nome: String, val icone: ImageBitmap?, val doSistema: Boolean, val jogo: Boolean = false) {
     val pacote: String get() = componente.packageName
     val chave: String get() = componente.flattenToString()
 }

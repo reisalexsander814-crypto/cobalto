@@ -150,4 +150,30 @@ class JanelasTest {
         assertEquals(e.janelas, lerJanelas(e.gravar()).janelas)
         assertEquals(e.janelas, lerJanelas("lixo\n" + e.gravar() + "\n1\t2").janelas)
     }
+
+    @Test fun areasDeTrabalhoSaoSeparadas() {
+        val area = Area(800f, 400f)
+        var e = EstadoDasJanelas().abrir("A", "a", area).abrir("B", "b", area).irPara(1)
+        assertNull(e.ativa)
+        e = e.abrir("C", "c", area)
+        assertEquals(listOf(3), e.daMesa.map { it.id })
+        // Mostrar a área de trabalho, organizar e percorrer não mexem nas outras.
+        assertEquals(listOf(false, false, true), e.minimizarTodas().janelas.sortedBy { it.id }.map { it.minimizada })
+        assertEquals(e.janelas.first { it.id == 1 }, e.organizar(area).janelas.first { it.id == 1 })
+        assertEquals(3, e.proxima().ativa?.id)
+        // Escolher uma janela leva até a área dela.
+        assertEquals(0, e.focar(1).mesa)
+        assertEquals(1, e.focar(1).ativa?.id)
+        e = e.levar(3, 2)
+        assertNull(e.ativa)
+        assertEquals(3, e.irPara(9).ativa?.id)
+        assertEquals(e.janelas, lerJanelas(e.gravar()).janelas)
+        assertEquals(2, lerJanelas(e.gravar()).mesa)
+    }
+
+    @Test fun sessaoDaVersaoAnteriorVaiParaAPrimeiraArea() {
+        val lida = lerJanelas("4\tMONITOR\tDesempenho\t1.0\t2.0\t300.0\t200.0\tfalse\tfalse\t").janelas.single()
+        assertEquals(0, lida.mesa)
+        assertEquals(4, lida.id)
+    }
 }

@@ -88,9 +88,18 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     val downloads = GerenciadorDeDownloads(viewModelScope, explorador, ::aoMudarDownload)
     val windows = ProgramasDoWindows(app, memoriaDoCelular, central)
     val termux = Termux(app)
+    val jogos = Jogos(app)
+    val testes = Testes(app)
+    val atualizador = Atualizador(app, viewModelScope, doAndroid)
+
+    /** Mostrada uma vez a quem veio de uma versão anterior. */
+    var mostrarNovidades by mutableStateOf(false)
+        private set
     val backup = Backup(app, viewModelScope, explorador, configuracoes, historico, aoRestaurar = {
         web.reler()
         windows.reler()
+        jogos.reler()
+        testes.reler()
         avisarMudancaNosArquivos()
     })
 
@@ -102,7 +111,23 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     init {
         Local.entries.forEach { l -> l.pasta?.let { File(explorador.raiz, it).mkdirs() } }
         recuperarSessao()
+        receberVersaoNova()
     }
+
+    /** Quem atualiza mantém os próprios atalhos, então os programas novos precisam ser colocados à vista. */
+    private fun receberVersaoNova() {
+        val marca = contexto.getSharedPreferences("novidades", Context.MODE_PRIVATE)
+        if (marca.getInt("vista", 0) >= VERSAO_DAS_NOVIDADES) return
+        marca.edit().putInt("vista", VERSAO_DAS_NOVIDADES).apply()
+        val info = contexto.packageManager.getPackageInfo(contexto.packageName, 0)
+        if (info.firstInstallTime == info.lastUpdateTime) return
+        val novos = listOf(Programa.JOGOS, Programa.WINDOWS, Programa.TESTES).map { it.name }
+        configuracoes.atalhos += novos - configuracoes.atalhos.toSet()
+        configuracoes.noMenu += novos - configuracoes.noMenu.toSet()
+        mostrarNovidades = true
+    }
+
+    fun fecharNovidades() { mostrarNovidades = false }
 
     // region Janelas
 
@@ -269,7 +294,10 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         mover(id, x - j.posicao.largura / 2 - j.posicao.x, -j.posicao.y)
     }
 
-    fun alternarVisaoGeral() { painel = null; visaoGeral = !visaoGeral && janelas.janelas.isNotEmpty() }
+    fun alternarVisaoGeral() { painel = null; visaoGeral = !visaoGeral && janelas.daMesa.isNotEmpty() }
+
+    fun irParaMesa(n: Int) { painel = null; visaoGeral = false; janelas = janelas.irPara(n); aoEsconderJanelas() }
+    fun levarParaMesa(id: Int, n: Int) { janelas = janelas.levar(id, n); aoEsconderJanelas() }
 
     fun fecharPrograma(programa: Programa) = janelas.janelas.filter { it.programa == programa.name }.forEach { pedirFechar(it.id) }
     fun alternarMaximizada(id: Int) { janelas = janelas.alternarMaximizada(id) }
@@ -295,7 +323,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         shells.fechar(id)
         documentos.remove(id)
         paginas.remove(id)?.abas?.forEach { it.destruir() }
-        if (janelas.janelas.isEmpty()) visaoGeral = false
+        if (janelas.daMesa.isEmpty()) visaoGeral = false
         reprodutores.remove(id)?.fechar()
         atualizarServico()
     }
@@ -336,13 +364,13 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     fun novoTerminal(id: Int) = shells.novaAba(id, explorador.raiz)
 
     private fun aoEsconderJanelas() {
-        janelas.janelas.filter { it.minimizada }.forEach { paginas[it.id]?.pagina?.esconder() }
+        janelas.janelas.filterNot(janelas::naTela).forEach { paginas[it.id]?.pagina?.esconder() }
         limitarPaginas()
     }
 
     /** Descarrega as páginas escondidas há mais tempo, conforme o modo de uso. Ao voltar, elas são recarregadas. */
     fun limitarPaginas() {
-        val naTela = janelas.janelas.filterNot { it.minimizada }.mapNotNull { paginas[it.id]?.pagina }
+        val naTela = janelas.janelas.filter(janelas::naTela).mapNotNull { paginas[it.id]?.pagina }
         paginas.values.flatMap { it.abas }.filter { it.carregada && it !in naTela }
             .sortedByDescending { it.vistaEm }.drop(configuracoes.modoDeUso.paginasEmEspera).forEach { it.descartar() }
     }
@@ -368,6 +396,37 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     fun carregarAplicativos() = doAndroid.carregar()
     fun abrirDoAndroid(app: ComponentName) = doAndroid.abrir(app)
     fun abrirComOutro(arquivo: File) = doAndroid.abrirArquivo(arquivo)
+    fun permissoesDe(app: AppInstalado): List<String> = doAndroid.permissoesConcedidas(app.pacote)
+
+    fun jogar(app: AppInstalado) {
+        if (jogos.perfil(app.pacote).liberarMemoria) { mostrarAreaDeTrabalho(); liberarMemoria() }
+        jogos.aoAbrir(app.pacote)
+        doAndroid.abrir(app.componente)
+    }
+
+    /** O X-OS voltou à frente: fecha a medida da partida, se houver uma. */
+    fun aoVoltarParaAFrente() {
+        val pacote = jogos.aoVoltar() ?: return
+        val nome = aplicativos.find { it.pacote == pacote }?.nome ?: "o jogo"
+        avisar("Partida medida", "Veja bateria, temperatura e RAM de $nome em Jogos") { abrir(Programa.JOGOS) }
+    }
+
+    fun enviarRelatorio() {
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) {
+                runCatching {
+                    val saidas = historico.listar().filter { it.modulo == "Saída" }.take(10).map { it.mensagem }
+                    val pasta = pastaDe(Local.DOCUMENTOS).apply { mkdirs() }
+                    val f = File(pasta, "Relatorio do X-OS.txt")
+                    if (!f.exists()) f.createNewFile()
+                    f.also { explorador.salvarTexto(it, testes.relatorio(configuracoes.modoDeUso.titulo, tempoDeAberturaMs, saidas)) }
+                }
+            }
+            avisarMudancaNosArquivos()
+            r.onSuccess { compartilhar(listOf(it)) }.onFailure { avisar("Testes", "O relatório não foi criado: ${it.message}") }
+        }
+    }
+
     fun compartilhar(arquivos: List<File>) = doAndroid.compartilhar(arquivos)
     fun tentarAbrir(intencao: Intent, seFalhar: String): Boolean = doAndroid.tentar(intencao, seFalhar)
 
@@ -378,7 +437,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     /** Descarta o que dá para refazer: páginas em janelas minimizadas e ícones. */
     fun liberarMemoria() {
-        janelas.janelas.filter { it.minimizada }.forEach { j -> paginas[j.id]?.abas?.forEach { it.descartar() } }
+        janelas.janelas.filterNot(janelas::naTela).forEach { j -> paginas[j.id]?.abas?.forEach { it.descartar() } }
         paginas.values.forEach { g -> g.abas.forEach { if (it !== g.pagina) it.descartar() } }
         if (painel != Painel.MENU) doAndroid.descartar()
         historico.registrar(Nivel.AVISO, "Memória", "O Android pediu memória; páginas minimizadas foram descartadas")
@@ -496,6 +555,8 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
+        /** Aumentar junto com a lista em NOVIDADES. */
+        private const val VERSAO_DAS_NOVIDADES = 6
         private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
 
         fun tipoDe(nome: String): String =

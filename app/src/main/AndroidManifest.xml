@@ -13,6 +13,9 @@
     <!-- Abrir a confirmação de desinstalação do próprio Android. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!-- Abrir a instalação de uma versão nova do próprio X-OS. O Android pede a confirmação. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Mostrar se o Bluetooth está ligado. Do Android 12 em diante não é preciso. -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"

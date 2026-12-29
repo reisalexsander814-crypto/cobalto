@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks2
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -23,10 +24,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import xos.nucleo.ModoDeUso
+import xos.nucleo.Nivel
 
 class MainActivity : ComponentActivity() {
 
     val sistema: Sistema by viewModels()
+    private var saindoDesde = 0L
     private val ritmoConstante by lazy { getSystemService(PowerManager::class.java).isSustainedPerformanceModeSupported }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,6 +78,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        sistema.aoVoltarParaAFrente()
+    }
+
+    override fun onDestroy() {
+        // Mede a saída de verdade, no celular da pessoa: houve um caso de demora sem causa conhecida.
+        if (saindoDesde > 0) sistema.historico.registrar(Nivel.INFO, "Saída", "${SystemClock.uptimeMillis() - saindoDesde} ms")
+        super.onDestroy()
+    }
+
     override fun onStop() {
         super.onStop()
         sistema.pausarMidia()
@@ -116,6 +130,7 @@ class MainActivity : ComponentActivity() {
 
     /** Encerra os shells, guarda o que não foi salvo e devolve o Android. */
     private fun sair() {
+        saindoDesde = SystemClock.uptimeMillis()
         sistema.encerrarTudo()
         finishAndRemoveTask()
     }
@@ -132,6 +147,9 @@ enum class Atalho(val teclas: String, val descricao: String, val tecla: Int, val
     VISAO("Ctrl+Alt+V", "Visão geral das janelas", KeyEvent.KEYCODE_V, { it.alternarVisaoGeral() }),
     EXPLORADOR("Ctrl+Alt+E", "Abrir o Explorador", KeyEvent.KEYCODE_E, { it.abrir(Programa.ARQUIVOS) }),
     ORGANIZAR("Ctrl+Alt+O", "Organizar as janelas", KeyEvent.KEYCODE_O, { it.organizar() }),
+    AREA_1("Ctrl+Alt+1", "Ir para a área 1", KeyEvent.KEYCODE_1, { it.irParaMesa(0) }),
+    AREA_2("Ctrl+Alt+2", "Ir para a área 2", KeyEvent.KEYCODE_2, { it.irParaMesa(1) }),
+    AREA_3("Ctrl+Alt+3", "Ir para a área 3", KeyEvent.KEYCODE_3, { it.irParaMesa(2) }),
     AREA("Ctrl+Alt+D", "Mostrar a área de trabalho", KeyEvent.KEYCODE_D, { it.mostrarAreaDeTrabalho() }),
     FECHAR("Ctrl+Alt+W", "Fechar a janela", KeyEvent.KEYCODE_W, { s -> s.janelas.ativa?.let { s.pedirFechar(it.id) } }),
 }

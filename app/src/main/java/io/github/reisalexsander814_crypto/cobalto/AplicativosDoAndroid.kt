@@ -5,6 +5,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,10 +47,25 @@ class AplicativosDoAndroid(
                             c, r.loadLabel(pm).toString(),
                             runCatching { r.loadIcon(pm).toBitmap(lado, lado).asImageBitmap() }.getOrNull(),
                             r.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0,
+                            jogo = ehJogo(r.activityInfo.applicationInfo),
                         )
                     }.sortedBy { it.nome.lowercase() }
             }
         }
+    }
+
+    @Suppress("DEPRECATION") // Jogos antigos só têm a marca antiga.
+    private fun ehJogo(i: ApplicationInfo) = i.category == ApplicationInfo.CATEGORY_GAME || i.flags and ApplicationInfo.FLAG_IS_GAME != 0
+
+    /** Permissões sensíveis que o aplicativo tem agora, com o nome que o Android dá a cada uma. */
+    fun permissoesConcedidas(pacote: String): List<String> {
+        val pm = contexto.packageManager
+        val info = runCatching { pm.getPackageInfo(pacote, PackageManager.GET_PERMISSIONS) }.getOrNull() ?: return emptyList()
+        val estados = info.requestedPermissionsFlags ?: return emptyList()
+        return info.requestedPermissions.orEmpty().filterIndexed { i, _ -> estados[i] and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0 }
+            .mapNotNull { nome -> runCatching { pm.getPermissionInfo(nome, 0) }.getOrNull() }
+            .filter { it.protection == PermissionInfo.PROTECTION_DANGEROUS }
+            .map { it.loadLabel(pm).toString().replaceFirstChar(Char::uppercase) }.distinct().sorted()
     }
 
     /** O Android não deixa um aplicativo comum abrir outro dentro de uma janela sua: abre em tela cheia. */

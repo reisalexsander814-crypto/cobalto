@@ -97,7 +97,7 @@ fun TelaDeConfiguracoes(sistema: Sistema) {
 }
 
 enum class CategoriaDeAjuste(val titulo: String, val icone: Int) {
-    SISTEMA("Sistema", R.drawable.ic_monitor), TELA("Tela", R.drawable.ic_brilho), PERSONALIZACAO("Personalização", R.drawable.ic_visualizador),
+    SISTEMA("Sistema", R.drawable.ic_monitor), ATUALIZACAO("Atualização", R.drawable.ic_recarregar), TELA("Tela", R.drawable.ic_brilho), PERSONALIZACAO("Personalização", R.drawable.ic_visualizador),
     BARRA("Barra de tarefas", R.drawable.ic_menu), APLICATIVOS("Aplicativos", R.drawable.ic_aplicativos), ARMAZENAMENTO("Armazenamento", R.drawable.ic_arquivos),
     BACKUP("Backup", R.drawable.ic_downloads), REDE("Rede e Internet", R.drawable.ic_wifi), BLUETOOTH("Bluetooth", R.drawable.ic_bluetooth), SOM("Som", R.drawable.ic_volume),
     BATERIA("Bateria", R.drawable.ic_energia), PRIVACIDADE("Privacidade e segurança", R.drawable.ic_selecionar),
@@ -157,6 +157,7 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
             BotaoPC("Abrir a Lixeira", "abrir-lixeira") { sistema.abrirLocal(Local.LIXEIRA) }
             BotaoPC("Armazenamento do Android", "armazenamento-android") { abrirNoAndroid(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }
         }
+        CategoriaDeAjuste.ATUALIZACAO -> AjustesDeAtualizacao(sistema, contexto)
         CategoriaDeAjuste.BACKUP -> AjustesDeBackup(sistema)
         CategoriaDeAjuste.REDE -> {
             Dados("Rede")
@@ -262,7 +263,7 @@ private fun Personalizacao(sistema: Sistema) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T : Enum<T>> Escolha(opcoes: List<T>, atual: T, nome: (T) -> String, etiqueta: String, aoMudar: (T) -> Unit) {
+internal fun <T : Enum<T>> Escolha(opcoes: List<T>, atual: T, nome: (T) -> String, etiqueta: String, aoMudar: (T) -> Unit) {
     val cores = MaterialTheme.colorScheme
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         opcoes.forEach { o ->
@@ -297,7 +298,7 @@ internal fun Linha(nome: String, detalhe: String, controles: @Composable RowScop
 }
 
 @Composable
-private fun Opcao(texto: String, ligada: Boolean, aoMudar: (Boolean) -> Unit) {
+internal fun Opcao(texto: String, ligada: Boolean, aoMudar: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(role = Role.Switch) { aoMudar(!ligada) }, verticalAlignment = Alignment.CenterVertically) {
         Text(texto, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
         Switch(ligada, null, Modifier.padding(vertical = 3.dp).scale(0.8f))

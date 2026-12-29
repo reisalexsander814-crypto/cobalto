@@ -141,4 +141,28 @@ class NucleoTest {
         assertEquals(2, lerAtalhoDoWindows("x.desktop", "container_id=2").ambiente)
         assertNull(lerAtalhoDoWindows("x.desktop", "lixo\u0000").programa)
     }
+
+    @Test fun medidasVaoEVoltamESaoComparadas() {
+        val gb = 1024L * 1024 * 1024
+        val a = Medida(1_000, 80, false, 31.5, 3 * gb, 8 * gb, 100, 0)
+        assertEquals(a, Medida.ler(a.gravar()))
+        val semDados = a.copy(bateria = null, temperatura = null, calor = null)
+        assertEquals(semDados, Medida.ler(semDados.gravar()))
+        assertNull(Medida.ler("lixo"))
+        val b = a.copy(em = 1_801_000, bateria = 71, temperatura = 38.0, ramLivre = 2 * gb, calor = 1)
+        assertEquals(
+            listOf("Duração: 30 min", "Bateria: 80 % para 71 %", "Temperatura da bateria: 31,5 °C para 38,0 °C", "RAM livre: 3,0 GB para 2,0 GB", "Limitação por calor no fim: leve"),
+            comparar(a, b),
+        )
+        assertEquals(listOf("Duração: 0 s", "RAM livre: 3,0 GB para 3,0 GB"), comparar(semDados, semDados))
+    }
+
+    @Test fun conselhosSoAparecemComMotivoMedido() {
+        val gb = 1024L * 1024 * 1024
+        val bom = Medida(0, 90, false, 30.0, 4 * gb, 8 * gb, 1, 0)
+        assertEquals(emptyList<String>(), conselhosParaJogar(bom, false, 50 * gb))
+        val ruim = Medida(0, 15, false, 41.0, gb, 8 * gb, 1, 2)
+        assertEquals(6, conselhosParaJogar(ruim, true, gb).size)
+        assertTrue(conselhosParaJogar(bom.copy(carregando = true, bateria = 10), false, 50 * gb).single().contains("carregador"))
+    }
 }

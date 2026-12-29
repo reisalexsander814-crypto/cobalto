@@ -34,6 +34,22 @@ fun TelaDeAplicativos(sistema: Sistema) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { sistema.carregarAplicativos() }
     val lista = sistema.aplicativos.filter { it.nome.contains(busca.trim(), true) || it.pacote.contains(busca.trim(), true) }
     val cores = MaterialTheme.colorScheme
+    var permissoes by remember { mutableStateOf<AppInstalado?>(null) }
+    permissoes?.let { app ->
+        val dadas = remember(app) { sistema.permissoesDe(app) }
+        DialogoPC("Permissões de ${app.nome}", { permissoes = null }, botoes = {
+            BotaoPC("Mudar no Android", "mudar-permissoes") {
+                permissoes = null
+                sistema.tentarAbrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.pacote, null)), "A tela do Android não abriu")
+            }
+            BotaoPC("Fechar", "fechar-permissoes", principal = true) { permissoes = null }
+        }) {
+            Text(
+                if (dadas.isEmpty()) "Nenhuma permissão sensível concedida." else "Pode usar agora:\n" + dadas.joinToString("\n") { "• $it" },
+                Modifier.testTag("permissoes-do-app"), color = cores.onSurface, style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         CampoPC(busca, { busca = it }, "Pesquisar aplicativos", "busca-de-aplicativos", Modifier.fillMaxWidth().padding(10.dp), R.drawable.ic_pesquisar)
         Text(
@@ -56,6 +72,7 @@ fun TelaDeAplicativos(sistema: Sistema) {
                         BotaoDeIcone(R.drawable.ic_mais, "Ações para ${app.nome}", "acoes-${app.pacote}") { menu = true }
                         MenuPC(menu, { menu = false }, listOfNotNull(
                             ItemDeMenu("Abrir") { sistema.abrirDoAndroid(app.componente) },
+                            ItemDeMenu("Ver permissões") { permissoes = app },
                             ItemDeMenu("Informações, espaço e permissões") {
                                 sistema.tentarAbrir(
                                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.pacote, null)),
