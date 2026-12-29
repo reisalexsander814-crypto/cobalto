@@ -78,6 +78,18 @@ class DesktopTest {
         }
     }
 
+    /** Toca em Sair e mede até o Android destruir a tela. */
+    private fun sairEsperando(oQue: String) {
+        val antes = android.os.SystemClock.uptimeMillis()
+        compose.onNodeWithTag("sair").performClick()
+        val tocou = android.os.SystemClock.uptimeMillis()
+        try {
+            esperar(oQue) { cena.state == Lifecycle.State.DESTROYED }
+        } finally {
+            android.util.Log.i("XOS_SAIDA", "$oQue: toque ${tocou - antes} ms, fim ${android.os.SystemClock.uptimeMillis() - tocou} ms, ${cena.state}")
+        }
+    }
+
     private fun textoDoTerminal(id: Int) = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().texto() }
     private fun escrever(id: Int, texto: String) = noSistema { it.terminais[id]!!.sessao!!.getOrThrow().escrever(texto) }
 
@@ -85,8 +97,7 @@ class DesktopTest {
         repeat(20) { vez ->
             if (vez > 0) cena = ActivityScenario.launch(MainActivity::class.java)
             abrirPeloMenu(Programa.TERMINAL)
-            compose.onNodeWithTag("sair").performClick()
-            esperar("sair na vez ${vez + 1}") { cena.state == Lifecycle.State.DESTROYED }
+            sairEsperando("sair na vez ${vez + 1}")
         }
     }
 
@@ -680,8 +691,7 @@ class DesktopTest {
         esperarBackup()
         noSistema { s -> assertTrue("${s.backup.estado}", s.backup.estado is EstadoDoBackup.Feito); assertTrue(s.backup.ultimo > 0) }
 
-        compose.onNodeWithTag("sair").performClick()
-        esperar("sair") { cena.state == Lifecycle.State.DESTROYED }
+        sairEsperando("sair")
         assertTrue(home.deleteRecursively())
         listOf("configuracoes", "navegador").forEach { contexto.getSharedPreferences(it, 0).edit().clear().commit() }
         cena = ActivityScenario.launch(MainActivity::class.java)

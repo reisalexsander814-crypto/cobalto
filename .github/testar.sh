@@ -112,8 +112,10 @@ fi
 # Os testes automáticos usam a versão de depuração.
 adb shell pm clear $ID
 girar 0
-adb logcat -c
+adb logcat -G 16M; adb logcat -c
 RC=0
 ./gradlew :app:connectedDebugAndroidTest --stacktrace || RC=$?
 adb logcat -d -s XOS_LEITURA:I AndroidRuntime:E > telas/leituras-do-emulador.txt || true
+adb logcat -d -s XOS_SAIDA:I ActivityTaskManager:I ActivityManager:W TestRunner:I > telas/saida.txt || true
+grep XOS_SAIDA telas/saida.txt || true
 exit $RC

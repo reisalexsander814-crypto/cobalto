@@ -34,7 +34,8 @@ class IntegracoesTest {
                 val r = t.executar(Comando("${Termux.PROGRAMAS}/sh", listOf("-c", "cat; uname -o; echo ruim >&2; exit 3"), "entrada\n"))
                 android.util.Log.i("XOS_INTEGRACAO", "Termux: $r")
                 assertEquals("$r", null, r.falha)
-                assertEquals("entrada\nAndroid", r.saida.trim())
+                // O Termux acrescenta uma quebra de linha à entrada.
+                assertEquals(listOf("entrada", "Android"), r.saida.lines().filter { it.isNotBlank() })
                 assertEquals("ruim", r.erro.trim())
                 assertEquals(3, r.codigo)
                 val inexistente = t.executar(Comando("${Termux.PROGRAMAS}/nao-existe"))
