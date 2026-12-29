@@ -657,4 +657,100 @@ class DesktopTest {
             compose.onAllNodesWithText(it.titulo).fetchSemanticsNodes().let { n -> assertTrue(it.name, n.isNotEmpty()) }
         }
     }
+
+    /** Faz o backup de verdade, apaga os dados, restaura e confere arquivos e configurações. */
+    @Test fun backupDevolveArquivosEConfiguracoesDepoisDeApagarTudo() {
+        val zip = File(contexto.cacheDir, "teste.zip").apply { delete() }
+        val destino = android.net.Uri.fromFile(zip)
+        val dados = ByteArray(2_000_000) { (it * 17).toByte() }
+        fun esperarBackup() = esperar("backup terminar") { noSistema { it.backup.estado !is EstadoDoBackup.Trabalhando } }
+        val editor = abrirPeloMenu(Programa.EDITOR)
+        compose.onNodeWithTag("texto-$editor").performTextInput("rascunho aberto")
+        noSistema { s ->
+            File(home, "Documentos/Projeto").mkdirs()
+            File(home, "Documentos/Projeto/dados.bin").writeBytes(dados)
+            File(home, "Documentos/ação.txt").writeText("olá")
+            s.configuracoes.modo = Modo.CLARO
+            s.configuracoes.escala = 95
+            s.configuracoes.atalhos = listOf("TERMINAL")
+            s.configuracoes.modoDeUso = xos.nucleo.ModoDeUso.ECONOMICO
+            s.web.alternarFavorito(Endereco("Exemplo", "https://example.com/"))
+            s.backup.copiarPara(destino, s.textosNaoSalvos())
+        }
+        esperarBackup()
+        noSistema { s -> assertTrue("${s.backup.estado}", s.backup.estado is EstadoDoBackup.Feito); assertTrue(s.backup.ultimo > 0) }
+
+        compose.onNodeWithTag("sair").performClick()
+        esperar("sair") { cena.state == Lifecycle.State.DESTROYED }
+        assertTrue(home.deleteRecursively())
+        listOf("configuracoes", "navegador").forEach { contexto.getSharedPreferences(it, 0).edit().clear().commit() }
+        cena = ActivityScenario.launch(MainActivity::class.java)
+        assertEquals(Modo.ESCURO, noSistema { it.configuracoes.modo })
+
+        // Pela tela, como a pessoa faria depois de escolher o arquivo.
+        abrirPeloMenu(Programa.CONFIGURACOES)
+        noSistema { it.categoria = "BACKUP"; it.backup.conferir(destino) }
+        esperarBackup()
+        compose.onNodeWithTag("confirmar").performClick()
+        esperarNaTela("backup-feito")
+        assertTrue(dados.contentEquals(File(home, "Documentos/Projeto/dados.bin").readBytes()))
+        assertEquals("olá", File(home, "Documentos/ação.txt").readText())
+        assertEquals("rascunho aberto", File(home, "Rascunhos/Sem título.txt").readText())
+        noSistema { s ->
+            assertEquals(Modo.CLARO, s.configuracoes.modo)
+            assertEquals(95, s.configuracoes.escala)
+            assertEquals(listOf("TERMINAL"), s.configuracoes.atalhos)
+            assertFalse(s.configuracoes.animar)
+            assertEquals("https://example.com/", s.web.favoritos.single().url)
+        }
+        assertFalse(File(contexto.filesDir, "restaurando").exists())
+
+        // Um backup estragado é recusado e não muda nada.
+        zip.writeBytes(zip.readBytes().copyOf(zip.length().toInt() / 2))
+        noSistema { it.backup.restaurarDe(destino) }
+        esperarBackup()
+        noSistema { s ->
+            assertTrue("${s.backup.estado}", s.backup.estado is EstadoDoBackup.Falhou)
+            assertEquals(Modo.CLARO, s.configuracoes.modo)
+            s.web.alternarFavorito(s.web.favoritos.single())
+        }
+        zip.delete()
+    }
+
+    @Test fun configuracaoComTipoErradoNaoEntraNemImpedeDeAbrir() {
+        val p = contexto.getSharedPreferences("configuracoes", 0)
+        noSistema { s ->
+            s.configuracoes.escala = 90
+            val r = runCatching { importarPreferencias(p, """{"escala":{"s":"grande"}}""") { s.configuracoes.reler() } }
+            assertTrue(r.exceptionOrNull() is java.io.IOException)
+            assertEquals(90, s.configuracoes.escala)
+        }
+        assertEquals(90, Configuracoes(contexto).escala)
+    }
+
+    @Test fun modoDeUsoLimitaPaginasEAnimacoes() {
+        Servidor("<title>P</title>oi".toByteArray(), "text/html").use { srv ->
+            val id = abrirPeloMenu(Programa.NAVEGADOR)
+            fun carregadas() = noSistema { s -> s.paginas[id]!!.abas.count { it.carregada } }
+            repeat(3) { noSistema { s -> s.novaPagina(id, srv.url) }; compose.waitForIdle(); esperar("página abrir") { noSistema { s -> s.paginas[id]!!.pagina!!.carregada } } }
+            assertEquals(4, carregadas())
+            noSistema { it.configuracoes.modoDeUso = xos.nucleo.ModoDeUso.ECONOMICO }
+            compose.waitForIdle()
+            esperar("uma na tela e uma em espera") { carregadas() == 2 }
+            assertTrue("a da tela continua", noSistema { it.paginas[id]!!.pagina!!.carregada })
+            assertFalse(noSistema { it.configuracoes.animar })
+            noSistema { it.configuracoes.modoDeUso = xos.nucleo.ModoDeUso.EQUILIBRADO }
+            assertTrue(noSistema { it.configuracoes.animar })
+        }
+    }
+
+    @Test fun semMotorNemTermuxExplicaEmVezDeFingir() {
+        org.junit.Assume.assumeTrue(noSistema { it.termux.situacao() } == xos.nucleo.Situacao.NAO_INSTALADO)
+        abrirPeloMenu(Programa.WINDOWS)
+        esperarNaTela("windows-sem-motor")
+        abrirPeloMenu(Programa.LINUX)
+        compose.onNodeWithTag("linux-sem-termux").assertIsDisplayed()
+        val r = kotlinx.coroutines.runBlocking { noSistema { it.termux }.executar(xos.nucleo.Comando("/x")) }
+        assertEquals("O Termux não está instalado", r.falha)
+    }
 }

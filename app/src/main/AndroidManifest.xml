@@ -24,12 +24,21 @@
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
 
+    <!-- Definida pelo Termux. Só vale se ele estiver instalado e a pessoa conceder. -->
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
+
     <!-- Ver os aplicativos que têm ícone, para o menu e o gerenciador. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Ambientes externos que o X-OS sabe usar. -->
+        <package android:name="com.termux" />
+        <package android:name="io.xos.pc" />
+        <package android:name="com.winlator" />
+        <package android:name="com.winlator.cmod" />
+        <package android:name="com.winlator.mali" />
     </queries>
 
     <application
@@ -62,6 +71,10 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Mantém os terminais e downloads abertos pela pessoa enquanto ela usa outro aplicativo" />
         </service>
+
+        <receiver
+            android:name=".RespostaDoTermux"
+            android:exported="false" />
 
         <!-- Usado só em "Abrir com outro aplicativo", um arquivo por vez. -->
         <provider

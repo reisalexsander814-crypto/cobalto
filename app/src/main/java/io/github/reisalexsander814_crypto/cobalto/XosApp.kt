@@ -3,6 +3,8 @@ package io.github.reisalexsander814_crypto.cobalto
 import android.app.ActivityManager
 import android.app.Application
 import android.app.ApplicationExitInfo
+import android.os.Process
+import android.os.SystemClock
 import xos.nucleo.Historico
 import xos.nucleo.Nivel
 import java.io.File
@@ -10,6 +12,15 @@ import java.io.File
 class XosApp : Application() {
     lateinit var historico: Historico
         private set
+
+    private var aberturaMedida = false
+
+    /** Só a primeira tela do processo conta: depois disso, o X-OS já estava na memória. */
+    fun medirAbertura(): Long? {
+        if (aberturaMedida) return null
+        aberturaMedida = true
+        return SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
+    }
 
     override fun onCreate() {
         super.onCreate()

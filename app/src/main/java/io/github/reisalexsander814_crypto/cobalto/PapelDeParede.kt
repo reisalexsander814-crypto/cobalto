@@ -97,7 +97,7 @@ private fun malha(area: Size, raio: Float) = Path().apply {
     }
 }
 
-private fun arquivoDaFoto(contexto: Context) = File(contexto.filesDir, "fundo.img")
+internal fun arquivoDaFoto(contexto: Context) = File(contexto.filesDir, "fundo.img")
 
 /** Guarda uma cópia: o acesso à foto original pode acabar a qualquer momento. */
 fun guardarFotoDeFundo(contexto: Context, uri: Uri) {

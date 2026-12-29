@@ -63,6 +63,8 @@ fun atalhoDe(f: File, s: Sistema) = ItemAbrivel(f.path, f.name, { Image(painterR
     else runCatching { s.abrirArquivo(f) }.onFailure { s.avisar("Não abriu", it.message ?: "$it") }
 }
 
+private fun atalhoDe(p: ProgramaDoWindows, s: Sistema) = ItemAbrivel(p.chave, p.atalho.nome, { Image(painterResource(R.drawable.pc_windows), null, it) }) { s.windows.abrir(p) }
+
 private fun atalhoDe(l: Local, cheia: Boolean, s: Sistema) = ItemAbrivel(l.chave, l.titulo, {
     Image(painterResource(if (l == Local.LIXEIRA && cheia) R.drawable.pc_lixeira_cheia else l.icone), null, it)
 }) { s.abrirLocal(l) }
@@ -99,11 +101,15 @@ fun AreaDeTrabalho(sistema: Sistema, area: Area) {
             withContext(Dispatchers.Main) { arquivos = lidos; lixeiraCheia = cheia }
         }
     }
-    LaunchedEffect(Unit) { if (c.atalhos.any { '/' in it }) sistema.carregarAplicativos() }
+    LaunchedEffect(Unit) {
+        if (c.atalhos.any { '/' in it && !it.startsWith(ProgramasDoWindows.CHAVE) }) sistema.carregarAplicativos()
+        if (c.atalhos.any { it.startsWith(ProgramasDoWindows.CHAVE) }) withContext(Dispatchers.IO) { sistema.windows.procurar() }
+    }
 
     val itens = c.atalhos.mapNotNull { k ->
         Local.entries.find { it.chave == k }?.let { atalhoDe(it, lixeiraCheia, sistema) }
             ?: Programa.entries.find { it.name == k }?.let { atalhoDe(it, sistema) }
+            ?: sistema.windows.programas.find { it.chave == k }?.let { atalhoDe(it, sistema) }
             ?: sistema.aplicativos.find { it.chave == k }?.let { atalhoDe(it, sistema) }
     } + arquivos.map { atalhoDe(it, sistema) }
     val linhas = (area.altura / ALTURA_DA_CASA).toInt()

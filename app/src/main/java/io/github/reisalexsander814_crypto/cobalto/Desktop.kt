@@ -184,7 +184,7 @@ private const val CAMADA_DA_PREVIA = 900f
 private fun BoxScope.PainelSuspenso(
     sistema: Sistema, qual: Painel, lado: Alignment, area: Area, largura: Float, conteudo: @Composable () -> Unit,
 ) {
-    val animar = sistema.configuracoes.animacoes
+    val animar = sistema.configuracoes.animar
     AnimatedVisibility(
         sistema.painel == qual,
         Modifier.align(lado).zIndex(CAMADA_DOS_PAINEIS),
@@ -319,7 +319,7 @@ private fun Moldura(
     val lugar = if (cheia) Retangulo(0f, 0f, area.largura, area.altura) else janela.visivelEm(area)
     val forma = RoundedCornerShape(if (cheia || janela.maximizada && celula == null) 0.dp else 9.dp)
     val cores = MaterialTheme.colorScheme
-    val animar = sistema.configuracoes.animacoes
+    val animar = sistema.configuracoes.animar
     val entrada = remember { Animatable(if (animar) 0f else 1f) }
     LaunchedEffect(Unit) { entrada.animateTo(1f, tween(140)) }
 
@@ -344,7 +344,7 @@ private fun Moldura(
                 scaleX = escala
                 scaleY = escala
             }
-            .shadow(if (ativa) 14.dp else 4.dp, forma)
+            .shadow(if (!sistema.configuracoes.modoDeUso.sombras) 0.dp else if (ativa) 14.dp else 4.dp, forma)
             .clip(forma)
             .background(cores.surface)
             .border(1.dp, if (ativa) cores.outline.copy(alpha = 0.55f) else cores.outlineVariant, forma)

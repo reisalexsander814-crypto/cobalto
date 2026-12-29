@@ -169,7 +169,7 @@ private fun ColumnScope.Avisos(sistema: Sistema) {
     val cores = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(start = 14.dp, top = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Notificações do X-OS", Modifier.weight(1f), color = cores.onSurface, style = MaterialTheme.typography.titleSmall)
-        BotaoDeFerramenta(null, "Limpar notificações", "limpar-avisos", sistema.avisos.isNotEmpty(), texto = "Limpar") { sistema.avisos.clear() }
+        BotaoDeFerramenta(null, "Limpar notificações", "limpar-avisos", sistema.avisos.isNotEmpty(), texto = "Limpar") { sistema.limparAvisos() }
     }
     val baixando = sistema.downloads.lista.filter { it.estado == EstadoDoDownload.BAIXANDO }
     LazyColumn(Modifier.weight(1f, fill = false)) {

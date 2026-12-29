@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
@@ -49,9 +50,15 @@ class AbaDoNavegador(inicial: String, private val aoNavegar: (AbaDoNavegador) ->
         private set
 
     private var web: WebView? = null
+    val carregada: Boolean get() = web != null
+
+    /** Quando apareceu na tela pela última vez. */
+    var vistaEm = 0L
+        private set
     private var guardado: Bundle? = null
 
     fun visualizacao(atividade: Activity): WebView {
+        vistaEm = SystemClock.uptimeMillis()
         web?.let {
             (it.context as MutableContextWrapper).baseContext = atividade
             (it.parent as? ViewGroup)?.removeView(it)

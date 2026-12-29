@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import xos.nucleo.ModoDeUso
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,7 +99,7 @@ fun TelaDeConfiguracoes(sistema: Sistema) {
 enum class CategoriaDeAjuste(val titulo: String, val icone: Int) {
     SISTEMA("Sistema", R.drawable.ic_monitor), TELA("Tela", R.drawable.ic_brilho), PERSONALIZACAO("Personalização", R.drawable.ic_visualizador),
     BARRA("Barra de tarefas", R.drawable.ic_menu), APLICATIVOS("Aplicativos", R.drawable.ic_aplicativos), ARMAZENAMENTO("Armazenamento", R.drawable.ic_arquivos),
-    REDE("Rede e Internet", R.drawable.ic_wifi), BLUETOOTH("Bluetooth", R.drawable.ic_bluetooth), SOM("Som", R.drawable.ic_volume),
+    BACKUP("Backup", R.drawable.ic_downloads), REDE("Rede e Internet", R.drawable.ic_wifi), BLUETOOTH("Bluetooth", R.drawable.ic_bluetooth), SOM("Som", R.drawable.ic_volume),
     BATERIA("Bateria", R.drawable.ic_energia), PRIVACIDADE("Privacidade e segurança", R.drawable.ic_selecionar),
     ACESSIBILIDADE("Acessibilidade", R.drawable.ic_renomear), TECLADO("Teclado e mouse", R.drawable.ic_calculadora), SOBRE("Sobre", R.drawable.ic_historico)
 }
@@ -123,6 +124,9 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
     fun abrirNoAndroid(acao: String) = sistema.tentarAbrir(Intent(acao), "A tela do Android não abriu")
     when (categoria) {
         CategoriaDeAjuste.SISTEMA -> {
+            Text("Modo de uso", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+            Escolha(ModoDeUso.entries, c.modoDeUso, { it.titulo }, "modo-de-uso") { c.modoDeUso = it }
+            Texto("${c.modoDeUso.descricao}. Vale só para o X-OS: CPU, GPU e RAM continuam sob controle do Android.")
             Dados("Aparelho", "Memória")
             BotaoPC("Abrir Desempenho", "abrir-desempenho") { sistema.abrir(Programa.MONITOR) }
         }
@@ -153,6 +157,7 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
             BotaoPC("Abrir a Lixeira", "abrir-lixeira") { sistema.abrirLocal(Local.LIXEIRA) }
             BotaoPC("Armazenamento do Android", "armazenamento-android") { abrirNoAndroid(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }
         }
+        CategoriaDeAjuste.BACKUP -> AjustesDeBackup(sistema)
         CategoriaDeAjuste.REDE -> {
             Dados("Rede")
             Texto("Ligar e desligar o Wi-Fi é permitido só ao Android.")
@@ -183,6 +188,7 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
         CategoriaDeAjuste.ACESSIBILIDADE -> {
             Opcao("Abrir ícones com um toque", c.abrirComUmToque) { c.abrirComUmToque = it }
             Opcao("Animações", c.animacoes) { c.animacoes = it }
+            if (!c.modoDeUso.animacoes) Texto("Desligadas pelo modo ${c.modoDeUso.titulo.lowercase()}, em Sistema.")
             Linha("Letra do terminal", "Tamanho ${c.fonteDoTerminal}") {
                 BotaoPC("Menor", "fonte-menor", ativo = c.fonteDoTerminal > Configuracoes.FONTES.first) { c.fonteDoTerminal-- }
                 BotaoPC("Maior", "fonte-maior", ativo = c.fonteDoTerminal < Configuracoes.FONTES.last) { c.fonteDoTerminal++ }
@@ -195,6 +201,7 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
         CategoriaDeAjuste.SOBRE -> {
             val versao = remember { contexto.packageManager.getPackageInfo(contexto.packageName, 0).versionName }
             Par("X-OS", "Versão $versao")
+            Par("Assinatura", contexto.getString(R.string.assinatura))
             var editando by remember { mutableStateOf(false) }
             Linha("Nome do perfil", c.perfil) { BotaoPC("Mudar", "mudar-perfil") { editando = true } }
             if (editando) PedirNome("Nome do perfil", c.perfil, { c.perfil = it.trim(); editando = false }, { editando = false })
@@ -267,16 +274,16 @@ private fun <T : Enum<T>> Escolha(opcoes: List<T>, atual: T, nome: (T) -> String
 }
 
 @Composable
-private fun Texto(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+internal fun Texto(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 
 @Composable
-private fun Par(nome: String, valor: String) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+internal fun Par(nome: String, valor: String) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
     Text(nome, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
     Text(valor, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
-private fun Linha(nome: String, detalhe: String, controles: @Composable RowScope.() -> Unit) {
+internal fun Linha(nome: String, detalhe: String, controles: @Composable RowScope.() -> Unit) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(nome, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)

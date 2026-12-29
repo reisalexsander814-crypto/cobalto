@@ -19,6 +19,11 @@ class DadosDoNavegador(contexto: Context) {
     var historico by mutableStateOf(ler("historico"))
         private set
 
+    fun reler() {
+        favoritos = ler("favoritos")
+        historico = ler("historico")
+    }
+
     fun alternarFavorito(e: Endereco) {
         favoritos = if (favoritos.any { it.url == e.url }) favoritos.filterNot { it.url == e.url } else favoritos + e
         gravar("favoritos", favoritos)

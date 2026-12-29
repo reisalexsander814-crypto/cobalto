@@ -4,13 +4,16 @@ import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.os.PowerManager
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -19,10 +22,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import xos.nucleo.ModoDeUso
 
 class MainActivity : ComponentActivity() {
 
     val sistema: Sistema by viewModels()
+    private val ritmoConstante by lazy { getSystemService(PowerManager::class.java).isSustainedPerformanceModeSupported }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,6 +52,16 @@ class MainActivity : ComponentActivity() {
                     Orientacao.DEITADA -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     Orientacao.EM_PE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 }
+            }
+            val modoDeUso = c.modoDeUso
+            LaunchedEffect(modoDeUso) {
+                window.attributes = window.attributes.apply { preferredRefreshRate = if (modoDeUso.limitarTela) 60f else 0f }
+                if (ritmoConstante) window.setSustainedPerformanceMode(modoDeUso == ModoDeUso.DESEMPENHO)
+                sistema.limitarPaginas()
+            }
+            LaunchedEffect(Unit) {
+                withFrameNanos { }
+                (application as XosApp).medirAbertura()?.let { sistema.tempoDeAberturaMs = it }
             }
             CobaltoTheme(c.modo, c.destaque) { Desktop(sistema, aoSair = ::sair) }
         }

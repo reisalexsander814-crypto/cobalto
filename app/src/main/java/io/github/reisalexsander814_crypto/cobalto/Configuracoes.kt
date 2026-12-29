@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import xos.janelas.Casa
+import xos.nucleo.ModoDeUso
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
@@ -20,6 +21,10 @@ enum class Orientacao(val titulo: String) { AUTOMATICA("Automática"), DEITADA("
 /** Preferências guardadas no aparelho. Cada uma avisa a tela quando muda. */
 class Configuracoes(contexto: Context) {
     private val dados = contexto.getSharedPreferences("configuracoes", Context.MODE_PRIVATE)
+    private val todas = mutableListOf<Preferencia<*>>()
+
+    /** Lê de novo o que está guardado, depois de restaurar um backup. Lança exceção se houver um tipo errado. */
+    fun reler() = todas.forEach { it.reler() }
 
     var fonteDoTerminal: Int by Preferencia({ getInt("fonteDoTerminal", 12).coerceIn(FONTES) }) {
         putInt("fonteDoTerminal", it.coerceIn(FONTES))
@@ -36,6 +41,10 @@ class Configuracoes(contexto: Context) {
     var brilho by Preferencia({ getFloat("brilho", -1f) }) { putFloat("brilho", it) }
     var abrirComUmToque by Preferencia({ getBoolean("abrirComUmToque", false) }) { putBoolean("abrirComUmToque", it) }
     var animacoes by Preferencia({ getBoolean("animacoes", true) }) { putBoolean("animacoes", it) }
+    var modoDeUso by Preferencia({ enumDe(getString("modoDeUso", null), ModoDeUso.EQUILIBRADO) }) { putString("modoDeUso", it.name) }
+
+    /** A escolha da pessoa vale, mas o modo econômico sempre desliga. */
+    val animar: Boolean get() = animacoes && modoDeUso.animacoes
     var perfil: String by Preferencia({ getString("perfil", null) ?: "Usuário local" }) { putString("perfil", it) }
 
     /** Programas presos à barra de tarefas. */
@@ -83,10 +92,12 @@ class Configuracoes(contexto: Context) {
     }) { putString(chave, it.joinToString("\n")) }
 
     private inner class Preferencia<T>(
-        ler: SharedPreferences.() -> T,
+        private val ler: SharedPreferences.() -> T,
         private val gravar: SharedPreferences.Editor.(T) -> Unit,
     ) : ReadWriteProperty<Any?, T> {
         private val estado: MutableState<T> = mutableStateOf(dados.ler())
+        init { todas += this }
+        fun reler() { estado.value = dados.ler() }
         override fun getValue(thisRef: Any?, property: KProperty<*>): T = estado.value
         override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
             estado.value = value

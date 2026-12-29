@@ -20,6 +20,7 @@ import xos.nucleo.TempoDeCpu
 import xos.nucleo.formatarBytes
 import xos.nucleo.formatarDecimal
 import xos.nucleo.formatarDuracao
+import xos.nucleo.interpretarMemoriaVirtual
 import xos.nucleo.interpretarTempoDeCpu
 import xos.nucleo.ler
 import xos.nucleo.taxaPorSegundo
@@ -103,6 +104,15 @@ class MonitorDeHardware(private val contexto: Context) {
                 "RAM em uso", "${formatarBytes(usada)} de ${formatarBytes(m.totalMem)}",
                 "ActivityManager.MemoryInfo", usada.toFloat() / m.totalMem,
             ),
+            ler("Memória virtual em uso", "/proc/meminfo", "Este aparelho não usa ou não informa memória virtual") {
+                interpretarMemoriaVirtual(File("/proc/meminfo").readText())?.let { v ->
+                    val emUso = v.total - v.livre
+                    Leitura.Disponivel(
+                        "Memória virtual em uso", "${formatarBytes(emUso)} de ${formatarBytes(v.total)}, mais lenta que a RAM",
+                        "/proc/meminfo", emUso.toFloat() / v.total,
+                    )
+                }
+            },
             Leitura.Disponivel(
                 "Pressão de memória", if (m.lowMemory) "Alta: o Android pode fechar aplicativos" else "Normal",
                 "ActivityManager.MemoryInfo.lowMemory",

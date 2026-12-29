@@ -72,6 +72,8 @@ fun ConteudoDaJanela(janela: Janela, sistema: Sistema) {
         Programa.APLICATIVOS -> TelaDeAplicativos(sistema)
         Programa.MONITOR -> Monitor(sistema)
         Programa.PROCESSOS -> Processos(sistema)
+        Programa.WINDOWS -> TelaDoWindows(sistema)
+        Programa.LINUX -> TelaDoLinux(sistema)
         Programa.HISTORICO -> HistoricoDeEventos(sistema)
         Programa.CONFIGURACOES -> TelaDeConfiguracoes(sistema)
     }
@@ -81,7 +83,7 @@ fun ConteudoDaJanela(janela: Janela, sistema: Sistema) {
 @Composable
 private fun <T> lerPeriodicamente(inicial: T, intervaloMs: Long, leitura: () -> T): State<T> {
     val atividade = LocalActivity.current as ComponentActivity
-    return produceState(inicial, atividade) {
+    return produceState(inicial, atividade, intervaloMs) {
         atividade.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 value = withContext(Dispatchers.IO) { leitura() }
@@ -123,7 +125,7 @@ private fun JanelaDoTerminal(janela: Janela, sistema: Sistema) {
 
 @Composable
 private fun Monitor(sistema: Sistema) {
-    val leituras by leiturasDoAparelho(2_000)
+    val leituras by leiturasDoAparelho(sistema.configuracoes.modoDeUso.intervaloMs)
     // Mostrar parte dos grupos antes da primeira leitura faria a lista abrir rolada no fim.
     if (leituras.isEmpty()) return
     val grupos = leituras + sistema.servicosInternos()
@@ -160,7 +162,7 @@ private fun LinhaDeLeitura(leitura: Leitura, modifier: Modifier = Modifier) {
 @Composable
 private fun Processos(sistema: Sistema) {
     val gerenciador = remember { GerenciadorDeProcessos() }
-    val processos by lerPeriodicamente(emptyList<Processo>(), 1_500, gerenciador::listar)
+    val processos by lerPeriodicamente(emptyList<Processo>(), sistema.configuracoes.modoDeUso.intervaloMs, gerenciador::listar)
     val escopo = rememberCoroutineScope()
     var encerrar by remember { mutableStateOf<Processo?>(null) }
 
@@ -256,7 +258,7 @@ private fun Editor(d: Documento, id: Int, sistema: Sistema) {
 @Composable
 private fun HistoricoDeEventos(sistema: Sistema) {
     var recarga by remember { mutableIntStateOf(0) }
-    val eventos by lerPeriodicamente(emptyList<Evento>(), 2_000, sistema.historico::listar)
+    val eventos by lerPeriodicamente(emptyList<Evento>(), sistema.configuracoes.modoDeUso.intervaloMs, sistema.historico::listar)
     var limpando by remember { mutableStateOf(false) }
     // A lista some na hora ao limpar, sem esperar a próxima leitura.
     val visiveis = remember(eventos, recarga) { sistema.historico.listar() }

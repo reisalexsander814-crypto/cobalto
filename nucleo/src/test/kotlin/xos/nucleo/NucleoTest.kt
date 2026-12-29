@@ -111,4 +111,34 @@ class NucleoTest {
         assertEquals("https://duckduckgo.com/?q=javascript%3Aalert%281%29", enderecoOuPesquisa("javascript:alert(1)"))
         assertEquals("https://duckduckgo.com/?q=file%3A%2F%2F%2Fdata", enderecoOuPesquisa("file:///data"))
     }
+
+    @Test fun memoriaVirtualSeparadaDaRam() {
+        val texto = "MemTotal:        7890000 kB\nSwapCached:       10 kB\nSwapTotal:       8388604 kB\nSwapFree:        8000000 kB\n"
+        assertEquals(MemoriaVirtual(8388604L * 1024, 8000000L * 1024), interpretarMemoriaVirtual(texto))
+        assertNull("sem troca não é zero", interpretarMemoriaVirtual("SwapTotal: 0 kB\nSwapFree: 0 kB"))
+        assertNull(interpretarMemoriaVirtual("MemTotal: 1 kB"))
+    }
+
+    @Test fun atalhoExportadoPeloMotorDoWindows() {
+        val a = lerAtalhoDoWindows(
+            "/sdcard/Winlator/Shortcuts/Bloco de Notas.desktop",
+            """
+            [Desktop Entry]
+            Name=Bloco de Notas
+            Exec=env WINEPREFIX="/home/xuser/.wine" wine C:\\\\Program\ Files\\\\Notas\\\\notas.exe
+            Icon=1234_notas.0
+            container_id:3
+
+            [Extra Data]
+            screenSize=1280x720
+            """.trimIndent(),
+        )
+        assertEquals("Bloco de Notas", a.nome)
+        assertEquals(3, a.ambiente)
+        assertEquals("C:\\Program Files\\Notas\\notas.exe", a.programa)
+        assertEquals(mapOf("screenSize" to "1280x720"), a.ajustes)
+        assertNull(lerAtalhoDoWindows("x.desktop", "[Desktop Entry]\nExec=wine a.exe\ncontainer_id:abc").ambiente)
+        assertEquals(2, lerAtalhoDoWindows("x.desktop", "container_id=2").ambiente)
+        assertNull(lerAtalhoDoWindows("x.desktop", "lixo\u0000").programa)
+    }
 }
