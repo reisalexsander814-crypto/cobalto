@@ -4,7 +4,7 @@
 
 | Item | X_os.1 | Winlator original |
 | --- | --- | --- |
-| Base | Winlator Mali 1.2.1, encerrado pelo autor | Projeto original, em atividade |
+| Base | Winlator Mali 1.2.1, encerrado pelo autor | Projeto original |
 | Alvo de vídeo | Chips Mali, como o do Infinix | Geral |
 | Aceita que o X-OS escolha o programa | **Sim, provado no emulador** | Não na versão 11.2, [segundo outro projeto](https://github.com/justeozan/orivo/pull/36). Não verificado aqui |
 | Exporta atalhos | Sim, em `Winlator/Shortcuts` | Não verificado |
