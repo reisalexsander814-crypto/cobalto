@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -331,13 +332,15 @@ fun ItemLateral(@DrawableRes icone: Int, texto: String, escolhido: Boolean, etiq
 // endregion
 // region Diálogos
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun DialogoPC(titulo: String, aoFechar: () -> Unit, botoes: @Composable RowScope.() -> Unit, conteudo: @Composable () -> Unit) {
     Dialog(aoFechar) {
         NaEscala {
             val cores = MaterialTheme.colorScheme
             Surface(
-                Modifier.widthIn(max = 420.dp).fillMaxWidth(), RoundedCornerShape(10.dp), cores.surface,
+                // O diálogo é outra janela do Android: precisa expor as etiquetas de novo.
+                Modifier.widthIn(max = 420.dp).fillMaxWidth().semantics { testTagsAsResourceId = true }, RoundedCornerShape(10.dp), cores.surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, cores.outlineVariant), shadowElevation = 16.dp,
             ) {
                 Column {
