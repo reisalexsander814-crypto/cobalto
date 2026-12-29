@@ -75,7 +75,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     val avisosNovos: Int get() = central.novos
 
     private val doAndroid = AplicativosDoAndroid(app, viewModelScope, central) { painel = null }
-    private val shells = Terminais(app, explorador.raiz, historico, ::atualizarServico)
+    private val shells: Terminais = Terminais(app, explorador.raiz, historico, ::atualizarServico)
     val terminais: Map<Int, GrupoDeTerminais> get() = shells.grupos
     var colagem by shells::colagem
 
@@ -384,7 +384,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         ),
     )
 
-    fun atualizarServico() = ServicoDeSessao.atualizar(contexto, shells.ativos, downloads.ativos)
+    fun atualizarServico() { ServicoDeSessao.atualizar(contexto, shells.ativos, downloads.ativos) }
 
     fun textosNaoSalvos(): List<Pair<String, String>> =
         documentos.values.filter { it.alterado }.map { (it.arquivo?.name ?: "Sem título.txt") to it.texto }
