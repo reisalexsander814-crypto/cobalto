@@ -1,0 +1,14 @@
+{
+ "codigo": 6,
+ "versao": "0.6.0",
+ "apk": "cobalto.apk",
+ "sha256": "2c96cd5de42ecaf80cf33ece0287182d08c4b39ae69e4c52cb5280315deb901d",
+ "tamanho": 3295892,
+ "novidades": [
+  "Três áreas de trabalho",
+  "Central de jogos com medidas antes e depois da partida",
+  "Testes do aparelho com relatório",
+  "Atualização pelo próprio X-OS",
+  "Permissões de cada aplicativo"
+ ]
+}
