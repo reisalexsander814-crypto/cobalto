@@ -1,0 +1,27 @@
+14
+MemTotal:        3050652 kB
+tamanho do APK: 3295892
+== abertura a frio
+TotalTime: 740
+TotalTime: 800
+TotalTime: 780
+TotalTime: 714
+TotalTime: 729
+== só o desktop
+  Native Heap    23407    23364        0        3    26420    31376    25678     1395
+  Dalvik Heap     5350     5232        0        0    13340     8003     4018     3985
+         Native Heap:    23364                          26420
+            Graphics:        0                              0
+           TOTAL PSS:    39661            TOTAL RSS:   153028       TOTAL SWAP PSS:      116
+== com o navegador aberto
+  Native Heap    34319    34280        0        1    37216    44700    37790     2913
+  Dalvik Heap     7554     7460        0        0    15280    10872     5436     5436
+         Native Heap:    34280                          37216
+            Graphics:        0                              0
+           TOTAL PSS:    90493            TOTAL RSS:   245492       TOTAL SWAP PSS:       80
+== explorador, navegador, terminal e configurações
+  Native Heap    35503    35464        0        1    38340    45724    39418     2790
+  Dalvik Heap    13398    13304        0        0    21124    21136    10568    10568
+         Native Heap:    35464                          38340
+            Graphics:        0                              0
+           TOTAL PSS:   101260            TOTAL RSS:   258480       TOTAL SWAP PSS:       78

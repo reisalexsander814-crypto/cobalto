@@ -1,0 +1,558 @@
+--------- beginning of system
+12-29 15:38:16.948   520   540 W ActivityManager: setHasOverlayUi called on unknown pid: 1043
+12-29 15:38:17.001   520   533 W ActivityManager: Scheduling restart of crashed service com.google.android.webview/org.chromium.android_webview.services.MetricsBridgeService in 1000ms for connection
+--------- beginning of main
+12-29 15:38:35.266  9358  9384 I TestRunner: run started: 52 tests
+12-29 15:38:35.267  9358  9384 I TestRunner: started: arquivoNaAreaDeTrabalhoVaiParaALixeiraEVolta(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:35.350   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:38:36.486   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +1s146ms
+12-29 15:38:38.139   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:38:38.297   520   549 W ActivityManager: Slow operation: 112ms so far, now at startProcess: returned from zygote!
+12-29 15:38:38.297   520   549 W ActivityManager: Slow operation: 112ms so far, now at startProcess: done updating battery stats
+12-29 15:38:38.297   520   549 W ActivityManager: Slow operation: 112ms so far, now at startProcess: building log message
+12-29 15:38:38.297   520   549 W ActivityManager: Slow operation: 112ms so far, now at startProcess: starting to update pids map
+12-29 15:38:38.297   520   549 W ActivityManager: Slow operation: 112ms so far, now at startProcess: done updating pids map
+12-29 15:38:38.586  9358  9384 I TestRunner: finished: arquivoNaAreaDeTrabalhoVaiParaALixeiraEVolta(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:38.594  9358  9384 I TestRunner: started: editorSalvaScriptEOTerminalExecuta(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:38.840   520  2397 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:38:38.842   520  2190 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:38:38.842   520  2190 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{2f7fc6e u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t18 f}}
+12-29 15:38:39.268   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +459ms
+12-29 15:38:42.618   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:38:43.155   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +563ms
+12-29 15:38:43.201  9358  9384 I TestRunner: finished: editorSalvaScriptEOTerminalExecuta(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:43.220  9358  9384 I TestRunner: started: jogosMedemAntesEDepoisSemInventar(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:43.431   520   893 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:38:43.431   520   893 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{81e2eea u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t20 f}}
+12-29 15:38:43.456   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:38:44.333   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +895ms
+12-29 15:38:45.469   520   809 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:38:45.783   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +316ms
+12-29 15:38:46.454  9358  9384 I TestRunner: finished: jogosMedemAntesEDepoisSemInventar(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:46.458  9358  9384 I TestRunner: started: modoDeUsoLimitaPaginasEAnimacoes(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:46.569   520  2397 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:38:47.019   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +471ms
+12-29 15:38:49.185   520   980 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:38:49.584   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +402ms
+12-29 15:38:50.276  9358  9384 I TestRunner: finished: modoDeUsoLimitaPaginasEAnimacoes(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:50.290  9358  9384 I TestRunner: started: processosMostramEEncerramSoOsDoXos(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:50.463   520  2711 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:38:51.184   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +740ms
+12-29 15:38:52.266   520  1936 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:38:52.587   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +325ms
+12-29 15:38:52.832  9358  9384 I TestRunner: finished: processosMostramEEncerramSoOsDoXos(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:52.843  9358  9384 I TestRunner: started: monitorTrazLeiturasReaisComOrigem(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:53.239   520  2190 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:38:53.747   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +532ms
+12-29 15:38:54.884   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:38:55.245   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +363ms
+12-29 15:38:55.620  9358  9384 I TestRunner: finished: monitorTrazLeiturasReaisComOrigem(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:55.644  9358  9384 I TestRunner: started: abasDoTerminalSaoShellsSeparados(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:55.911   520  1935 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:38:55.911   520  1935 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{d4805d4 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t28 f}}
+12-29 15:38:55.943   520  2711 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:38:56.584   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +668ms
+12-29 15:38:57.822   520  2190 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:38:58.620  9358  9384 I TestRunner: finished: abasDoTerminalSaoShellsSeparados(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:58.621  9358  9384 I TestRunner: started: servicoSoExisteComTrabalhoEMantemOTerminalVivo(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:38:58.929   520  1935 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:38:59.358   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +520ms
+12-29 15:39:00.309   520  1935 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:39:00.702   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +406ms
+12-29 15:39:09.134   520  2141 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:39:09.466   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +358ms
+12-29 15:39:09.732  9358  9384 I TestRunner: finished: servicoSoExisteComTrabalhoEMantemOTerminalVivo(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:09.733  9358  9384 I TestRunner: started: calculadoraPelasTeclas(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:09.813   520   590 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:39:09.815   520   590 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{9c23963 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t33 f}}
+12-29 15:39:09.879   520  2711 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:10.506   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +685ms
+12-29 15:39:13.329   520  2141 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:39:13.765   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +446ms
+12-29 15:39:14.032  9358  9384 I TestRunner: finished: calculadoraPelasTeclas(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:14.034  9358  9384 I TestRunner: started: digitarNoTerminalComOCelularDeitado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:14.273   520  2159 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:14.277   520  2711 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:39:14.277   520  2711 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{2aad13c u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t35 f}}
+12-29 15:39:14.931   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +702ms
+12-29 15:39:15.046   520  2159 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w758dp h312dp 320dpi nrml long land night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(85, 0 - 1600, 672) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.964 fontWeightAdjustment=0}
+12-29 15:39:15.053   520  2159 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h734dp 320dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 85 - 720, 1552) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.964 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 15:39:17.872   520  1554 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:39:18.020   520  2711 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h734dp 320dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 85 - 720, 1552) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.1001 fontWeightAdjustment=0}
+12-29 15:39:18.067   520  2711 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw360dp w758dp h312dp 320dpi nrml long land night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(85, 0 - 1600, 672) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.1001 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 15:39:19.439  9358  9384 I TestRunner: finished: digitarNoTerminalComOCelularDeitado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:19.458  9358  9384 I TestRunner: started: semMotorNemTermuxExplicaEmVezDeFingir(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:19.562   520  2183 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:20.138   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +586ms
+12-29 15:39:21.434   520  2183 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:39:21.983  9358  9384 I TestRunner: finished: semMotorNemTermuxExplicaEmVezDeFingir(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:21.996  9358  9384 I TestRunner: started: organizarEAtalhosDeTeclado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:22.281   520   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:22.283   520  2711 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:39:22.283   520  2711 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{cf63909 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t39 f}}
+12-29 15:39:22.481   520  2183 W ActivityTaskManager: takeTaskSnapshot: taskId=39 not found or not visible
+12-29 15:39:22.959   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +739ms
+12-29 15:39:24.718   520   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:39:25.030   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +322ms
+12-29 15:39:25.254  9358  9384 I TestRunner: finished: organizarEAtalhosDeTeclado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:25.265  9358  9384 I TestRunner: started: umToqueSaiVinteVezesSeguidasMesmoComTerminalAberto(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:39:25.407   520  2711 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:25.447   520   590 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:39:25.448   520   590 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{20d1f9 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t41 f}}
+12-29 15:39:25.927   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +556ms
+12-29 15:39:27.800  9358  9384 I XOS_SAIDA: sair na vez 1: toque 17 ms, fim 918 ms, DESTROYED
+12-29 15:39:27.827   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:28.255   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +449ms
+12-29 15:39:29.879  9358  9384 I XOS_SAIDA: sair na vez 2: toque 36 ms, fim 829 ms, DESTROYED
+12-29 15:39:29.916   520   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:30.491   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +599ms
+12-29 15:39:32.298  9358  9384 I XOS_SAIDA: sair na vez 3: toque 26 ms, fim 869 ms, DESTROYED
+12-29 15:39:32.337   520  1936 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:32.936   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +617ms
+12-29 15:39:34.597  9358  9384 I XOS_SAIDA: sair na vez 4: toque 45 ms, fim 857 ms, DESTROYED
+12-29 15:39:34.615   520  1919 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:35.135   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +528ms
+12-29 15:39:36.838  9358  9384 I XOS_SAIDA: sair na vez 5: toque 26 ms, fim 853 ms, DESTROYED
+12-29 15:39:36.855   520  2397 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:37.102   520  2397 W ActivityTaskManager: takeTaskSnapshot: taskId=47 not found or not visible
+12-29 15:39:37.450   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +604ms
+12-29 15:39:39.081  9358  9384 I XOS_SAIDA: sair na vez 6: toque 34 ms, fim 835 ms, DESTROYED
+12-29 15:39:39.116   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:39.669   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +579ms
+12-29 15:39:41.235  9358  9384 I XOS_SAIDA: sair na vez 7: toque 20 ms, fim 716 ms, DESTROYED
+12-29 15:39:41.263   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:41.833   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +567ms
+12-29 15:39:43.421  9358  9384 I XOS_SAIDA: sair na vez 8: toque 30 ms, fim 775 ms, DESTROYED
+12-29 15:39:43.461   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:44.105   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +672ms
+12-29 15:39:45.711  9358  9384 I XOS_SAIDA: sair na vez 9: toque 31 ms, fim 785 ms, DESTROYED
+12-29 15:39:45.742   520  1651 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:46.187   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +460ms
+12-29 15:39:47.814  9358  9384 I XOS_SAIDA: sair na vez 10: toque 23 ms, fim 815 ms, DESTROYED
+12-29 15:39:47.843   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:48.267   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +442ms
+12-29 15:39:49.894  9358  9384 I XOS_SAIDA: sair na vez 11: toque 33 ms, fim 858 ms, DESTROYED
+12-29 15:39:49.925   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:50.390   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +479ms
+12-29 15:39:51.856  9358  9384 I XOS_SAIDA: sair na vez 12: toque 24 ms, fim 695 ms, DESTROYED
+12-29 15:39:51.867   520  1651 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:52.402   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +524ms
+12-29 15:39:53.799  9358  9384 I XOS_SAIDA: sair na vez 13: toque 27 ms, fim 747 ms, DESTROYED
+12-29 15:39:53.847   520  2159 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:54.317   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +510ms
+12-29 15:39:55.983  9358  9384 I XOS_SAIDA: sair na vez 14: toque 24 ms, fim 832 ms, DESTROYED
+12-29 15:39:56.017   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:56.490   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +500ms
+12-29 15:39:58.091  9358  9384 I XOS_SAIDA: sair na vez 15: toque 33 ms, fim 847 ms, DESTROYED
+12-29 15:39:58.155   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:39:58.630   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +513ms
+12-29 15:40:00.248  9358  9384 I XOS_SAIDA: sair na vez 16: toque 18 ms, fim 840 ms, DESTROYED
+12-29 15:40:00.321   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:00.952   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +671ms
+12-29 15:40:02.449  9358  9384 I XOS_SAIDA: sair na vez 17: toque 19 ms, fim 710 ms, DESTROYED
+12-29 15:40:02.480   520   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:03.056   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +598ms
+12-29 15:40:04.617  9358  9384 I XOS_SAIDA: sair na vez 18: toque 21 ms, fim 830 ms, DESTROYED
+12-29 15:40:04.644   520  1520 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:05.186   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +548ms
+12-29 15:40:06.934  9358  9384 I XOS_SAIDA: sair na vez 19: toque 32 ms, fim 840 ms, DESTROYED
+12-29 15:40:06.955   520  2159 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:07.445   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +494ms
+12-29 15:40:08.980  9358  9384 I XOS_SAIDA: sair na vez 20: toque 19 ms, fim 782 ms, DESTROYED
+12-29 15:40:08.991  9358  9384 I TestRunner: finished: umToqueSaiVinteVezesSeguidasMesmoComTerminalAberto(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:08.992  9358  9384 I TestRunner: started: janelasETerminalSobrevivemARecriacaoDaTela(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:09.155   520  1520 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:09.518   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +378ms
+12-29 15:40:10.575   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:40:10.916   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +349ms
+12-29 15:40:10.957  9358  9384 I TestRunner: finished: janelasETerminalSobrevivemARecriacaoDaTela(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:10.962  9358  9384 I TestRunner: started: arrastarERedimensionarMudamAJanela(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:11.075   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:11.099   520   816 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:40:11.099   520   816 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{8e9815c u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t63 f}}
+12-29 15:40:11.642   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +579ms
+12-29 15:40:12.633   520   816 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:40:12.945   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +317ms
+12-29 15:40:13.101  9358  9384 I TestRunner: finished: arrastarERedimensionarMudamAJanela(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:13.102  9358  9384 I TestRunner: started: usoRepetidoNaoAcumulaMemoria(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:13.211   520  1651 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:13.211   520   893 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:40:13.211   520   893 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{926a0e0 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t65 f}}
+12-29 15:40:13.896   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +703ms
+12-29 15:40:28.635   520  1406 W ActivityManager: Scheduling restart of crashed service io.github.reisalexsander814_crypto.cobalto/org.chromium.content.app.SandboxedProcessService0:16 in 1000ms for connection
+12-29 15:40:29.343   520  2159 W ActivityManager: Scheduling restart of crashed service io.github.reisalexsander814_crypto.cobalto/org.chromium.content.app.SandboxedProcessService0:17 in 1000ms for connection
+12-29 15:40:31.912   520  1651 W ActivityManager: Scheduling restart of crashed service io.github.reisalexsander814_crypto.cobalto/org.chromium.content.app.SandboxedProcessService0:21 in 1000ms for connection
+12-29 15:40:44.901  9358  9384 I XOS_SAIDA: memória depois de 5, 15, 25 e 35 rodadas: [186, 161, 162, 162] MB
+12-29 15:40:44.908   520  2159 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:40:45.289   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +382ms
+12-29 15:40:45.524  9358  9384 I TestRunner: finished: usoRepetidoNaoAcumulaMemoria(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:45.528  9358  9384 I TestRunner: started: tecladoFisicoCopiaEColaNoExploradorSemAbrirOVirtual(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:45.697   520   893 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:40:45.697   520   893 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{d20db31 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t67 f}}
+12-29 15:40:45.836   520  1406 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:46.473   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +772ms
+12-29 15:40:46.966   520  1406 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:40:47.240   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +276ms
+12-29 15:40:47.363  9358  9384 I TestRunner: finished: tecladoFisicoCopiaEColaNoExploradorSemAbrirOVirtual(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:47.380  9358  9384 I TestRunner: started: visaoGeralMostraTodasEVoltaParaAEscolhida(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:47.626   520   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:47.626   520  2159 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:40:47.626   520  2159 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{19a6f17 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t69 f}}
+12-29 15:40:48.293   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +689ms
+12-29 15:40:51.120   520   590 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:40:51.421  9358  9384 I TestRunner: finished: visaoGeralMostraTodasEVoltaParaAEscolhida(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:51.422  9358  9384 I TestRunner: started: tecladoFechaAoTrocarParaJanelaSemTexto(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:51.562   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +449ms
+12-29 15:40:51.700   520  1651 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:51.711   520  2159 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:40:51.712   520  2159 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{d9397c6 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t71 f}}
+12-29 15:40:52.068   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +396ms
+12-29 15:40:54.273   520   809 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:40:54.533  9358  9384 I TestRunner: finished: tecladoFechaAoTrocarParaJanelaSemTexto(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:54.534  9358  9384 I TestRunner: started: permissoesDoAplicativoVemDoAndroid(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:54.578   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +310ms
+12-29 15:40:54.597   520  2397 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:54.604   520  2397 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:40:54.604   520  2397 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{95cc83 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t73 f}}
+12-29 15:40:54.949   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +348ms
+12-29 15:40:57.152   520  1150 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:40:57.690   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +555ms
+12-29 15:40:57.809  9358  9384 I TestRunner: finished: permissoesDoAplicativoVemDoAndroid(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:57.843  9358  9384 I TestRunner: started: downloadChegaInteiroEFalhaNaoDeixaLixo(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:40:57.892   520  2836 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:40:57.892   520  2836 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{4422710 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t75 f}}
+12-29 15:40:57.897   520  2183 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:40:58.633   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +737ms
+12-29 15:41:00.206   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:00.818   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +621ms
+12-29 15:41:01.050  9358  9384 I TestRunner: finished: downloadChegaInteiroEFalhaNaoDeixaLixo(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:01.051  9358  9384 I TestRunner: started: midiaTocaPausaEFecha(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:01.242   520  1651 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:01.242   520  2183 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:01.242   520  2183 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{9ffa713 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t77 f}}
+12-29 15:41:01.885   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +690ms
+12-29 15:41:02.511   520  1520 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:02.940   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +436ms
+12-29 15:41:03.189  9358  9384 I TestRunner: finished: midiaTocaPausaEFecha(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:03.198  9358  9384 I TestRunner: started: fecharTextoNaoSalvoPerguntaAntes(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:03.299   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:03.300   520   816 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:03.300   520   816 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{1f7e6e7 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t79 f}}
+12-29 15:41:03.963   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +674ms
+12-29 15:41:07.194   520  1936 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:07.603  9358  9384 I TestRunner: finished: fecharTextoNaoSalvoPerguntaAntes(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:07.624  9358  9384 I TestRunner: started: abasEFavoritosDoNavegador(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:07.874   520  1650 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:07.874   520   534 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:07.874   520   534 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{964ab8a u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t81 f}}
+12-29 15:41:08.333   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +535ms
+12-29 15:41:10.193   520  1936 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:10.600   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +426ms
+12-29 15:41:10.796  9358  9384 I TestRunner: finished: abasEFavoritosDoNavegador(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:10.804  9358  9384 I TestRunner: started: visualizadorAbreImagemEPdfERecusaArquivoRuim(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:11.070   520  1936 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:11.089   520  1554 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:11.090   520  1554 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{670dc u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t83 f}}
+12-29 15:41:11.781   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +774ms
+12-29 15:41:12.507   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:12.681  9358  9384 I TestRunner: finished: visualizadorAbreImagemEPdfERecusaArquivoRuim(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:12.682  9358  9384 I TestRunner: started: configuracaoComTipoErradoNaoEntraNemImpedeDeAbrir(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:12.751   520  1909 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:12.838   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +335ms
+12-29 15:41:12.840   520  1909 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:12.840   520  1909 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{fa06e1 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t85 f}}
+12-29 15:41:13.186   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +432ms
+12-29 15:41:13.319   520  1919 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:13.682   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +373ms
+12-29 15:41:13.813  9358  9384 I TestRunner: finished: configuracaoComTipoErradoNaoEntraNemImpedeDeAbrir(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:13.825  9358  9384 I TestRunner: started: backupDevolveArquivosEConfiguracoesDepoisDeApagarTudo(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:14.017   520  2190 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:14.051   520  1909 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:14.051   520  1909 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{cc0f15f u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t87 f}}
+12-29 15:41:14.402   520  2191 W ActivityTaskManager: takeTaskSnapshot: taskId=87 not found or not visible
+12-29 15:41:14.667   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +712ms
+12-29 15:41:16.970  9358  9384 I XOS_SAIDA: sair: toque 214 ms, fim 1000 ms, DESTROYED
+12-29 15:41:17.118   520  2212 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:17.542   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +439ms
+12-29 15:41:18.956   520   533 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:19.283   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +330ms
+12-29 15:41:19.500  9358  9384 I TestRunner: finished: backupDevolveArquivosEConfiguracoesDepoisDeApagarTudo(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:19.502  9358  9384 I TestRunner: started: paineisDaBandejaAbrem(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:19.567   520   533 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:19.567   520   533 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{3fe32e3 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t90 f}}
+12-29 15:41:19.573   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:20.094   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +523ms
+12-29 15:41:20.835   520   533 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:21.022  9358  9384 I TestRunner: finished: paineisDaBandejaAbrem(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:21.117  9358  9384 I TestRunner: started: promptCurtoMostraAPasta(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:21.173   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +329ms
+12-29 15:41:21.187   520   533 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:21.203   520  2555 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:21.203   520  2555 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{2a3aa42 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t92 f}}
+12-29 15:41:21.507   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +321ms
+12-29 15:41:22.277   520  2141 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:22.584   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +304ms
+12-29 15:41:22.979  9358  9384 I TestRunner: finished: promptCurtoMostraAPasta(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:23.080  9358  9384 I TestRunner: started: telaDeitadaPeloProprioXosMostraJanelasLadoALado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:23.320   520  1919 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:23.636   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +321ms
+12-29 15:41:24.814   520  1520 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w758dp h312dp 320dpi nrml long land night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(85, 0 - 1600, 672) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.1036 fontWeightAdjustment=0}
+12-29 15:41:24.815   520  1520 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h734dp 320dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 85 - 720, 1552) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.1036 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 15:41:25.314   520  1919 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:25.492   520   533 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h734dp 320dpi nrml long port night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 85 - 720, 1552) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.1072 fontWeightAdjustment=0}
+12-29 15:41:25.494   520   533 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw360dp w758dp h312dp 320dpi nrml long land night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(85, 0 - 1600, 672) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.1072 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 15:41:25.785   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +482ms
+12-29 15:41:25.984  9358  9384 I TestRunner: finished: telaDeitadaPeloProprioXosMostraJanelasLadoALado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:25.993  9358  9384 I TestRunner: started: terminalExecutaComandosReais(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:26.097   520  1520 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:26.097   520  1520 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{c73a9f u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t96 f}}
+12-29 15:41:26.122   520   533 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:26.951   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +846ms
+12-29 15:41:27.933   520  2141 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:28.359  9358  9384 I TestRunner: finished: terminalExecutaComandosReais(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:28.360  9358  9384 I TestRunner: started: criarPastaPelaInterfaceApareceNoDisco(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:28.467   520   533 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:28.476   520   533 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:28.476   520   533 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{500a091 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t98 f}}
+12-29 15:41:29.316   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +853ms
+12-29 15:41:31.799   520  2555 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:32.051   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +257ms
+12-29 15:41:32.156  9358  9384 I TestRunner: finished: criarPastaPelaInterfaceApareceNoDisco(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:32.159  9358  9384 I TestRunner: started: menuListaAplicativosDoCelularEAbreDeVerdade(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:41:32.267   520  2159 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:41:32.267   520  2159 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{d96e6 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t100 f}}
+12-29 15:41:32.299   520  2141 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:32.978   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +704ms
+12-29 15:41:33.619   520   816 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.android.settings/.Settings} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:41:33.998   520  2141 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:41:34.005   520   538 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-29 15:41:34.166   520   537 I ActivityTaskManager: Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity for user 0: +551ms
+12-29 15:42:19.016  9358  9384 I TestRunner: finished: menuListaAplicativosDoCelularEAbreDeVerdade(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:19.017  9358  9384 I TestRunner: started: roteiroDeTestesGeraRelatorioSemDadosPessoais(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:19.031   520  2463 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:19.317   520  2463 W ActivityTaskManager: takeTaskSnapshot: taskId=103 not found or not visible
+12-29 15:42:19.837   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +811ms
+12-29 15:42:21.680   520  2190 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=2
+12-29 15:42:22.031   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +353ms
+12-29 15:42:22.164  9358  9384 I TestRunner: finished: roteiroDeTestesGeraRelatorioSemDadosPessoais(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:22.187  9358  9384 I TestRunner: started: shellQueTerminaNaoDerrubaODesktop(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:22.337   520  2159 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:22.341   520  2463 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:22.341   520  2463 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{b1ad79b u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t103 f}}
+12-29 15:42:22.964   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +640ms
+12-29 15:42:24.529   520  2190 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:42:24.730   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +210ms
+12-29 15:42:24.858  9358  9384 I TestRunner: finished: shellQueTerminaNaoDerrubaODesktop(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:24.860  9358  9384 I TestRunner: started: encerrarSessoesApagaCookiesDosSites(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:25.233   520  2463 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:25.238   520  2190 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:25.238   520  2190 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{3936604 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t106 f}}
+12-29 15:42:25.747   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +515ms
+12-29 15:42:26.689   520  1650 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:42:27.070   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +375ms
+12-29 15:42:27.271  9358  9384 I TestRunner: finished: encerrarSessoesApagaCookiesDosSites(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:27.290  9358  9384 I TestRunner: started: arquivosDoCelularComPermissao(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:27.560   520  1520 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:27.568   520  1650 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:27.568   520  1650 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{ab1148f u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t108 f}}
+12-29 15:42:27.851   520   816 W ActivityTaskManager: takeTaskSnapshot: taskId=108 not found or not visible
+12-29 15:42:28.190   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +710ms
+12-29 15:42:29.128   520   816 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:42:29.467  9358  9384 I TestRunner: finished: arquivosDoCelularComPermissao(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:29.480  9358  9384 I TestRunner: started: sairEncerraOProcessoDoShell(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:29.834   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:29.835   520  1651 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:29.835   520  1651 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{681941b u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t110 f}}
+12-29 15:42:30.486   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +660ms
+12-29 15:42:31.479   520  1651 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:42:31.562   520  2141 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:31.562   520  2141 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{53145b6 u0 io.github.reisalexsander814_crypto.cobalto/.MainActivity t111 f}}
+12-29 15:42:32.321   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +844ms
+12-29 15:42:32.420  9358  9384 I TestRunner: finished: sairEncerraOProcessoDoShell(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:32.432  9358  9384 I TestRunner: started: todoProgramaAbreMaximizaRestauraEFechaComSairSempreVisivel(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:32.496   520   893 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:32.496   520   893 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{334ecb9 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t112 f}}
+12-29 15:42:32.506   520  1150 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:33.238   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +730ms
+12-29 15:42:48.184   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:42:48.573  9358  9384 I TestRunner: finished: todoProgramaAbreMaximizaRestauraEFechaComSairSempreVisivel(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:48.584  9358  9384 I TestRunner: started: escalaDaInterfaceMudaDeVerdade(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:48.670   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:48.671   520  1150 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:48.671   520  1150 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{e84e643 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t114 f}}
+12-29 15:42:49.055   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +379ms
+12-29 15:42:49.331   520   533 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:42:49.606   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +277ms
+12-29 15:42:49.802  9358  9384 I TestRunner: finished: escalaDaInterfaceMudaDeVerdade(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:49.803  9358  9384 I TestRunner: started: navegadorAbrePaginaDeVerdadeEPreservaAoMinimizar(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:49.951   520  1650 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:50.023   520  1650 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:50.023   520  1650 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{70b851a u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t116 f}}
+12-29 15:42:50.627   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +697ms
+12-29 15:42:56.510   520  1520 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:42:56.865   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +369ms
+12-29 15:42:57.259  9358  9384 I TestRunner: finished: navegadorAbrePaginaDeVerdadeEPreservaAoMinimizar(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:57.260  9358  9384 I TestRunner: started: atualizacaoConfereOArquivoAntesDeInstalar(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:57.265   520   533 W ActivityManager: Scheduling restart of crashed service io.github.reisalexsander814_crypto.cobalto/org.chromium.content.app.SandboxedProcessService0:39 in 1000ms for connection
+12-29 15:42:57.315   520  2141 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:57.333   520   893 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:57.333   520   893 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{45c1fd6 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t118 f}}
+12-29 15:42:58.094   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +804ms
+12-29 15:42:59.270   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:42:59.584   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +316ms
+12-29 15:42:59.654  9358  9384 I TestRunner: finished: atualizacaoConfereOArquivoAntesDeInstalar(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:59.656  9358  9384 I TestRunner: started: iconesSelecionamAbremMovemETemMenu(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:42:59.708   520  1650 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:42:59.710   520  2711 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:42:59.710   520  2711 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{e4482bc u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t120 f}}
+12-29 15:43:00.137   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +439ms
+12-29 15:43:00.761   520  2711 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:01.106   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +350ms
+12-29 15:43:01.256  9358  9384 I TestRunner: finished: iconesSelecionamAbremMovemETemMenu(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:01.292  9358  9384 I TestRunner: started: temaClaroMudaEFicaGuardado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:01.494   520  2836 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:43:01.495   520  1896 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:43:01.538   520  1896 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{6e3aa88 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t122 f}}
+12-29 15:43:02.053   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +623ms
+12-29 15:43:03.327   520  1650 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:03.634   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +307ms
+12-29 15:43:03.759  9358  9384 I TestRunner: finished: temaClaroMudaEFicaGuardado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:03.771  9358  9384 I TestRunner: started: sessaoVoltaDepoisDeEncerramentoInesperado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:04.012   520  2382 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:43:04.012   520  2382 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{3ff5f9e u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t124 f}}
+12-29 15:43:04.079   520  1650 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:43:04.779   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +767ms
+12-29 15:43:04.963   520  1650 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:05.302   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +341ms
+12-29 15:43:05.511   520  2836 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:43:05.512   520  2836 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{b7b81f7 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t126 f}}
+12-29 15:43:05.531   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:43:06.192   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +676ms
+12-29 15:43:06.464   520  2382 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:06.834   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +377ms
+12-29 15:43:06.922  9358  9384 I TestRunner: finished: sessaoVoltaDepoisDeEncerramentoInesperado(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:06.923  9358  9384 I TestRunner: started: areasDeTrabalhoPelaBarra(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:06.995   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:43:07.017   520  2463 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:43:07.017   520  2463 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{bc42d02 u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t128 f}}
+12-29 15:43:07.730   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +746ms
+12-29 15:43:09.672   520  2212 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:09.972   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +307ms
+12-29 15:43:10.037  9358  9384 I TestRunner: finished: areasDeTrabalhoPelaBarra(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:10.048  9358  9384 I TestRunner: started: arrastarAteABordaEncaixaAJanela(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:10.101   520  1520 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:43:10.101   520  1520 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{242a2e u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t130 f}}
+12-29 15:43:10.131   520  2212 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:43:10.817   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +714ms
+12-29 15:43:11.681   520  2463 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:12.044  9358  9384 I TestRunner: finished: arrastarAteABordaEncaixaAJanela(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:12.048  9358  9384 I TestRunner: started: variasJanelasMinimizarEVoltarPelaBarra(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:12.099   520  2463 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:43:12.099   520  2463 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{84b736b u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t132 f}}
+12-29 15:43:12.104   520  2463 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:43:12.944   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +837ms
+12-29 15:43:14.581   520   893 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:14.925   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +368ms
+12-29 15:43:15.034  9358  9384 I TestRunner: finished: variasJanelasMinimizarEVoltarPelaBarra(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:15.035  9358  9384 I TestRunner: started: sairGuardaTextoNaoSalvoComoRascunho(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:15.078   520  2463 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:43:15.100   520  2382 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:43:15.100   520  2382 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{963a2cb u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t134 f}}
+12-29 15:43:15.663   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +591ms
+12-29 15:43:17.174   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:17.775  9358  9384 I TestRunner: finished: sairGuardaTextoNaoSalvoComoRascunho(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:17.776  9358  9384 I TestRunner: started: todasAsCategoriasDeConfiguracaoAbrem(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:17.862   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +730ms
+12-29 15:43:17.906   520  2463 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=io.github.reisalexsander814_crypto.cobalto/.MainActivity} with LAUNCH_SINGLE_TASK from uid 10192 (BAL_ALLOW_PERMISSION) result code=0
+12-29 15:43:17.906   520  2711 W ActivityTaskManager: Finishing task with all activities already finished
+12-29 15:43:17.906   520  2711 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{2c1a8fc u0 io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t136 f}}
+12-29 15:43:18.318   520   537 I ActivityTaskManager: Displayed io.github.reisalexsander814_crypto.cobalto/.MainActivity for user 0: +414ms
+12-29 15:43:19.850   520  1896 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.reisalexsander814_crypto.cobalto.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-29 15:43:20.151  9358  9384 I TestRunner: finished: todasAsCategoriasDeConfiguracaoAbrem(io.github.reisalexsander814_crypto.cobalto.DesktopTest)
+12-29 15:43:20.153  9358  9384 I TestRunner: started: motorDoWindowsRecebeOProgramaEscolhido(io.github.reisalexsander814_crypto.cobalto.IntegracoesTest)
+12-29 15:43:20.219  9358  9384 E TestRunner: assumption failed: motorDoWindowsRecebeOProgramaEscolhido(io.github.reisalexsander814_crypto.cobalto.IntegracoesTest)
+12-29 15:43:20.220  9358  9384 E TestRunner: ----- begin exception -----
+12-29 15:43:20.220  9358  9384 E TestRunner: org.junit.AssumptionViolatedException: X_os.1 não instalado
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.Assume.assumeTrue(Assume.java:68)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at io.github.reisalexsander814_crypto.cobalto.IntegracoesTest.motorDoWindowsRecebeOProgramaEscolhido(IntegracoesTest.kt:50)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-29 15:43:20.220  9358  9384 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-29 15:43:20.220  9358  9384 E TestRunner: ----- end exception -----
+12-29 15:43:20.223  9358  9384 I TestRunner: finished: motorDoWindowsRecebeOProgramaEscolhido(io.github.reisalexsander814_crypto.cobalto.IntegracoesTest)
+12-29 15:43:20.259  9358  9384 I TestRunner: started: termuxExecutaEDevolveSaidaErroECodigo(io.github.reisalexsander814_crypto.cobalto.IntegracoesTest)
+12-29 15:43:20.268  9358  9384 E TestRunner: assumption failed: termuxExecutaEDevolveSaidaErroECodigo(io.github.reisalexsander814_crypto.cobalto.IntegracoesTest)
+12-29 15:43:20.270  9358  9384 E TestRunner: ----- begin exception -----
+12-29 15:43:20.270  9358  9384 E TestRunner: org.junit.AssumptionViolatedException: Termux não instalado
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.Assume.assumeTrue(Assume.java:68)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at io.github.reisalexsander814_crypto.cobalto.IntegracoesTest.termuxExecutaEDevolveSaidaErroECodigo(IntegracoesTest.kt:29)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-29 15:43:20.270  9358  9384 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-29 15:43:20.273  9358  9384 E TestRunner: ----- end exception -----
+12-29 15:43:20.274  9358  9384 I TestRunner: finished: termuxExecutaEDevolveSaidaErroECodigo(io.github.reisalexsander814_crypto.cobalto.IntegracoesTest)
+12-29 15:43:20.276  9358  9384 I TestRunner: run finished: 52 tests, 0 failed, 0 ignored
+12-29 15:43:20.405   520  2711 E ActivityManager: Unable to freeze binder for 9358: -11
+12-29 15:43:20.820   520   540 W ActivityManager: setHasOverlayUi called on unknown pid: 9358
+12-29 15:43:20.839   520  2463 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 15:43:21.376   520   540 W ActivityManager: setHasOverlayUi called on unknown pid: 9416
