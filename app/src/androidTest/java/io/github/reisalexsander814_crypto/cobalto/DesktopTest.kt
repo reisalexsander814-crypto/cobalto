@@ -763,4 +763,32 @@ class DesktopTest {
         val r = kotlinx.coroutines.runBlocking { noSistema { it.termux }.executar(xos.nucleo.Comando("/x")) }
         assertEquals("O Termux não está instalado", r.falha)
     }
+
+    @Test fun encerrarSessoesApagaCookiesDosSites() {
+        val c = android.webkit.CookieManager.getInstance()
+        noSistema { c.setCookie("http://127.0.0.1/", "conta=aberta") }
+        esperar("cookie") { noSistema { c.getCookie("http://127.0.0.1/") } == "conta=aberta" }
+        abrirPeloMenu(Programa.CONFIGURACOES)
+        noSistema { it.categoria = "PRIVACIDADE" }
+        compose.onNodeWithTag("encerrar-sites").performScrollTo().performClick()
+        esperar("cookies apagados") { noSistema { c.getCookie("http://127.0.0.1/") } == null }
+    }
+
+    /** Abre e fecha janelas muitas vezes. A memória pode oscilar, mas não pode crescer sem parar. */
+    @Test fun usoRepetidoNaoAcumulaMemoria() {
+        val programas = listOf(Programa.TERMINAL, Programa.EDITOR, Programa.ARQUIVOS, Programa.MONITOR, Programa.NAVEGADOR)
+        fun rodada(vezes: Int): Long {
+            repeat(vezes) {
+                programas.forEach { p -> noSistema { it.abrir(p) }; compose.waitForIdle() }
+                noSistema { s -> s.janelas.janelas.map { it.id }.forEach(s::fechar) }
+                compose.waitForIdle()
+            }
+            Runtime.getRuntime().gc(); Thread.sleep(1_500)
+            return android.os.Debug.getPss() / 1024
+        }
+        val medidas = listOf(rodada(5), rodada(10), rodada(10), rodada(10))
+        android.util.Log.i("XOS_SAIDA", "memória depois de 5, 15, 25 e 35 rodadas: $medidas MB")
+        assertTrue(noSistema { it.terminais.isEmpty() && it.paginas.isEmpty() && it.documentos.isEmpty() })
+        assertTrue("cresceu demais: $medidas", medidas.last() - medidas[1] < 30)
+    }
 }

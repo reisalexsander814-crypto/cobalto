@@ -181,6 +181,9 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
             Linha("Histórico do navegador", "Páginas guardadas: ${sistema.web.historico.size}") {
                 BotaoPC("Limpar", "limpar-navegador", ativo = sistema.web.historico.isNotEmpty()) { sistema.web.limparHistorico() }
             }
+            Linha("Sessões dos sites", "Sai das contas abertas no Navegador. Sites não têm acesso a câmera, microfone nem localização") {
+                BotaoPC("Encerrar", "encerrar-sites") { sistema.encerrarSessoesDosSites() }
+            }
             Linha("Itens recentes do menu iniciar", "Guardados: ${c.recentes.size}") {
                 BotaoPC("Limpar", "limpar-recentes", ativo = c.recentes.isNotEmpty()) { c.recentes = emptyList() }
             }

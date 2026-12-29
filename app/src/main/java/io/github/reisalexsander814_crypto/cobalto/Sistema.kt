@@ -6,7 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Environment
+import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
+import android.webkit.WebStorage
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -149,6 +151,16 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         g.atual = indice
         g.pagina?.let { aoNavegar(id, it) }
         limitarPaginas()
+    }
+
+    /** Sai de todos os sites: apaga cookies e dados guardados por eles. Favoritos e histórico ficam. */
+    fun encerrarSessoesDosSites() {
+        WebStorage.getInstance().deleteAllData()
+        CookieManager.getInstance().removeAllCookies { apagou ->
+            CookieManager.getInstance().flush()
+            paginas.values.forEach { g -> g.abas.forEach { it.recarregar() } }
+            avisar("Navegador", if (apagou) "Você saiu de todos os sites" else "Não havia sessões guardadas")
+        }
     }
 
     fun fecharPagina(id: Int, indice: Int) {
@@ -356,6 +368,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     fun carregarAplicativos() = doAndroid.carregar()
     fun abrirDoAndroid(app: ComponentName) = doAndroid.abrir(app)
     fun abrirComOutro(arquivo: File) = doAndroid.abrirArquivo(arquivo)
+    fun compartilhar(arquivos: List<File>) = doAndroid.compartilhar(arquivos)
     fun tentarAbrir(intencao: Intent, seFalhar: String): Boolean = doAndroid.tentar(intencao, seFalhar)
 
     // endregion

@@ -176,7 +176,10 @@ private fun menuDoIcone(
     add(ItemDeMenu("Abrir", acao = item.abrir))
     if (item.chave.startsWith("/")) {
         val f = File(item.chave)
-        if (f.isFile) add(ItemDeMenu("Abrir com outro aplicativo") { sistema.abrirComOutro(f) })
+        if (f.isFile) {
+            add(ItemDeMenu("Abrir com outro aplicativo") { sistema.abrirComOutro(f) })
+            add(ItemDeMenu("Compartilhar") { sistema.compartilhar(listOf(f)) })
+        }
         add(null)
         add(ItemDeMenu("Recortar") { sistema.transferencia = Transferencia(listOf(f), recortar = true) })
         add(ItemDeMenu("Copiar") { sistema.transferencia = Transferencia(listOf(f), recortar = false) })

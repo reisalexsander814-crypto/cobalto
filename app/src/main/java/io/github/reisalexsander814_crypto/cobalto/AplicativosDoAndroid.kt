@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -63,6 +64,21 @@ class AplicativosDoAndroid(
             Intent(Intent.ACTION_VIEW).setDataAndType(uri, Sistema.tipoDe(arquivo.name)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
             "Nenhum aplicativo do celular abre este tipo de arquivo",
         )
+    }
+
+    /** Entrega cópias de leitura ao aplicativo que a pessoa escolher na lista do Android. */
+    fun compartilhar(arquivos: List<File>) {
+        val enderecos = arquivos.filter { it.isFile }.mapNotNull { f ->
+            runCatching { FileProvider.getUriForFile(contexto, "${contexto.packageName}.arquivos", f) }.getOrNull()
+        }
+        if (enderecos.isEmpty()) return avisos.avisar("Arquivos", "Só dá para compartilhar arquivos, não pastas")
+        val tipo = arquivos.map { Sistema.tipoDe(it.name) }.distinct().singleOrNull() ?: "*/*"
+        val envio = if (enderecos.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, enderecos.single())
+        else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(enderecos))
+        // A permissão de leitura vai junto com a lista de itens, e vale só para o aplicativo escolhido.
+        envio.setType(tipo).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).clipData =
+            ClipData.newRawUri(null, enderecos.first()).apply { enderecos.drop(1).forEach { addItem(ClipData.Item(it)) } }
+        tentar(Intent.createChooser(envio, null), "O Android não abriu a lista de aplicativos")
     }
 
     fun tentar(intencao: Intent, seFalhar: String): Boolean = try {

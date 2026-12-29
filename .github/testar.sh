@@ -3,8 +3,28 @@ set -euo pipefail
 ID=io.github.reisalexsander814_crypto.cobalto
 mkdir -p telas
 ./gradlew :app:assembleRelease
+# Instalar por cima da 0.4 não pode apagar nada. O arquivo é criado e lido pelo Terminal de cada versão.
+provar_atualizacao() {
+  git fetch -q --depth 1 origin resultados && git show FETCH_HEAD:cobalto.apk > /tmp/estavel.apk || { echo "Sem a versão estável para comparar"; return 1; }
+  adb install -r /tmp/estavel.apk
+  adb shell dumpsys package $ID | grep -m1 versionName | tee telas/atualizacao.txt
+  adb shell appops set --uid $ID MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -W -n $ID/.MainActivity; sleep 5
+  tocar barra-TERMINAL; sleep 2; tocar terminal-1
+  adb shell input text 'echo%sda04%s\>%sDocumentos/prova.txt'; adb shell input keyevent ENTER; sleep 2
+  adb shell am force-stop $ID
+  adb install -r app/build/outputs/apk/release/app-release.apk
+  adb shell dumpsys package $ID | grep -m1 versionName | tee -a telas/atualizacao.txt
+  adb shell am start -W -n $ID/.MainActivity; sleep 5
+  # A janela do terminal volta sozinha, porque a versão anterior foi interrompida.
+  tocar terminal-1; sleep 2
+  adb shell input text 'cat%sDocumentos/prova.txt%s\>%s/sdcard/prova.txt'; adb shell input keyevent ENTER; sleep 2
+  adb shell cat /sdcard/prova.txt | tee -a telas/atualizacao.txt
+  adb exec-out screencap -p > telas/00-atualizacao.png
+  adb shell cat /sdcard/prova.txt | grep -qx da04
+  adb shell rm -f /sdcard/prova.txt; adb shell pm clear $ID
+}
 # A demonstração e as medidas usam a versão entregue, no formato de tela do Realme Note 60.
-adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell wm size 720x1600
 adb shell wm density 320
 MEDIDAS=telas/medidas.txt
@@ -34,6 +54,8 @@ if m:
 }
 foto() { adb exec-out screencap -p > "telas/$1.png"; }
 
+adb shell settings put secure immersive_mode_confirmations confirmed
+provar_atualizacao
 # Confirmações do próprio Android que cobririam a tela na demonstração.
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put system show_touches 1
@@ -84,6 +106,7 @@ sleep 2; foto 05-terminal
 tocar barra-ARQUIVOS; teclas O; sleep 1; foto 06-duas-janelas
 tocar menu; tocar menu-CONFIGURACOES; tocar categoria-PERSONALIZACAO; foto 07-configuracoes
 medir "explorador, navegador, terminal e configurações"
+tocar categoria-BACKUP; foto 07b-backup; tocar categoria-SISTEMA; foto 07c-modo-de-uso; tocar categoria-PERSONALIZACAO
 tocar visao-geral; sleep 1; foto 08-visao-geral; tocar visao-geral
 tocar rapido; foto 09-ajustes-rapidos
 tocar relogio; foto 10-calendario; tocar relogio
@@ -92,6 +115,10 @@ teclas D; foto 11-em-pe-desktop
 tocar menu; foto 12-em-pe-menu; tocar menu
 tocar barra-ARQUIVOS; foto 13-em-pe-explorador
 tocar barra-TERMINAL; foto 14-em-pe-janelas
+# Programas novos, no fim para não mudar o resto da demonstração.
+abrir_novo() { tocar menu; tocar secao-SISTEMA; tocar "menu-$1"; sleep 2; foto "$2"; }
+abrir_novo WINDOWS 17-windows || true
+abrir_novo LINUX 18-linux || true
 # Queda forçada: o desktop precisa voltar sozinho.
 sleep 4; adb shell am force-stop $ID; sleep 2
 adb shell am start -W -n $ID/.MainActivity; sleep 5; foto 15-recuperado

@@ -228,6 +228,7 @@ fun TelaDeArquivos(janela: Janela, sistema: Sistema) {
     fun menuDoItem(): List<ItemDeMenu?> = listOfNotNull(
         ItemDeMenu("Abrir", ativo = selecao.size == 1) { abrir(selecao.single()) },
         if (selecao.singleOrNull()?.pasta != false) null else ItemDeMenu("Abrir com outro aplicativo") { sistema.abrirComOutro(selecao.single().arquivo) },
+        if (selecao.none { !it.pasta }) null else ItemDeMenu("Compartilhar") { sistema.compartilhar(selecao.map { it.arquivo }) },
         if (selecao.singleOrNull()?.pasta != false) null else ItemDeMenu("Editar como texto") {
             erro = runCatching { sistema.abrirNoEditor(selecao.single().arquivo) }.exceptionOrNull()?.message
         },
