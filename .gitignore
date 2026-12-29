@@ -4,3 +4,11 @@ local.properties
 .idea/
 *.iml
 .kotlin/
+# Chaves e senhas nunca entram no repositório. A única exceção é a chave de testes, já pública.
+*.jks
+*.p12
+*.pem
+*.keystore
+!app/testes.keystore
+.env
+assinatura.txt

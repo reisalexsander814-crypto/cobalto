@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.reisalexsander814_crypto.cobalto"
         minSdk = 30
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -26,6 +26,15 @@ android {
             keyAlias = "testes"
             keyPassword = "android"
         }
+        // A chave de lançamento nunca fica no repositório: vem de variáveis protegidas.
+        System.getenv("XOS_CHAVE_ARQUIVO")?.takeIf { it.isNotBlank() }?.let { arquivo ->
+            create("lancamento") {
+                storeFile = file(arquivo)
+                storePassword = System.getenv("XOS_CHAVE_SENHA")
+                keyAlias = System.getenv("XOS_CHAVE_APELIDO")
+                keyPassword = System.getenv("XOS_CHAVE_SENHA")
+            }
+        }
     }
 
     buildTypes {
@@ -34,8 +43,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "regras-r8.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            val propria = signingConfigs.findByName("lancamento")
+            signingConfig = propria ?: signingConfigs.getByName("debug")
+            resValue("string", "assinatura", if (propria != null) "De lançamento" else "De testes")
         }
+        debug { resValue("string", "assinatura", "De testes") }
     }
 
     buildFeatures { compose = true }

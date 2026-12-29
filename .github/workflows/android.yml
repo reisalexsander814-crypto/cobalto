@@ -1,10 +1,14 @@
 name: Compilar e testar
 on:
   push:
-    branches-ignore: [resultados]
+    branches-ignore: ['resultados*']
   workflow_dispatch:
 permissions:
   contents: read
+# Um envio novo substitui a verificação anterior da mesma ramificação.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -14,7 +18,24 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :nucleo:test :janelas:test :arquivos:test :terminal-emulator:testDebugUnitTest :app:assembleRelease :app:lintDebug --stacktrace
+      - name: Verificar segredos
+        run: bash .github/verificar-segredos.sh
+      - name: Preparar a chave de lançamento, se existir
+        env:
+          CHAVE: ${{ secrets.XOS_CHAVE_BASE64 }}
+        run: |
+          if [ -z "$CHAVE" ]; then echo "Sem chave de lançamento: o APK sai com a chave de testes."; exit 0; fi
+          umask 077; echo "$CHAVE" | base64 -d > "$RUNNER_TEMP/lancamento.p12"
+          echo "XOS_CHAVE_ARQUIVO=$RUNNER_TEMP/lancamento.p12" >> "$GITHUB_ENV"
+      - run: ./gradlew :nucleo:test :janelas:jvmTest :janelas:linuxX64Test :arquivos:test :terminal-emulator:testDebugUnitTest :app:assembleRelease :app:lintDebug --stacktrace
+        env:
+          XOS_CHAVE_SENHA: ${{ secrets.XOS_CHAVE_SENHA }}
+          XOS_CHAVE_APELIDO: ${{ secrets.XOS_CHAVE_APELIDO }}
+      - name: Conferir a assinatura do APK
+        run: |
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)"/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk | tee assinatura.txt
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/lancamento.p12"
       - uses: actions/upload-artifact@v4
         with:
           name: cobalto-apk
@@ -54,14 +75,16 @@ jobs:
       - name: Guardar APK, fotos e vídeo na ramificação resultados
         if: always()
         run: |
+          # Cada ramificação guarda os próprios resultados: a versão estável nunca é sobrescrita por outra.
+          case "$GITHUB_REF_NAME" in xos-reconstrucao) R=resultados ;; *) R="resultados-${GITHUB_REF_NAME//\//-}" ;; esac
           S=$(mktemp -d)
           cp -r telas "$S"/ || true
           cp app/build/outputs/apk/release/app-release.apk "$S"/cobalto.apk || true
           echo "Gerado a partir de ${GITHUB_SHA} (testes: ${{ job.status }})" > "$S"/ORIGEM.txt
           cd "$S"
-          git init -q -b resultados
+          git init -q -b "$R"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "Resultados de ${GITHUB_SHA}"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" resultados
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$R"

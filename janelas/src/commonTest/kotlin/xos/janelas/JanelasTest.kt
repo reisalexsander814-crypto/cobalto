@@ -1,10 +1,10 @@
 package xos.janelas
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
 
 class JanelasTest {
     private val celular = Area(400f, 800f)
@@ -91,9 +91,9 @@ class JanelasTest {
     @Test fun organizarNaoSobrepoeENaoPassaDaArea() {
         listOf(celular, Area(800f, 360f)).forEach { area ->
             val v = tres().organizar(area).janelas.map { it.visivelEm(area) }
-            v.forEach { assertTrue("$it", it.x >= 0 && it.y >= 0 && it.x + it.largura <= area.largura + 1 && it.y + it.altura <= area.altura + 1) }
+            v.forEach { assertTrue(it.x >= 0 && it.y >= 0 && it.x + it.largura <= area.largura + 1 && it.y + it.altura <= area.altura + 1, "$it") }
             v.forEachIndexed { i, a -> v.drop(i + 1).forEach { b ->
-                assertTrue("$a $b", a.x + a.largura <= b.x + 1 || b.x + b.largura <= a.x + 1 || a.y + a.altura <= b.y + 1 || b.y + b.altura <= a.y + 1)
+                assertTrue(a.x + a.largura <= b.x + 1 || b.x + b.largura <= a.x + 1 || a.y + a.altura <= b.y + 1 || b.y + b.altura <= a.y + 1, "$a $b")
             } }
         }
         val pequena = tres().organizar(Area(320f, 330f))
@@ -134,5 +134,20 @@ class JanelasTest {
         assertEquals(2, e.ativa?.id)
         assertTrue(e.encaixar(1, Encaixe.INTEIRA, celular).ativa!!.maximizada)
         assertEquals(400f, Encaixe.SEGUNDA_METADE.em(celular).y)
+    }
+
+    @Test fun codigoIgualAoDaVersaoAnterior() {
+        // Valores produzidos por java.net.URLEncoder na versão 0.4.
+        assertEquals("%C3%81rea+de+Trabalho%2Fa%2Bb%09%25*-_.", codificar("Área de Trabalho/a+b\t%*-_."))
+        assertEquals("Área de Trabalho/a+b\t%*-_.", decodificar("%C3%81rea+de+Trabalho%2Fa%2Bb%09%25*-_."))
+        assertEquals("日本 😀", decodificar(codificar("日本 😀")))
+        listOf("%", "%4", "%zz", "%-1", "é").forEach { ruim -> assertTrue(runCatching { decodificar(ruim) }.isFailure, ruim) }
+    }
+
+    @Test fun sessaoVaiEVoltaEIgnoraLinhaEstragada() {
+        val area = Area(400f, 800f)
+        val e = EstadoDasJanelas().abrir("EDITOR", "Relatório\tfinal", area, "/casa/a b.txt").abrir("MONITOR", "Desempenho", area)
+        assertEquals(e.janelas, lerJanelas(e.gravar()).janelas)
+        assertEquals(e.janelas, lerJanelas("lixo\n" + e.gravar() + "\n1\t2").janelas)
     }
 }
