@@ -14,12 +14,11 @@ import xos.nucleo.formatarBytes
 
 /** O que mudou nesta versão, mostrado uma vez a quem atualizou. */
 val NOVIDADES = listOf(
-    "Três áreas de trabalho: use o botão numerado da barra",
-    "Central de jogos: medidas do celular antes e depois de cada partida",
-    "Testes do aparelho, com relatório para enviar",
-    "Atualização pelo próprio X-OS",
-    "Permissões de cada aplicativo, em Aplicativos",
-    "Backup, em Configurações",
+    "Análise do aparelho: GPU, Vulkan, tela, sensores e notas para 8 tipos de uso",
+    "Ajuste recomendado para o seu celular, aplicado com um toque",
+    "Periféricos: lista de teclados, mouses, controles e USB, com histórico",
+    "Teste de teclas, mouse, analógicos e gatilhos em tempo real",
+    "Relatório de testes com capacidade e periféricos",
 )
 
 @Composable
@@ -27,7 +26,7 @@ fun JanelaDeNovidades(sistema: Sistema) = DialogoPC(
     "Novidades do X-OS", sistema::fecharNovidades,
     botoes = {
         BotaoPC("Fechar", "fechar-novidades", aoTocar = sistema::fecharNovidades)
-        BotaoPC("Abrir Jogos", "novidades-jogos", principal = true) { sistema.fecharNovidades(); sistema.abrir(Programa.JOGOS) }
+        BotaoPC("Ver análise", "novidades-analise", principal = true) { sistema.fecharNovidades(); sistema.abrir(Programa.DIAGNOSTICO) }
     },
 ) { Lista(NOVIDADES) }
 

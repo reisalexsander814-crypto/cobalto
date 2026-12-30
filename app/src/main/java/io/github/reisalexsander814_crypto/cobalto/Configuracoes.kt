@@ -60,7 +60,8 @@ class Configuracoes(contexto: Context) {
         "noMenu",
         listOf(
             Programa.NAVEGADOR, Programa.ARQUIVOS, Programa.EDITOR, Programa.TERMINAL, Programa.CONFIGURACOES,
-            Programa.JOGOS, Programa.PROCESSOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS, Programa.TESTES,
+            Programa.JOGOS, Programa.PROCESSOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS,
+            Programa.DIAGNOSTICO, Programa.PERIFERICOS, Programa.TESTES,
         ).map { it.name },
     )
 
@@ -88,7 +89,8 @@ class Configuracoes(contexto: Context) {
         "atalhos",
         listOf(
             Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.ARQUIVOS.name, Programa.TERMINAL.name,
-            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name, Programa.JOGOS.name, Programa.WINDOWS.name, Programa.TESTES.name,
+            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name, Programa.JOGOS.name, Programa.WINDOWS.name,
+            Programa.DIAGNOSTICO.name, Programa.PERIFERICOS.name, Programa.TESTES.name,
         ),
     )
 

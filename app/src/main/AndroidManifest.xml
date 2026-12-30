@@ -21,6 +21,9 @@
         android:name="android.permission.BLUETOOTH"
         android:maxSdkVersion="30" />
 
+    <!-- Testar a vibração de um controle de jogo. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- Só valem se a pessoa conceder. O X-OS funciona sem elas. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission

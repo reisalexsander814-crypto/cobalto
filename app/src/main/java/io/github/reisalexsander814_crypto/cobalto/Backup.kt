@@ -159,7 +159,7 @@ class Backup(
 
     private companion object {
         /** O que entra no backup além dos arquivos. Chaves de API nunca devem ser colocadas aqui. */
-        val PREFERENCIAS = listOf("configuracoes", "navegador", "windows", "jogos", "testes")
+        val PREFERENCIAS = listOf("configuracoes", "navegador", "windows", "jogos", "testes", "perifericos")
         const val FOTO = "fundo.img"
         const val RASCUNHOS = "rascunhos"
     }

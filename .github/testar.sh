@@ -117,7 +117,10 @@ tocar menu; foto 12-em-pe-menu; tocar menu
 tocar barra-ARQUIVOS; foto 13-em-pe-explorador
 tocar barra-TERMINAL; foto 14-em-pe-janelas
 # Programas novos, no fim para não mudar o resto da demonstração.
-abrir_novo() { tocar menu; tocar secao-SISTEMA; tocar "menu-$1"; sleep 2; foto "$2"; }
+# Se o programa estiver fora da parte visível da lista, fecha o menu para não atrapalhar o próximo.
+abrir_novo() { tocar menu; tocar secao-SISTEMA; tocar "menu-$1" || { adb shell input keyevent BACK; return 1; }; sleep 2; foto "$2"; }
+abrir_novo DIAGNOSTICO 22-analise || true
+abrir_novo PERIFERICOS 23-perifericos && { tocar testar-entrada; foto 24-teste-de-entrada; } || true
 abrir_novo TESTES 19-testes || true
 tocar menu; tocar secao-MULTIMIDIA; tocar menu-JOGOS; sleep 3; foto 20-jogos
 tocar areas; foto 21-areas; adb shell input keyevent BACK

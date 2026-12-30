@@ -73,6 +73,8 @@ fun ConteudoDaJanela(janela: Janela, sistema: Sistema) {
         Programa.MONITOR -> Monitor(sistema)
         Programa.PROCESSOS -> Processos(sistema)
         Programa.JOGOS -> TelaDeJogos(sistema)
+        Programa.DIAGNOSTICO -> TelaDeDiagnostico(sistema)
+        Programa.PERIFERICOS -> TelaDePerifericos(sistema)
         Programa.TESTES -> TelaDeTestes(sistema)
         Programa.WINDOWS -> TelaDoWindows(sistema)
         Programa.LINUX -> TelaDoLinux(sistema)
@@ -140,7 +142,7 @@ private fun Monitor(sistema: Sistema) {
 }
 
 @Composable
-private fun LinhaDeLeitura(leitura: Leitura, modifier: Modifier = Modifier) {
+internal fun LinhaDeLeitura(leitura: Leitura, modifier: Modifier = Modifier) {
     val cores = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(leitura.nome, color = cores.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)

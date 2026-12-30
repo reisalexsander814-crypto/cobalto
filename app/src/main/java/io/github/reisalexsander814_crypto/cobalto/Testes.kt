@@ -25,6 +25,11 @@ enum class TesteDoAparelho(val titulo: String, val como: String) {
     LIGACAO("Ligação", "Receba uma ligação com o X-OS aberto e volte."),
     QUEDA("Encerramento forçado", "Force a parada nas configurações do Android e abra de novo. As janelas devem voltar."),
     BACKUP("Backup", "Faça um backup, crie um arquivo novo e restaure. Os dois devem existir."),
+    ANALISE("Análise do aparelho", "Abra Análise do aparelho e confira se o modelo, a RAM e a GPU estão certos."),
+    TECLADO_FISICO("Teclado Bluetooth ou USB", "Conecte, abra Periféricos, toque em Testar e aperte várias teclas."),
+    MOUSE("Mouse Bluetooth ou USB", "Conecte, abra Periféricos, toque em Testar, mova, clique e role."),
+    CONTROLE("Controle de videogame", "Conecte, abra Periféricos, toque em Testar e use botões, analógicos e gatilhos."),
+    USB("Adaptador USB OTG", "Ligue algo pelo adaptador e veja se aparece em Periféricos."),
     WINDOWS("Programa do Windows", "Com o X_os.1 instalado, tente abrir o instalador do 7-Zip."),
 }
 
@@ -65,7 +70,7 @@ class Testes(private val contexto: Context) {
     }
 
     /** Texto para compartilhar. Não inclui nomes de arquivos, sites, contas nem aplicativos. */
-    fun relatorio(modo: String, abertura: Long?, saidas: List<String>): String = buildString {
+    fun relatorio(modo: String, abertura: Long?, saidas: List<String>, extras: List<String> = emptyList()): String = buildString {
         val info = contexto.packageManager.getPackageInfo(contexto.packageName, 0)
         appendLine("Relatório do X-OS")
         appendLine("Data: ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date())}")
@@ -81,6 +86,7 @@ class Testes(private val contexto: Context) {
         }
         appendLine("\nUSO PROLONGADO")
         appendLine(ultimoUso ?: "Não medido")
+        extras.forEach(::appendLine)
         appendLine("\nLEITURAS")
         monitor.lerTudo().forEach { g ->
             appendLine(g.titulo)

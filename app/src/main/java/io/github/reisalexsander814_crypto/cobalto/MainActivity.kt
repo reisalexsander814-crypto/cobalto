@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -92,6 +93,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         sistema.pausarMidia()
+        sistema.perifericos.pararTeste()
         sistema.guardarSessao()
     }
 
@@ -116,7 +118,18 @@ class MainActivity : ComponentActivity() {
                 return true
             }
         }
+        if (sistema.testandoEntrada && sistema.perifericos.receberTecla(event)) return true
         return super.dispatchKeyEvent(event)
+    }
+
+    /** Analógicos, gatilhos, movimento e rolagem do mouse, só durante o teste de Periféricos. */
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean =
+        (sistema.testandoEntrada && sistema.perifericos.receberMovimento(ev)) || super.dispatchGenericMotionEvent(ev)
+
+    /** Com o botão apertado, o mouse chega como toque. O teste só observa: o clique continua valendo. */
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (sistema.testandoEntrada) sistema.perifericos.receberMovimento(ev)
+        return super.dispatchTouchEvent(ev)
     }
 
     /** Tela cheia. Deslizar da borda sempre revela as barras do Android. */

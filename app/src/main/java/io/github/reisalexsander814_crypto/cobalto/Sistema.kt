@@ -90,6 +90,11 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     val termux = Termux(app)
     val jogos = Jogos(app)
     val testes = Testes(app)
+    val diagnostico = Diagnostico(app, viewModelScope)
+    val perifericos = Perifericos(app) { nome, tipos -> avisar("$tipos conectado", nome) { abrir(Programa.PERIFERICOS) } }
+
+    /** O teste só recebe as teclas enquanto a janela dele está na frente. */
+    val testandoEntrada: Boolean get() = perifericos.testando && painel == null && !visaoGeral && janelas.ativa?.programa == Programa.PERIFERICOS.name
     val atualizador = Atualizador(app, viewModelScope, doAndroid)
 
     /** Mostrada uma vez a quem veio de uma versão anterior. */
@@ -100,6 +105,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         windows.reler()
         jogos.reler()
         testes.reler()
+        perifericos.reler()
         avisarMudancaNosArquivos()
     })
 
@@ -112,16 +118,23 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         Local.entries.forEach { l -> l.pasta?.let { File(explorador.raiz, it).mkdirs() } }
         recuperarSessao()
         receberVersaoNova()
+        if (!diagnostico.jaFeito) diagnostico.analisar {
+            avisar("Análise do aparelho pronta", "Veja o que este celular aguenta e o ajuste recomendado") { abrir(Programa.DIAGNOSTICO) }
+        }
     }
 
     /** Quem atualiza mantém os próprios atalhos, então os programas novos precisam ser colocados à vista. */
     private fun receberVersaoNova() {
         val marca = contexto.getSharedPreferences("novidades", Context.MODE_PRIVATE)
-        if (marca.getInt("vista", 0) >= VERSAO_DAS_NOVIDADES) return
+        val vista = marca.getInt("vista", 0)
+        if (vista >= VERSAO_DAS_NOVIDADES) return
         marca.edit().putInt("vista", VERSAO_DAS_NOVIDADES).apply()
         val info = contexto.packageManager.getPackageInfo(contexto.packageName, 0)
         if (info.firstInstallTime == info.lastUpdateTime) return
-        val novos = listOf(Programa.JOGOS, Programa.WINDOWS, Programa.TESTES).map { it.name }
+        // Só os que a pessoa ainda não viu: atalhos que ela já tirou não voltam.
+        val novos = listOfNotNull(
+            Programa.JOGOS.takeIf { vista < 6 }, Programa.WINDOWS.takeIf { vista < 6 }, Programa.TESTES.takeIf { vista < 6 }, Programa.DIAGNOSTICO, Programa.PERIFERICOS,
+        ).map { it.name }
         configuracoes.atalhos += novos - configuracoes.atalhos.toSet()
         configuracoes.noMenu += novos - configuracoes.noMenu.toSet()
         mostrarNovidades = true
@@ -419,7 +432,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
                     val pasta = pastaDe(Local.DOCUMENTOS).apply { mkdirs() }
                     val f = File(pasta, "Relatorio do X-OS.txt")
                     if (!f.exists()) f.createNewFile()
-                    f.also { explorador.salvarTexto(it, testes.relatorio(configuracoes.modoDeUso.titulo, tempoDeAberturaMs, saidas)) }
+                    f.also { explorador.salvarTexto(it, testes.relatorio(configuracoes.modoDeUso.titulo, tempoDeAberturaMs, saidas, diagnostico.resumo() + perifericos.resumo())) }
                 }
             }
             avisarMudancaNosArquivos()
@@ -481,7 +494,10 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         ServicoDeSessao.atualizar(contexto, 0, 0)
     }
 
-    override fun onCleared() = encerrarTudo()
+    override fun onCleared() {
+        encerrarTudo()
+        perifericos.fechar()
+    }
 
     private fun guardarRascunho(nome: String, texto: String) {
         runCatching {
@@ -556,7 +572,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
         /** Aumentar junto com a lista em NOVIDADES. */
-        private const val VERSAO_DAS_NOVIDADES = 6
+        private const val VERSAO_DAS_NOVIDADES = 7
         private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
 
         fun tipoDe(nome: String): String =

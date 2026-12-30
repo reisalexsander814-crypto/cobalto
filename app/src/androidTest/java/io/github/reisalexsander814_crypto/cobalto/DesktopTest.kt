@@ -51,6 +51,8 @@ class DesktopTest {
         contexto.getSharedPreferences("novidades", 0).edit().putInt("vista", Int.MAX_VALUE).commit()
         // Os testes não consultam a internet sozinhos.
         contexto.getSharedPreferences("atualizacao", 0).edit().clear().putLong("procurado", System.currentTimeMillis()).commit()
+        contexto.getSharedPreferences("analise", 0).edit().putLong("feita", 1).commit()
+        contexto.getSharedPreferences("perifericos", 0).edit().clear().commit()
         cena = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -266,7 +268,10 @@ class DesktopTest {
         assertTrue("$todas", nomes.containsAll(listOf("RAM em uso", "Espaço interno em uso", "Carga", "Conexão", "Uso pelo X-OS")))
         assertTrue(todas.filterIsInstance<Leitura.Disponivel>().all { it.fracao == null || it.fracao!! in 0f..1f })
         assertFalse("$todas", todas.any { it is Leitura.Disponivel && it.valor.startsWith("0 MHz") })
-        assertTrue(grupos.single { it.titulo == "GPU" }.leituras.all { it is Leitura.Indisponivel })
+        val gpu = grupos.single { it.titulo == "GPU" }.leituras
+        assertTrue("$gpu", gpu.any { it.nome == "Nome" && it is Leitura.Disponivel })
+        assertTrue("uso da GPU nunca pode ser inventado", gpu.single { it.nome.startsWith("Uso") } is Leitura.Indisponivel)
+        assertTrue("$grupos", grupos.single { it.titulo == "Tela" }.leituras.first() is Leitura.Disponivel)
     }
 
     /** Servidor mínimo no próprio aparelho: o teste não depende da internet. */
@@ -833,6 +838,59 @@ class DesktopTest {
         }
     }
 
+    @Test fun analiseRodaSozinhaNaPrimeiraAberturaEMostraAsNotas() {
+        cena.close()
+        contexto.getSharedPreferences("analise", 0).edit().clear().commit()
+        cena = ActivityScenario.launch(MainActivity::class.java)
+        esperar("análise automática") { noSistema { s -> s.diagnostico.jaFeito && s.avisos.any { "Análise" in it.titulo } } }
+        val a = noSistema { it.diagnostico.atual!! }
+        assertTrue("${a.ficha}", a.ficha.ramTotal > 0 && a.ficha.espacoLivre > 0 && !a.ficha.gpu.isNullOrBlank())
+        android.util.Log.i("XOS_LEITURA", "${a.ficha} ${a.notas.map { "${it.uso}=${it.nota}" }}")
+        abrirPeloMenu(Programa.DIAGNOSTICO)
+        xos.nucleo.UsoDoAparelho.entries.forEach {
+            compose.onNodeWithTag("diagnostico").performScrollToNode(hasTestTag("nota-${it.name}"))
+            compose.onNodeWithTag("nota-${it.name}").assertIsDisplayed()
+        }
+        val modo = xos.nucleo.modoRecomendado(a.ficha).first
+        noSistema { s -> s.configuracoes.modoDeUso = xos.nucleo.ModoDeUso.entries.first { it != modo } }
+        compose.onNodeWithTag("diagnostico").performScrollToNode(hasTestTag("aplicar-modo"))
+        compose.onNodeWithTag("aplicar-modo").performClick()
+        assertEquals(modo, noSistema { it.configuracoes.modoDeUso })
+    }
+
+    /** Eventos montados aqui: provam o caminho do teste, não a compatibilidade com um aparelho real. */
+    @Test fun testeDeEntradaMostraTeclasMouseEParaAoFechar() {
+        val id = abrirPeloMenu(Programa.PERIFERICOS)
+        assertFalse(noSistema { it.testandoEntrada })
+        compose.onNodeWithTag("testar-entrada").performClick()
+        compose.onNodeWithTag("painel-de-teste").assertIsDisplayed()
+        assertTrue(noSistema { it.testandoEntrada })
+        fun tecla(acao: Int, codigo: Int) = noSistema { it.perifericos.anotarTecla(android.view.KeyEvent(acao, codigo)) }
+        tecla(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BUTTON_A)
+        assertEquals(listOf("BUTTON A"), noSistema { it.perifericos.pressionadas.values.toList() })
+        tecla(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_BUTTON_A)
+        assertTrue(noSistema { it.perifericos.pressionadas.isEmpty() && it.perifericos.totalDeTeclas == 1 })
+        compose.onNodeWithTag("ultimas-teclas").assertTextContains("BUTTON A")
+        val t = android.os.SystemClock.uptimeMillis()
+        val rolar = android.view.MotionEvent.obtain(
+            t, t, android.view.MotionEvent.ACTION_SCROLL, 1,
+            arrayOf(android.view.MotionEvent.PointerProperties().apply { toolType = android.view.MotionEvent.TOOL_TYPE_MOUSE }),
+            arrayOf(android.view.MotionEvent.PointerCoords().apply { x = 30f; y = 40f; setAxisValue(android.view.MotionEvent.AXIS_VSCROLL, 2f) }),
+            0, android.view.MotionEvent.BUTTON_SECONDARY, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_MOUSE, 0,
+        )
+        cena.onActivity { it.dispatchGenericMotionEvent(rolar) }
+        noSistema { s ->
+            assertEquals("30 x 40", s.perifericos.mouse)
+            assertEquals("direito", s.perifericos.botoesDoMouse)
+            assertEquals(2f, s.perifericos.rolagem)
+        }
+        // A tecla do próprio celular não é tomada pelo teste.
+        assertFalse(noSistema { it.perifericos.receberTecla(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_VOLUME_UP)) })
+        compose.onNodeWithTag("fechar-$id").performClick()
+        compose.waitForIdle()
+        assertFalse(noSistema { it.perifericos.testando })
+    }
+
     @Test fun roteiroDeTestesGeraRelatorioSemDadosPessoais() {
         contexto.getSharedPreferences("testes", 0).edit().clear().commit()
         File(home, "segredo-da-pessoa.txt").writeText("x")
@@ -844,6 +902,8 @@ class DesktopTest {
         compose.onNodeWithTag("teste-ABERTURA-PASSOU").performClick()
         val texto = noSistema { it.testes.relatorio("Equilibrado", 900, listOf("400 ms")) }
         assertTrue(texto, "Abrir e sair: Passou" in texto && "Janelas: Pendente" in texto && android.os.Build.MODEL in texto && "RAM em uso" in texto)
+        val completo = noSistema { it.diagnostico }.resumo() + noSistema { it.perifericos.resumo() }
+        assertTrue("$completo", completo.any { "Jogos leves" in it } && completo.any { "PERIFÉRICOS" in it })
         assertFalse(texto, "segredo-da-pessoa" in texto)
     }
 
