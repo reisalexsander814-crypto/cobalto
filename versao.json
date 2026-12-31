@@ -1,14 +1,12 @@
 {
- "codigo": 6,
- "versao": "0.6.0",
- "apk": "cobalto.apk",
- "sha256": "2c96cd5de42ecaf80cf33ece0287182d08c4b39ae69e4c52cb5280315deb901d",
- "tamanho": 3295892,
+ "codigo": 10,
+ "versao": "0.8.1",
+ "apk": "X-OS-10.apk",
+ "sha256": "e3e40fee804d32be4ae7e47db197c751aea7e49560d92312bd5474a33f5229de",
+ "tamanho": 3580109,
  "novidades": [
-  "Três áreas de trabalho",
-  "Central de jogos com medidas antes e depois da partida",
-  "Testes do aparelho com relatório",
-  "Atualização pelo próprio X-OS",
-  "Permissões de cada aplicativo"
+  "Atualização de verdade: o X-OS procura toda vez que é aberto, e um toque baixa e instala",
+  "Análise e testes do aparelho juntos em um programa só, com um relatório",
+  "Visual CORELINE e instalação do motor do Windows em Emulação"
  ]
 }
