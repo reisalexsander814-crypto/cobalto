@@ -2,7 +2,7 @@
 
 Um desktop em tela cheia dentro de um aplicativo Android. Não usa root e não modifica o sistema. O nome do repositório é Cobalto.
 
-**Situação: versão 0.7.1, em teste no emulador; falta o teste no celular.** O que mudou está em [docs/entrega-0.7.1.md](docs/entrega-0.7.1.md). Funcionam a área de trabalho com ícones, a barra de tarefas, o menu Iniciar, as janelas, o Explorador, o Navegador, o Terminal, o Editor simples, downloads, mídia, visualizador, calculadora, processos, desempenho e configurações com backup. Programas do Windows e Linux pelo Termux são experimentais e dependem de outros aplicativos. Inteligência artificial e automações ainda não existem.
+**Situação: versão 0.7.1, aprovada no emulador; falta o teste no celular.** O que mudou está em [docs/entrega-0.7.1.md](docs/entrega-0.7.1.md). Funcionam a área de trabalho com ícones, a barra de tarefas, o menu Iniciar, as janelas, o Explorador, o Navegador, o Terminal, o Editor simples, downloads, mídia, visualizador, calculadora, processos, desempenho e configurações com backup. Programas do Windows e Linux pelo Termux são experimentais e dependem de outros aplicativos. Inteligência artificial e automações ainda não existem.
 
 ## Instalar
 
