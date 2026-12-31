@@ -23,9 +23,9 @@ def trocar(arquivo, *pares):
 # Identidade. O nome curto importa: os caminhos dos sockets do Linux têm limite de tamanho.
 trocar(raiz / "app/build.gradle",
        ('applicationId "com.winlator.mali"', 'applicationId "io.xos.pc"'),
-       ('"app_name", "Winlator Mali"\n', '"app_name", "X_os.1"\n'),
-       ('versionCode 23', 'versionCode 1'),
-       ('versionName "1.2.1 Bionic"', 'versionName "0.1.0"'))
+       ('"app_name", "Winlator Mali"\n', '"app_name", "Emulador do X-OS"\n'),
+       ('versionCode 23', 'versionCode 2'),
+       ('versionName "1.2.1 Bionic"', 'versionName "0.2.0"'))
 trocar(J / "core/WineUtils.java", ("/com.winlator.cmod/storage", "/io.xos.pc/storage"))
 
 # Perfil inicial pelo aparelho.
@@ -60,7 +60,7 @@ for nome in ("ic_launcher.xml", "ic_launcher_round.xml"):
 </adaptive-icon>
 """, encoding="utf-8")
 
-# Primeiras telas em português.
+# Telas avançadas em português.
 trocar(J / "contents/WineDownloader.java",
        # O original marcava o aviso como visto antes da resposta. Se a tela fosse recriada, ele sumia para sempre.
        ('        if (sActiveWelcomeDialog != null && sActiveWelcomeDialog.isShowing()) return;',
@@ -93,7 +93,7 @@ trocar(J / "contents/WineDownloader.java",
                 sActiveWelcomeDialog = null;
                 sPromptShownThisSession = true;
             })"""),
-       ('"Welcome to Winlator Mali"', '"Bem-vindo ao X_os.1"'),
+       ('"Welcome to Winlator Mali"', '"Emulador do X-OS"'),
        ('"No Wine or Proton runtimes are installed yet.\\n\\nTo run Windows games with highest performance, download the official Proton 10 runtime:"',
         '"Falta baixar o Proton, que faz os programas do Windows funcionarem. Use o Wi-Fi.\\n\\n" + com.winlator.cmod.core.PerfilDoAparelho.resumo()'),
        ('"Download " + defaultTitle', '"Baixar"'),
@@ -108,12 +108,103 @@ trocar(J / "MainActivity.java",
         '"O X-OS PC precisa desta permissão para abrir os programas e jogos que você guardou no celular."'),
        ('"Okay"', '"Permitir"'),
        ('"Later"', '"Depois"'))
+
+# O motor é uma peça do X-OS: sem ícone próprio, abre por cima dele e volta para ele ao sair.
+(J / "xos").mkdir(exist_ok=True)
+for f in sorted((aqui / "java").glob("*.java")):
+    shutil.copy(f, J / "xos" / f.name)
+PERMISSAO = 'android:permission="io.xos.permission.MOTOR"'
+trocar(main / "AndroidManifest.xml",
+       ("""            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+""", ""),
+       ("""            android:theme="@style/AppTheme.Dark"
+            android:screenOrientation="user"
+            android:exported="true\"""", f"""            android:theme="@style/AppTheme.Dark"
+            android:screenOrientation="user"
+            {PERMISSAO}
+            android:exported="true\""""),
+       # singleTask criaria outra tarefa, fora do X-OS.
+       ("""            android:launchMode="singleTask"
+            android:supportsPictureInPicture="true\"""", f"""            {PERMISSAO}
+            android:supportsPictureInPicture="true\""""),
+       ("        <!-- FileProvider for sharing files -->", f"""        <activity
+            android:name="com.winlator.cmod.xos.PrepararActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            {PERMISSAO}
+            android:exported="true" />
+        <service
+            android:name="com.winlator.cmod.xos.PreparoServico"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+        <provider
+            android:name="com.winlator.cmod.xos.PonteDoXos"
+            android:authorities="${{applicationId}}.ponte"
+            {PERMISSAO}
+            android:exported="true" />
+
+        <!-- FileProvider for sharing files -->"""))
+trocar(J / "XServerDisplayActivity.java",
+       ("                AppUtils.restartApplication(getApplicationContext());",
+        """                finish();
+                // Processo novo a cada programa, como no original, mas só depois de a tela sair.
+                new Handler(getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 500);"""))
+trocar(J / "EmulationService.java",
+       ("Intent notificationIntent = new Intent(this, XServerDisplayActivity.class);",
+        'Intent notificationIntent = getPackageManager().getLaunchIntentForPackage("io.github.reisalexsander814_crypto.cobalto");\n        if (notificationIntent == null) notificationIntent = new Intent(this, MainActivity.class);'),
+       ('"Winlator Emulation"', '"X-OS: programa do Windows aberto"'),
+       ('"Emulation is running in the background"', '"Toque para voltar a ele"'),
+       ('"Stop Emulation"', '"Encerrar"'))
+trocar(J / "container/ContainerManager.java",
+       ("    private Container createContainer(JSONObject data, ContentsManager contentsManager) {",
+        """    public Container criarSemTela(JSONObject data, ContentsManager contentsManager) {
+        return createContainer(data, contentsManager);
+    }
+
+    private Container createContainer(JSONObject data, ContentsManager contentsManager) {"""))
+trocar(J / "SettingsFragment.java",
+       ("public static void resetEmulatorsVersion(AppCompatActivity activity)", "public static void resetEmulatorsVersion(android.content.Context activity)"))
+trocar(J / "xenvironment/ImageFsInstaller.java",
+       ("installWineFromAssets(final MainActivity activity)", "installWineFromAssets(final Context activity)"),
+       ("installDriversFromAssets(final MainActivity activity)", "installDriversFromAssets(final Context activity)"),
+       ("    public static boolean installIfNeeded(", """    public interface Progresso { void em(float fracao); }
+
+    /** O mesmo de installFromAssets, para o preparo pedido pelo X-OS. Bloqueia até terminar. */
+    public static boolean instalarSemTela(Context contexto, Progresso progresso) {
+        if (!isInstalling.compareAndSet(false, true)) return false;
+        try {
+            ImageFs imageFs = ImageFs.find(contexto);
+            File rootDir = imageFs.getRootDir();
+            SettingsFragment.resetEmulatorsVersion(contexto);
+            clearRootDir(rootDir);
+            final long previsto = (long)(FileUtils.getSize(contexto, "imagefs.tzst") * (100.0f / 30));
+            AtomicLong soma = new AtomicLong();
+            boolean certo = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, contexto, "imagefs.tzst", rootDir, (file, size) -> {
+                if (size > 0) progresso.em(Math.min(1f, (float) soma.addAndGet(size) / previsto));
+                return file;
+            });
+            if (!certo) return false;
+            installWineFromAssets(contexto);
+            installDriversFromAssets(contexto);
+            FileUtils.symlink("libSDL2-2.0.so", new File(imageFs.getLibDir(), "libSDL2-2.0.so.0").getAbsolutePath());
+            resetContainerImgVersions(contexto);
+            // Por último: é a marca de que a base está inteira.
+            imageFs.createImgVersionFile(LATEST_VERSION);
+            return true;
+        } finally {
+            isInstalling.set(false);
+        }
+    }
+
+    public static boolean installIfNeeded("""))
 s = main / "res/values/strings.xml"
 t = s.read_text(encoding="utf-8")
 for nome, texto in {
     "shortcuts": "Jogos e atalhos", "containers": "Ambientes Windows", "input_controls": "Controles na tela",
     "installing_system_files": "Preparando o sistema…", "about": "Sobre", "settings": "Configurações",
-    "file_manager": "Arquivos", "contents": "Componentes", "manage_graphics_drivers": "Drivers de vídeo",
+    "file_manager": "Arquivos", "exit": "Voltar ao X-OS", "contents": "Componentes", "manage_graphics_drivers": "Drivers de vídeo",
 }.items():
     t, n = re.subn(rf'(<string name="{nome}">)[^<]*(</string>)', rf"\g<1>{texto}\g<2>", t)
     if n != 1:

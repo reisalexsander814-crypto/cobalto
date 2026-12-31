@@ -1,7 +1,7 @@
 name: Integrações
 on:
   push:
-    branches-ignore: ['resultados*']
+    branches-ignore: ['resultados*', 'atualizacoes', 'motor*']
     paths: ['app/**', 'nucleo/**', '.github/workflows/integracoes.yml', '.github/testar-integracoes.sh']
   workflow_dispatch:
 permissions:

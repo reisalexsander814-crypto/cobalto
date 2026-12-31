@@ -1,7 +1,7 @@
 name: Compilar e testar
 on:
   push:
-    branches-ignore: ['resultados*', 'atualizacoes']
+    branches-ignore: ['resultados*', 'atualizacoes', 'motor*']
   workflow_dispatch:
 permissions:
   contents: read
