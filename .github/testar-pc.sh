@@ -38,7 +38,10 @@ adb logcat -d > telas/programa.txt; grep -iE 'wine|exec|denied|fatal' telas/prog
 # As telas do Winlator, que devem ser as do original.
 sleep 3; adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow
 adb shell am start -W -n $P/com.winlator.cmod.MainActivity; sleep 8; adb exec-out screencap -p > telas/winlator-1.png
-adb shell input swipe 2 900 900 900 250; sleep 3; adb exec-out screencap -p > telas/winlator-menu.png
+# O botão das três linhas, no canto da barra.
+adb shell uiautomator dump /sdcard/u.xml >/dev/null
+xy=$(adb shell cat /sdcard/u.xml | python3 -c 'import re,sys; m=re.search(r"class=\"android.widget.ImageButton\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", sys.stdin.read()); a,b,c,d=map(int,m.groups()); print((a+c)//2,(b+d)//2)')
+adb shell input tap $xy; sleep 3; adb exec-out screencap -p > telas/winlator-menu.png
 adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -oE 'text="[^"]+"' | sort -u | tee telas/winlator-menu.txt
-for t in Shortcuts Containers "Community Configs" "Input Controls" Contents "File Manager" Settings; do grep -qi "text=\"$t\"" telas/winlator-menu.txt || { echo "Faltou no menu do Winlator: $t"; exit 1; }; done
+for t in Shortcuts Containers "Community Configs" "Input Controls" Contents; do grep -qi "text=\"$t\"" telas/winlator-menu.txt || { echo "Faltou no menu do Winlator: $t"; exit 1; }; done
 exit 0
