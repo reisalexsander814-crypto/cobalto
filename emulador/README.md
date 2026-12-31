@@ -5,7 +5,7 @@ Motor de programas do Windows para o X-OS. É um pacote separado (`io.xos.pc`), 
 **Situação: protótipo.** Nada foi testado em celular real. Testes e barreiras: [auditoria](../docs/auditoria-windows.md).
 
 - Origem: [Winlator Mali 1.2.1](https://github.com/GunaCharanTeja/WinlatorMali), na versão exata de `base.txt`. A compilação baixa o código e aplica `adaptar.py`.
-- Mudanças: nome, ícone, primeiras telas em português, ajuste inicial por chip e memória, e servidor de configurações da comunidade desligado.
+- Mudanças: identificador, ícone escondido, volta para o X-OS ao sair, preparo automático e ajuste inicial por chip e memória. As telas, os textos e as funções são os do original, em inglês, incluindo as configurações da comunidade, que usam um servidor do autor do Winlator Mali.
 - Fontes grandes em chinês e japonês retiradas do ambiente inicial: ocupavam 68 MB e algumas são proprietárias. Jogos nesses idiomas podem mostrar quadrados no lugar do texto.
 - `java/` tem o preparo automático: sistema de base, Proton 10 e um ambiente ajustado ao aparelho. O endereço e o resumo do Proton são fixados na compilação.
 - `remendo.py` faz a atualização pequena entre duas versões do motor.

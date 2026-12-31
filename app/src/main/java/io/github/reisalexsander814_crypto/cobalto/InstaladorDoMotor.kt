@@ -176,13 +176,13 @@ class InstaladorDoMotor(private val contexto: Context, private val escopo: Corou
 
     companion object {
         /** O endereço aponta para um commit, e não para a ramificação: o arquivo não muda sem uma versão nova do X-OS. */
-        private const val ENDERECO = "https://raw.githubusercontent.com/reisalexsander814-crypto/cobalto/4caefff40d42448f2dde573236c911ae6501511d"
+        private const val ENDERECO = "https://raw.githubusercontent.com/reisalexsander814-crypto/cobalto/8693a25719ca8daca97057124d3bd1a003e3f452"
         internal val ORIGINAL = FonteDoMotor(
             List(9) { "$ENDERECO/xos-pc.apk.parte%02d".format(it) },
-            parte = 47_185_920, tamanho = 409_985_551, sha256 = "a311aadca78faaa51fadbbdc776f00db3c369ce440d133ae5aec8d2ee6b58bca", folga = 1_000_000_000,
+            parte = 47_185_920, tamanho = 409_985_722, sha256 = "0ab619f5719218fb6a0edd0890158af78f1a3a73d5e0ee0efbc937d6355d2bb3", folga = 1_000_000_000,
             remendos = listOf(
-                Remendo("$ENDERECO/remendo-1.gz", base = 409_978_553, tamanho = 1),
-                Remendo("$ENDERECO/remendo-2.gz", base = 409_985_551, tamanho = 1),
+                Remendo("$ENDERECO/remendo-1.gz", base = 409_978_553, tamanho = 4_655_863),
+                Remendo("$ENDERECO/remendo-2.gz", base = 409_985_551, tamanho = 4_652_678),
             ),
         )
     }

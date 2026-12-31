@@ -12,8 +12,10 @@
 | 0.9.0 | Emulador dentro do X-OS, Loja, barra e menu de PC | `io.github.reisalexsander814_crypto.cobalto` | ramificação `versao-0.9.0` |
 | 0.9.1 | Sem programas repetidos, Loja com selos, instalação leve e atalhos no navegador | `io.github.reisalexsander814_crypto.cobalto` | ramificação `versao-0.9.1` |
 | 0.9.2 | A tela completa do Winlator volta a ser a entrada principal da Emulação | `io.github.reisalexsander814_crypto.cobalto` | ramificação `versao-0.9.2` |
+| 0.9.3 | Winlator com telas e funções originais, dentro do X-OS | `io.github.reisalexsander814_crypto.cobalto` | ramificação `versao-0.9.3` |
 | Motor 1 (X_os.1) | Motor de programas do Windows, com ícone próprio | `io.xos.pc` | `8a96f78`, arquivos em `motor-1` |
 | Motor 2 | O mesmo, sem ícone e com preparo automático | `io.xos.pc` | arquivos em `motor` |
+| Motor 3 | Winlator Mali 1.2.1 com as telas originais, sem ícone e com preparo automático | `io.xos.pc` | arquivos em `motor` |
 
 **Não apagar as ramificações `motor` e `motor-1`:** os X-OS instalados baixam o motor de lá.
 
