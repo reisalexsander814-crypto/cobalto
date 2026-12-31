@@ -1,6 +1,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:pathData="M14,5h20a9,9 0 0 1 9,9v20a9,9 0 0 1 -9,9h-20a9,9 0 0 1 -9,-9v-20a9,9 0 0 1 9,-9z" android:fillColor="#1766D9" />
-    <path android:pathData="M24,11v16M16.500,20.500l7.500,7.500l7.500,-7.500" android:strokeColor="#FFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M13,35h22" android:strokeColor="#BFE9FF" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M14,3h20a11,11 0 0 1 11,11v20a11,11 0 0 1 -11,11h-20a11,11 0 0 1 -11,-11v-20a11,11 0 0 1 11,-11z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45" android:startColor="#34DDF7" android:endColor="#0A7F9B" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M14.0,3.6h19.999999999999996a10.4,10.4 0 0 1 10.4,10.4v19.999999999999996a10.4,10.4 0 0 1 -10.4,10.4h-19.999999999999996a10.4,10.4 0 0 1 -10.4,-10.4v-19.999999999999996a10.4,10.4 0 0 1 10.4,-10.4z" android:strokeWidth="1.1" android:strokeLineCap="round" android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45" android:startColor="#A5F2FF" android:endColor="#0A6378" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M24,12v14.500M17,20.500l7,7l7,-7" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFFF" />
+    <path android:pathData="M13.500,34.500h21" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#D8FAFF" />
 </vector>

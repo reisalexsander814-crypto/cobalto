@@ -64,7 +64,7 @@ fun TelaDeJogos(sistema: Sistema) {
                         m.bateria?.let { "Carga $it %" }, m.temperatura?.let { "bateria a ${formatarDecimal(it)} °C" }, "RAM livre ${formatarBytes(m.ramLivre)} de ${formatarBytes(m.ramTotal)}",
                     ).joinToString(", "))
                     val conselhos = conselhosParaJogar(m, sistema.jogos.economiaLigada(), sistema.jogos.espacoLivre())
-                    if (conselhos.isEmpty()) Text("Nada nas medidas atrapalha agora.", Modifier.testTag("jogos-tudo-certo"), color = cores.tertiary, style = MaterialTheme.typography.bodyMedium)
+                    if (conselhos.isEmpty()) Text("Nada nas medidas atrapalha agora.", Modifier.testTag("jogos-tudo-certo"), color = cores.sucesso, style = MaterialTheme.typography.bodyMedium)
                     conselhos.forEach { Text("• $it", color = cores.onSurface, style = MaterialTheme.typography.bodyMedium) }
                 }
                 Texto(if (controles.isEmpty()) "Nenhum controle conectado." else "Controle conectado: ${controles.joinToString()}")

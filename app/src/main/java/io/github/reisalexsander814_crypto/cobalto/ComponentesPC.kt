@@ -202,7 +202,7 @@ fun BotaoDeFerramenta(
     val sobre by interacao.collectIsHoveredAsState()
     val cores = MaterialTheme.colorScheme
     Row(
-        Modifier.heightIn(min = 36.dp).widthIn(min = 36.dp).clip(RoundedCornerShape(6.dp))
+        Modifier.heightIn(min = 36.dp).widthIn(min = 36.dp).clip(RoundedCornerShape(8.dp))
             .background(if (ligado) cores.secondaryContainer else if (sobre && ativo) cores.surfaceContainerHighest else Color.Transparent)
             .hoverable(interacao)
             .clickable(ativo, role = Role.Button, onClick = aoTocar)
@@ -227,9 +227,9 @@ internal fun BotaoDeIcone(@DrawableRes icone: Int, descricao: String, etiqueta: 
 fun BotaoPC(texto: String, etiqueta: String = "", principal: Boolean = false, ativo: Boolean = true, aoTocar: () -> Unit) {
     val cores = MaterialTheme.colorScheme
     Box(
-        Modifier.heightIn(min = 36.dp).widthIn(min = 76.dp).clip(RoundedCornerShape(6.dp))
+        Modifier.heightIn(min = 36.dp).widthIn(min = 76.dp).clip(RoundedCornerShape(8.dp))
             .background(if (principal) cores.primaryContainer else cores.surfaceContainerHighest)
-            .border(1.dp, if (principal) Color.Transparent else cores.outlineVariant, RoundedCornerShape(6.dp))
+            .border(1.dp, if (principal) Color.Transparent else cores.outlineVariant, RoundedCornerShape(8.dp))
             .clickable(ativo, role = Role.Button, onClick = aoTocar)
             .testTag(etiqueta).alpha(if (ativo) 1f else 0.45f).padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
@@ -263,8 +263,8 @@ fun CampoPC(
         cursorBrush = SolidColor(cores.tertiary),
         decorationBox = { campo ->
             Row(
-                Modifier.height(34.dp).background(cores.background, RoundedCornerShape(6.dp))
-                    .border(1.dp, if (focado) cores.primary else cores.outlineVariant, RoundedCornerShape(6.dp))
+                Modifier.height(34.dp).background(cores.background, RoundedCornerShape(8.dp))
+                    .border(1.dp, if (focado) cores.primary else cores.outlineVariant, RoundedCornerShape(8.dp))
                     .padding(horizontal = 9.dp),
                 horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -315,7 +315,7 @@ fun FaixaDeAbas(titulos: List<String>, atual: Int, aoEscolher: (Int) -> Unit, ao
 fun ItemLateral(@DrawableRes icone: Int, texto: String, escolhido: Boolean, etiqueta: String, soIcone: Boolean = false, aoTocar: () -> Unit) {
     val cores = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().height(36.dp).clip(RoundedCornerShape(6.dp))
+        Modifier.fillMaxWidth().height(36.dp).clip(RoundedCornerShape(8.dp))
             .background(if (escolhido) cores.secondaryContainer else Color.Transparent)
             .clickable(role = Role.Tab, onClick = aoTocar)
             .semantics { contentDescription = texto }.testTag(etiqueta).padding(horizontal = 8.dp),
@@ -340,7 +340,7 @@ fun DialogoPC(titulo: String, aoFechar: () -> Unit, botoes: @Composable RowScope
             val cores = MaterialTheme.colorScheme
             Surface(
                 // O diálogo é outra janela do Android: precisa expor as etiquetas de novo.
-                Modifier.widthIn(max = 420.dp).fillMaxWidth().semantics { testTagsAsResourceId = true }, RoundedCornerShape(10.dp), cores.surface,
+                Modifier.widthIn(max = 420.dp).fillMaxWidth().semantics { testTagsAsResourceId = true }, RoundedCornerShape(14.dp), cores.surface,
                 border = androidx.compose.foundation.BorderStroke(1.dp, cores.outlineVariant), shadowElevation = 16.dp,
             ) {
                 Column {

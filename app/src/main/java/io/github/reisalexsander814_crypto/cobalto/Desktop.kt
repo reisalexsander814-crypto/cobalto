@@ -1,5 +1,7 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Brush
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -202,7 +204,7 @@ private fun BoxScope.PainelSuspenso(
     ) {
         Surface(
             Modifier.padding(6.dp).widthIn(max = largura.dp).fillMaxWidth().heightIn(max = (area.altura - 12f).coerceIn(0f, 580f).dp),
-            RoundedCornerShape(10.dp), MaterialTheme.colorScheme.surface,
+            RoundedCornerShape(14.dp), MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shadowElevation = 14.dp,
         ) { conteudo() }
     }
@@ -326,7 +328,7 @@ private fun Moldura(
     val id = janela.id
     val cheia = LocalApertado.current && ativa
     val lugar = if (cheia) Retangulo(0f, 0f, area.largura, area.altura) else janela.visivelEm(area)
-    val forma = RoundedCornerShape(if (cheia || janela.maximizada && celula == null) 0.dp else 9.dp)
+    val forma = RoundedCornerShape(if (cheia || janela.maximizada && celula == null) 0.dp else 12.dp)
     val cores = MaterialTheme.colorScheme
     val animar = sistema.configuracoes.animar
     val entrada = remember { Animatable(if (animar) 0f else 1f) }
@@ -369,6 +371,8 @@ private fun Moldura(
             if (!cheia) BarraDeTitulo(janela, ativa, lugar, area, sistema, aoPrever)
             Box(Modifier.weight(1f).fillMaxWidth()) { conteudo() }
         }
+        // A linha de luz diz qual janela está em uso.
+        if (ativa && !cheia) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(2.dp).background(cores.linhaDeDestaque()))
         if (!janela.maximizada && !cheia) Alcas(id, sistema)
     }
 }
@@ -383,7 +387,7 @@ private fun BarraDeTitulo(janela: Janela, ativa: Boolean, lugar: Retangulo, area
     Row(
         Modifier
             .fillMaxWidth().height(38.dp)
-            .background(if (ativa) cores.surfaceContainerHighest else cores.surfaceVariant)
+            .background(if (ativa) Brush.verticalGradient(listOf(cores.surfaceContainerHighest, cores.surfaceVariant)) else SolidColor(cores.surfaceVariant))
             .pointerInput(id) {
                 var encaixe: Encaixe? = null
                 detectDragGestures(

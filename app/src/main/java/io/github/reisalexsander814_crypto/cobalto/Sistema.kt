@@ -96,6 +96,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     /** O teste só recebe as teclas enquanto a janela dele está na frente. */
     val testandoEntrada: Boolean get() = perifericos.testando && painel == null && !visaoGeral && janelas.ativa?.programa == Programa.PERIFERICOS.name
     val atualizador = Atualizador(app, viewModelScope, doAndroid)
+    val motor: InstaladorDoMotor = InstaladorDoMotor(app, viewModelScope, doAndroid, ::atualizarServico)
 
     /** Mostrada uma vez a quem veio de uma versão anterior. */
     var mostrarNovidades by mutableStateOf(false)
@@ -472,7 +473,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         ),
     )
 
-    fun atualizarServico() { ServicoDeSessao.atualizar(contexto, shells.ativos, downloads.ativos) }
+    fun atualizarServico() { ServicoDeSessao.atualizar(contexto, shells.ativos, downloads.ativos + if (motor.ativo) 1 else 0) }
 
     fun textosNaoSalvos(): List<Pair<String, String>> =
         documentos.values.filter { it.alterado }.map { (it.arquivo?.name ?: "Sem título.txt") to it.texto }
@@ -495,6 +496,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         textosNaoSalvos().forEach { (nome, texto) -> guardarRascunho(nome, texto) }
         documentos.clear()
         downloads.cancelarTodos()
+        motor.cancelar()
         shells.encerrarTodos()
         paginas.values.forEach { g -> g.abas.forEach { it.destruir() } }
         paginas.clear()
@@ -583,7 +585,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
         /** Aumentar junto com a lista em NOVIDADES. */
-        private const val VERSAO_DAS_NOVIDADES = 8
+        private const val VERSAO_DAS_NOVIDADES = 9
         private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
 
         /** Como a área de trabalho começava até a versão 0.7.0. */

@@ -14,11 +14,10 @@ import xos.nucleo.formatarBytes
 
 /** O que mudou nesta versão, mostrado uma vez a quem atualizou. */
 val NOVIDADES = listOf(
+    "Visual novo, CORELINE: cores, símbolo, ícones, letra e papel de parede",
+    "Emulação: baixe e instale o motor do Windows por dentro do X-OS, com os quatro passos",
     "Bluetooth, controles, teclado e mouse em um lugar só: Periféricos",
-    "Desempenho e Processos juntos, em abas",
-    "Um ícone a menos: Este Computador e Explorador abriam a mesma coisa",
-    "Velocidade da rede corrigida, em Configurações",
-    "Atualizações conferem também quem assinou o arquivo",
+    "Se você já tinha escolhido outra cor ou outro fundo, troque em Configurações, Personalização",
 )
 
 @Composable
@@ -26,7 +25,7 @@ fun JanelaDeNovidades(sistema: Sistema) = DialogoPC(
     "Novidades do X-OS", sistema::fecharNovidades,
     botoes = {
         BotaoPC("Fechar", "fechar-novidades", aoTocar = sistema::fecharNovidades)
-        BotaoPC("Abrir Periféricos", "novidades-perifericos", principal = true) { sistema.fecharNovidades(); sistema.abrir(Programa.PERIFERICOS) }
+        BotaoPC("Abrir Emulação", "novidades-emulacao", principal = true) { sistema.fecharNovidades(); sistema.abrir(Programa.WINDOWS) }
     },
 ) { Lista(NOVIDADES) }
 
@@ -57,7 +56,7 @@ fun AjustesDeAtualizacao(sistema: Sistema, contexto: Context) {
     when (val e = a.estado) {
         EstadoDaAtualizacao.Parado -> Unit
         EstadoDaAtualizacao.Procurando -> Texto("Procurando…")
-        EstadoDaAtualizacao.EmDia -> Text("O X-OS está em dia.", Modifier.testTag("em-dia"), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
+        EstadoDaAtualizacao.EmDia -> Text("O X-OS está em dia.", Modifier.testTag("em-dia"), color = MaterialTheme.colorScheme.sucesso, style = MaterialTheme.typography.bodyMedium)
         is EstadoDaAtualizacao.Disponivel -> {
             Text("Versão ${e.versao.nome} disponível, ${formatarBytes(e.versao.tamanho)}", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
             Lista(e.versao.novidades)

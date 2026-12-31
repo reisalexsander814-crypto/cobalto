@@ -98,7 +98,7 @@ private fun Liberar(motivo: String, sistema: Sistema, aoTentar: () -> Unit, aoCo
 @Composable
 private fun Ferramentas(saida: String, sistema: Sistema) {
     val instaladas = saida.lines().map { it.split('\t') }.filter { it.size >= 4 && it[3] == "installed" }.associateBy { it[0] }
-    Text("Termux conectado", Modifier.testTag("linux-pronto"), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.titleSmall)
+    Text("Termux conectado", Modifier.testTag("linux-pronto"), color = MaterialTheme.colorScheme.sucesso, style = MaterialTheme.typography.titleSmall)
     Ferramenta.entries.forEach { f ->
         val i = instaladas[f.pacote]
         // O tamanho é só o do pacote: as dependências são compartilhadas entre as ferramentas.

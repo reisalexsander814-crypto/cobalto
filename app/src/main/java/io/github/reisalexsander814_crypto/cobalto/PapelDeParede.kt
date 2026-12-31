@@ -43,7 +43,10 @@ fun Modifier.papelDeParede(c: Configuracoes): Modifier {
         value = withContext(Dispatchers.IO) {
             when (fundo) {
                 Fundo.FOTO -> lerFotoDeFundo(contexto)
-                Fundo.COBALTO -> runCatching { abrirImagem(ImageDecoder.createSource(contexto.resources, R.drawable.papel_cobalto), 1440) }.getOrNull()
+                Fundo.CORELINE, Fundo.COBALTO -> {
+                    val desenho = if (fundo == Fundo.CORELINE) R.drawable.papel_coreline else R.drawable.papel_cobalto
+                    runCatching { abrirImagem(ImageDecoder.createSource(contexto.resources, desenho), 1440) }.getOrNull()
+                }
                 else -> null
             }
         }

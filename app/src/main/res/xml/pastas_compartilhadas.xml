@@ -1,5 +1,6 @@
 <paths>
     <files-path name="xos" path="home/" />
+    <files-path name="motor" path="motor/" />
     <cache-path name="atualizacao" path="atualizacao/" />
     <external-path name="celular" path="." />
 </paths>

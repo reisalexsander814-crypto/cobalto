@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import androidx.compose.foundation.Image
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -204,7 +205,14 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
         }
         CategoriaDeAjuste.SOBRE -> {
             val versao = remember { contexto.packageManager.getPackageInfo(contexto.packageName, 0).versionName }
-            Par("X-OS", "Versão $versao")
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.pc_inicio), null, Modifier.size(64.dp))
+                Column {
+                    Text("X-OS", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
+                    Text("CORELINE", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            Par("Versão", "$versao")
             Par("Assinatura", contexto.getString(R.string.assinatura))
             var editando by remember { mutableStateOf(false) }
             Linha("Nome do perfil", c.perfil) { BotaoPC("Mudar", "mudar-perfil") { editando = true } }

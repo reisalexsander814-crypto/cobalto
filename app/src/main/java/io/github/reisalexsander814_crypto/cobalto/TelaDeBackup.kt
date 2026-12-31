@@ -52,7 +52,7 @@ fun AjustesDeBackup(sistema: Sistema) {
     when (val e = b.estado) {
         EstadoDoBackup.Parado -> Unit
         is EstadoDoBackup.Trabalhando -> { Texto(e.texto); LinearProgressIndicator(Modifier.fillMaxWidth()) }
-        is EstadoDoBackup.Feito -> Text(e.texto, Modifier.testTag("backup-feito"), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
+        is EstadoDoBackup.Feito -> Text(e.texto, Modifier.testTag("backup-feito"), color = MaterialTheme.colorScheme.sucesso, style = MaterialTheme.typography.bodyMedium)
         is EstadoDoBackup.Falhou -> Aviso(e.texto)
         is EstadoDoBackup.Conferido -> Confirmacao(
             "Restaurar este backup?",

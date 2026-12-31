@@ -129,6 +129,7 @@ abrir_novo TESTES 19-testes || true
 tocar menu; tocar secao-MULTIMIDIA; tocar menu-JOGOS; sleep 3; foto 20-jogos
 tocar areas; foto 21-areas; adb shell input keyevent BACK
 abrir_novo WINDOWS 17-windows || true
+tocar menu; tocar menu-CONFIGURACOES; sleep 1; foto 25-configuracoes-em-pe
 abrir_novo LINUX 18-linux || true
 # Queda forçada: o desktop precisa voltar sozinho.
 sleep 4; adb shell am force-stop $ID; sleep 2

@@ -9,7 +9,7 @@ import xos.nucleo.ModoDeUso
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
-enum class Fundo(val titulo: String) { COBALTO("Cobalto"), MALHA("Malha"), LISO("Liso"), FOTO("Imagem") }
+enum class Fundo(val titulo: String) { CORELINE("Coreline"), COBALTO("Cobalto"), MALHA("Malha"), LISO("Liso"), FOTO("Imagem") }
 
 enum class Preenchimento(val titulo: String) { PREENCHER("Preencher"), AJUSTAR("Ajustar"), ESTICAR("Esticar") }
 
@@ -78,8 +78,8 @@ class Configuracoes(contexto: Context) {
         }.toMap()
     }) { putString("casas", it.entries.joinToString("\n") { (k, c) -> "$k\t${c.coluna}\t${c.linha}" }) }
     var modo by Preferencia({ enumDe(getString("modo", null), Modo.ESCURO) }) { putString("modo", it.name) }
-    var destaque by Preferencia({ enumDe(getString("destaque", null), Destaque.COBALTO) }) { putString("destaque", it.name) }
-    var fundo by Preferencia({ enumDe(getString("fundo", null), Fundo.COBALTO) }) { putString("fundo", it.name) }
+    var destaque by Preferencia({ enumDe(getString("destaque", null), Destaque.CORELINE) }) { putString("destaque", it.name) }
+    var fundo by Preferencia({ enumDe(getString("fundo", null), Fundo.CORELINE) }) { putString("fundo", it.name) }
 
     /** Muda quando a pessoa troca a foto, para a tela carregar a nova. */
     var versaoDaFoto by Preferencia({ getInt("versaoDaFoto", 0) }) { putInt("versaoDaFoto", it) }

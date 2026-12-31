@@ -73,7 +73,7 @@ private fun CartaoDeNota(x: Avaliacao) {
     Column(Modifier.fillMaxWidth().background(cores.surfaceVariant, RoundedCornerShape(10.dp)).padding(12.dp).testTag("nota-${x.uso.name}"), Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             Text(x.uso.titulo, Modifier.weight(1f), color = cores.onSurface, style = MaterialTheme.typography.titleSmall)
-            val cor = when (x.nota) { Nota.BOA -> cores.tertiary; Nota.LIMITADA -> cores.primary; Nota.DIFICIL -> cores.error; Nota.SEM_DADOS -> cores.onSurfaceVariant }
+            val cor = when (x.nota) { Nota.BOA -> cores.sucesso; Nota.LIMITADA -> cores.atencao; Nota.DIFICIL -> cores.error; Nota.SEM_DADOS -> cores.onSurfaceVariant }
             Text(x.nota.titulo, color = cor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
         }
         Texto(x.motivos.joinToString("; ").replaceFirstChar { it.uppercase() } + ".")

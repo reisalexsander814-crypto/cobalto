@@ -36,7 +36,7 @@ enum class Programa(
     DIAGNOSTICO("Análise do aparelho", R.drawable.pc_diagnostico, Categoria.SISTEMA, unico = true),
     PERIFERICOS("Periféricos", R.drawable.pc_perifericos, Categoria.SISTEMA, unico = true),
     TESTES("Testes do aparelho", R.drawable.pc_testes, Categoria.SISTEMA, unico = true),
-    WINDOWS("Programas do Windows", R.drawable.pc_windows, Categoria.SISTEMA, unico = true),
+    WINDOWS("Emulação", R.drawable.pc_windows, Categoria.SISTEMA, unico = true),
     LINUX("Linux pelo Termux", R.drawable.pc_linux, Categoria.SISTEMA, unico = true),
     HISTORICO("Histórico", R.drawable.pc_historico, Categoria.SISTEMA, unico = true),
     CONFIGURACOES("Configurações", R.drawable.pc_configuracoes, Categoria.SISTEMA, unico = true),

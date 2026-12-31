@@ -891,6 +891,23 @@ class DesktopTest {
         assertFalse(noSistema { it.perifericos.testando })
     }
 
+    @Test fun motorSoFicaProntoSeOArquivoConferir() {
+        val dados = ByteArray(300_000) { (it % 251).toByte() }
+        val sha = java.security.MessageDigest.getInstance("SHA-256").digest(dados).joinToString("") { "%02x".format(it) }
+        Servidor(dados, "application/octet-stream").use { srv ->
+            val m = noSistema { it.motor }
+            val certa = FonteDoMotor(listOf(srv.url), dados.size.toLong(), dados.size.toLong(), sha, 0)
+            fun trazer(f: FonteDoMotor) = kotlinx.coroutines.runBlocking { m.fonte = f; runCatching { m.trazer() } }
+            assertTrue("arquivo trocado", trazer(certa.copy(sha256 = "0".repeat(64))).isFailure)
+            assertFalse(m.pronto.exists())
+            assertTrue("maior que o anunciado", trazer(certa.copy(tamanho = 10, parte = 10)).isFailure)
+            File(contexto.filesDir, "motor").deleteRecursively()
+            assertTrue("sem espaço", trazer(certa.copy(folga = Long.MAX_VALUE / 2)).isFailure)
+            assertTrue(trazer(certa).getOrThrow().readBytes().contentEquals(dados))
+            File(contexto.filesDir, "motor").deleteRecursively()
+        }
+    }
+
     @Test fun redeEmConfiguracoesPassaAMostrarVelocidade() {
         abrirPeloMenu(Programa.CONFIGURACOES)
         noSistema { it.categoria = "REDE" }

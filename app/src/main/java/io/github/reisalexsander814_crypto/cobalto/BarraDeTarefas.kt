@@ -1,5 +1,7 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Brush
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
@@ -129,16 +131,16 @@ fun descreverBluetooth(ligado: Boolean?): String = when (ligado) { true -> "Liga
 fun BarraDeTarefas(sistema: Sistema, largura: Float, aoSair: () -> Unit) {
     val cores = MaterialTheme.colorScheme
     val ampla = largura >= 640f
-    Column(Modifier.fillMaxWidth().background(cores.surface)) {
+    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(cores.surfaceContainerHigh, cores.background)))) {
         Spacer(Modifier.fillMaxWidth().height(1.dp).background(cores.outlineVariant))
-        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.width(46.dp).fillMaxHeight()
                     .background(if (sistema.painel == Painel.MENU) cores.secondaryContainer else Color.Transparent)
                     .clickable(role = Role.Button) { sistema.alternarPainel(Painel.MENU) }
                     .semantics { contentDescription = "Iniciar" }.testTag("menu"),
                 contentAlignment = Alignment.Center,
-            ) { Image(painterResource(R.drawable.pc_inicio), null, Modifier.size(27.dp)) }
+            ) { Image(painterResource(R.drawable.pc_inicio), null, Modifier.size(32.dp)) }
 
             if (ampla) {
                 Row(
@@ -232,11 +234,11 @@ private fun BotaoDoPrograma(p: Programa, janelas: List<xos.janelas.Janela>, fixa
                 .testTag("barra-${p.name}"),
             contentAlignment = Alignment.Center,
         ) {
-            Image(painterResource(p.icone), null, Modifier.size(26.dp))
+            Image(painterResource(p.icone), null, Modifier.size(29.dp))
             if (janelas.isNotEmpty()) {
                 Box(
                     Modifier.align(Alignment.BottomCenter).width(if (naFrente) 18.dp else 7.dp).height(3.dp)
-                        .background(if (naFrente) cores.tertiary else cores.outline, RoundedCornerShape(2.dp)),
+                        .background(if (naFrente) cores.linhaDeDestaque() else SolidColor(cores.outline), RoundedCornerShape(2.dp)),
                 )
             }
         }

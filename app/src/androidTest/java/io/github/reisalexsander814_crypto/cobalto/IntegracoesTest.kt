@@ -45,6 +45,21 @@ class IntegracoesTest {
         }
     }
 
+    /** Baixa os 410 MB do endereço real, como no celular: prova que os pedaços existem e formam o arquivo certo. */
+    @Test fun motorBaixaInteiroDoEnderecoReal() {
+        assumeTrue("Só no roteiro de integrações", "io.xos.pc" in shell("pm list packages io.xos.pc"))
+        ActivityScenario.launch(MainActivity::class.java).use { cena ->
+            var motor: InstaladorDoMotor? = null
+            cena.onActivity { motor = it.sistema.motor }
+            motor!!.fonte = InstaladorDoMotor.ORIGINAL.copy(folga = 0)
+            val f = kotlinx.coroutines.runBlocking { motor!!.trazer() }
+            val info = contexto.packageManager.getPackageArchiveInfo(f.path, 0)
+            android.util.Log.i("XOS_INTEGRACAO", "Motor baixado: ${f.length()} bytes, ${info?.packageName} ${info?.versionName}")
+            assertEquals("io.xos.pc", info?.packageName)
+            f.parentFile!!.deleteRecursively()
+        }
+    }
+
     /** Prova só a comunicação: o ambiente 99 não existe, então o motor recebe o pedido, recusa e fecha. */
     @Test fun motorDoWindowsRecebeOProgramaEscolhido() {
         assumeTrue("X_os.1 não instalado", "io.xos.pc" in shell("pm list packages io.xos.pc"))
