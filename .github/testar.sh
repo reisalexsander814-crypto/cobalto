@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ID=io.github.reisalexsander814_crypto.cobalto
+LANCADOR=com.google.android.apps.nexuslauncher
 mkdir -p telas
 ./gradlew :app:assembleRelease
 # Instalar por cima da 0.4 não pode apagar nada. O arquivo é criado e lido pelo Terminal de cada versão.
@@ -45,6 +46,8 @@ if m:
     a, b, c, d = map(int, m.groups()); print((a + c) // 2, (b + d) // 2)
 ' "$1") || true
     [ -n "$xy" ] && break
+    # Aviso de que outro programa do emulador travou: fecha o programa e tenta de novo. O do X-OS fica na tela e reprova.
+    if adb shell cat /sdcard/ui.xml | grep "aerr_" | grep -vq "X-OS"; then adb shell am force-stop $LANCADOR; fi
     sleep 1
   done
   [ -n "$xy" ] || { echo "Não achei na tela: $1"; adb exec-out screencap -p > "telas/faltou-$1.png"; return 1; }
@@ -59,6 +62,8 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
 travou_o_xos() { if adb logcat -d -s ActivityManager:E | grep "ANR in $ID"; then echo "O X-OS parou de responder"; return 0; fi; return 1; }
 adb logcat -G 16M
+# O aviso pode ter aberto enquanto o emulador ainda ligava, antes do ajuste acima.
+adb shell am force-stop $LANCADOR
 provar_atualizacao
 # Confirmações do próprio Android que cobririam a tela na demonstração.
 adb shell settings put secure immersive_mode_confirmations confirmed
