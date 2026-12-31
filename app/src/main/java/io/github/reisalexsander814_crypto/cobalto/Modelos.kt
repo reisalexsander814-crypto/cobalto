@@ -31,7 +31,7 @@ enum class Programa(
     MIDIA("Reprodutor", R.drawable.pc_midia, Categoria.MULTIMIDIA),
     CALCULADORA("Calculadora", R.drawable.pc_calculadora, Categoria.ACESSORIOS),
     APLICATIVOS("Aplicativos", R.drawable.pc_aplicativos, Categoria.SISTEMA, unico = true),
-    MONITOR("Desempenho e processos", R.drawable.pc_monitor, Categoria.SISTEMA, unico = true),
+    MONITOR("Desempenho", R.drawable.pc_monitor, Categoria.SISTEMA, unico = true),
     JOGOS("Jogos", R.drawable.pc_jogos, Categoria.MULTIMIDIA, unico = true),
     DIAGNOSTICO("Análise do aparelho", R.drawable.pc_diagnostico, Categoria.SISTEMA, unico = true),
     PERIFERICOS("Periféricos", R.drawable.pc_perifericos, Categoria.SISTEMA, unico = true),

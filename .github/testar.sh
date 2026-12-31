@@ -116,7 +116,7 @@ sleep 2; foto 05-terminal
 tocar barra-ARQUIVOS; teclas O; sleep 1; foto 06-duas-janelas
 tocar menu; tocar menu-CONFIGURACOES; tocar categoria-PERSONALIZACAO; foto 07-configuracoes
 medir "explorador, navegador, terminal e configurações"
-tocar categoria-BACKUP; foto 07b-backup; tocar categoria-SISTEMA; foto 07c-modo-de-uso; tocar categoria-REDE; sleep 3; foto 07d-rede; tocar categoria-PERSONALIZACAO
+tocar categoria-BACKUP; foto 07b-backup; tocar categoria-SISTEMA; foto 07c-modo-de-uso; { adb shell input swipe 600 600 600 250 400; sleep 1; TENTATIVAS=4 tocar categoria-REDE && { sleep 3; foto 07d-rede; }; adb shell input swipe 600 250 600 650 400; sleep 1; } || true; tocar categoria-PERSONALIZACAO
 tocar visao-geral; sleep 1; foto 08-visao-geral; tocar visao-geral
 tocar rapido; foto 09-ajustes-rapidos
 tocar relogio; foto 10-calendario; tocar relogio
