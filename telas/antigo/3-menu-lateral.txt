@@ -1,0 +1,8 @@
+text="Chrome"
+text="Gmail"
+text="Messages"
+text="Phone"
+text="Photos"
+text="Thu, Dec 31"
+text="X_os.1"
+text="YouTube"

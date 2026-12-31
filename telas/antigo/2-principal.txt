@@ -1,0 +1,2 @@
+text="Ambientes Windows"
+text="Nenhum ambiente ainda&#10;&#10;Toque em + para criar o primeiro"

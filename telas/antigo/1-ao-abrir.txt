@@ -1,0 +1,5 @@
+text="BAIXAR"
+text="Bem-vindo ao X_os.1"
+text="DEPOIS"
+text="ESCOLHER A VERSÃO"
+text="Falta baixar o Proton, que faz os programas do Windows funcionarem. Use o Wi-Fi.&#10;&#10;Chip: RANCHU RANCHU GOLDFISH_X86_64&#10;Memória: 3922 MB&#10;Tela inicial: 640x360&#10;Limite: 30 quadros por segundo&#10;Situação: ponto de partida, ainda não testado neste aparelho."
