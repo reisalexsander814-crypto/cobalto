@@ -1,3 +1,3 @@
-u0_a132       1656   338   14763732 210604 do_epoll_wait       0 S com.google.android.googlequicksearchbox:interactor
-u0_a132       1768   338   31991708 373224 do_epoll_wait       0 S com.google.android.googlequicksearchbox:search
-u0_a132       4068   338   14794844 171648 do_freezer_trap     0 S com.google.android.googlequicksearchbox
+u0_a131       1637   338   14600976 209148 do_epoll_wait       0 S com.google.android.googlequicksearchbox:interactor
+u0_a131       1739   338   31873784 373860 do_epoll_wait       0 S com.google.android.googlequicksearchbox:search
+u0_a131       4612   338   14593144 170672 do_freezer_trap     0 S com.google.android.googlequicksearchbox

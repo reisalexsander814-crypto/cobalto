@@ -1,9 +1,9 @@
 --------- beginning of main
-12-31 18:42:36.894  4501  4623 I XosPreparo: Sistema de base pronto
-12-31 18:42:54.698  4501  4623 I XosPreparo: Proton pronto: [10.0-4-arm64ec-21]
-12-31 18:43:06.962  4501  4623 I XosPreparo: Ambiente pronto: 1
-12-31 18:43:06.962  4501  4623 I XosPreparo: Chip: RANCHU RANCHU GOLDFISH_X86_64
-12-31 18:43:06.962  4501  4623 I XosPreparo: Memória: 3922 MB
-12-31 18:43:06.962  4501  4623 I XosPreparo: Tela inicial: 640x360
-12-31 18:43:06.962  4501  4623 I XosPreparo: Limite: 30 quadros por segundo
-12-31 18:43:06.962  4501  4623 I XosPreparo: Situação: ponto de partida, ainda não testado neste aparelho.
+12-31 19:03:06.363  4445  4575 I XosPreparo: Sistema de base pronto
+12-31 19:03:18.795  4445  4575 I XosPreparo: Proton pronto: [10.0-4-arm64ec-21]
+12-31 19:03:24.336  4445  4575 I XosPreparo: Ambiente pronto: 1
+12-31 19:03:24.336  4445  4575 I XosPreparo: Chip: RANCHU RANCHU GOLDFISH_X86_64
+12-31 19:03:24.336  4445  4575 I XosPreparo: Memória: 3922 MB
+12-31 19:03:24.336  4445  4575 I XosPreparo: Tela inicial: 640x360
+12-31 19:03:24.336  4445  4575 I XosPreparo: Limite: 30 quadros por segundo
+12-31 19:03:24.336  4445  4575 I XosPreparo: Situação: ponto de partida, ainda não testado neste aparelho.

@@ -1,1 +1,1 @@
-a311aadca78faaa51fadbbdc776f00db3c369ce440d133ae5aec8d2ee6b58bca  xos-pc.apk
+56ea8ae2e096aea13f75fb906ab6e86b7642d71985cdddfeeb872918498fc2d2  xos-pc.apk
