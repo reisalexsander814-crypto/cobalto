@@ -1,12 +1,14 @@
 {
- "codigo": 10,
- "versao": "0.8.1",
- "apk": "X-OS-10.apk",
- "sha256": "e3e40fee804d32be4ae7e47db197c751aea7e49560d92312bd5474a33f5229de",
- "tamanho": 3580109,
+ "codigo": 12,
+ "versao": "0.9.1",
+ "apk": "X-OS-12.apk",
+ "sha256": "049c1cac461f508f0065d39a8b659c37aad51b9cf0b1bac7949e7be2485ab2eb",
+ "tamanho": 3631037,
  "novidades": [
-  "Atualização de verdade: o X-OS procura toda vez que é aberto, e um toque baixa e instala",
-  "Análise e testes do aparelho juntos em um programa só, com um relatório",
-  "Visual CORELINE e instalação do motor do Windows em Emulação"
+  "Cada programa aparece em um lugar só. Segure um ícone para pôr ou tirar de outro lugar",
+  "A Loja diz o que roda no seu celular, e não oferece o que não roda",
+  "Em Configurações, Aplicativos, você escolhe os programas que quer ver, ou liga a instalação leve",
+  "Navegador com atalhos na página inicial",
+  "Emulador dentro do X-OS: um toque em Preparar emulação instala e ajusta tudo"
  ]
 }
