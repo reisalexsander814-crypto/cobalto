@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
+      - name: Usar o espelho do repositório central
+        run: mkdir -p ~/.gradle/init.d && cp .github/espelho.gradle ~/.gradle/init.d/
       - name: Baixar o Termux oficial e o X_os.1 já compilado
         env: { TERMUX: v0.118.3 }
         run: |

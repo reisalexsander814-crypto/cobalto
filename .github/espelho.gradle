@@ -1,0 +1,8 @@
+// O repositório central recusa pedidos quando muita gente compila ao mesmo tempo (erro 429).
+// Este é o espelho dele mantido pelo Google, consultado primeiro.
+def espelho = { it.maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' } }
+beforeSettings { s ->
+    s.pluginManagement.repositories(espelho)
+    s.dependencyResolutionManagement.repositories(espelho)
+}
+allprojects { buildscript.repositories(espelho) }
