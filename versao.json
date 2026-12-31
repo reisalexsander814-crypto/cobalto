@@ -1,14 +1,15 @@
 {
- "codigo": 12,
- "versao": "0.9.1",
- "apk": "X-OS-12.apk",
- "sha256": "049c1cac461f508f0065d39a8b659c37aad51b9cf0b1bac7949e7be2485ab2eb",
+ "codigo": 14,
+ "versao": "0.9.3",
+ "apk": "X-OS-14.apk",
+ "sha256": "dde612135eddf25e1dacdffbe1fd4070145ef1fafe1d5884e6fe8bf5fd4dd6de",
  "tamanho": 3631037,
  "novidades": [
+  "Winlator original dentro do X-OS, com todas as telas e funções dele",
   "Cada programa aparece em um lugar só. Segure um ícone para pôr ou tirar de outro lugar",
   "A Loja diz o que roda no seu celular, e não oferece o que não roda",
   "Em Configurações, Aplicativos, você escolhe os programas que quer ver, ou liga a instalação leve",
   "Navegador com atalhos na página inicial",
-  "Emulador dentro do X-OS: um toque em Preparar emulação instala e ajusta tudo"
+  "Um toque em Preparar emulação instala e ajusta o Winlator"
  ]
 }
