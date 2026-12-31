@@ -1,0 +1,34 @@
+name: Comparar motores
+on:
+  push:
+    branches: [comparar-motores]
+permissions:
+  contents: write
+jobs:
+  comparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          juntar() { git fetch -q --depth 1 origin "$1"; for p in $(git ls-tree --name-only FETCH_HEAD | grep '^xos-pc.apk.parte' | sort); do git cat-file blob "FETCH_HEAD:$p" >> "$2"; done; }
+          juntar motor-1 antigo.apk; juntar motor novo.apk; ls -la *.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 14G
+          disable-animations: true
+          script: |
+            bash .github/telas-do-winlator.sh antigo.apk telas/antigo "Jogos e atalhos" "Ambientes Windows" "Controles na tela" "Componentes" "Arquivos" "Drivers de vídeo" "Configurações"
+            bash .github/telas-do-winlator.sh novo.apk telas/novo "Jogos e atalhos" "Ambientes Windows" "Controles na tela" "Componentes" "Arquivos" "Drivers de vídeo" "Configurações"
+      - if: always()
+        run: |
+          mkdir /tmp/r; cp -r telas /tmp/r/; cd /tmp/r; git init -q -b resultados-comparar
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm Telas; git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" resultados-comparar
