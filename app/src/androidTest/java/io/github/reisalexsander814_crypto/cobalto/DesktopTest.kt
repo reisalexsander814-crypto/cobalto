@@ -896,6 +896,8 @@ class DesktopTest {
         noSistema { it.categoria = "REDE" }
         // A primeira leitura não tem com o que comparar; a segunda já traz bytes por segundo.
         esperar("velocidade da rede") {
+            // O relógio da tela é simulado nos testes: a espera entre leituras só passa se for avançada.
+            compose.mainClock.advanceTimeBy(500)
             compose.waitForIdle()
             compose.onAllNodesWithText("/s", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
