@@ -130,7 +130,7 @@ tocar barra-TERMINAL; foto 14-em-pe-janelas
 abrir_novo() { tocar menu; tocar secao-SISTEMA; TENTATIVAS=4 tocar "menu-$1" || { adb shell input keyevent BACK; return 1; }; sleep 2; foto "$2"; }
 abrir_novo DIAGNOSTICO 22-analise || true
 abrir_novo PERIFERICOS 23-perifericos && { tocar testar-entrada; foto 24-teste-de-entrada; } || true
-abrir_novo TESTES 19-testes || true
+abrir_novo DIAGNOSTICO 22-analise && { tocar aba-da-analise-TESTES; foto 19-testes; } || true
 tocar menu; tocar secao-MULTIMIDIA; tocar menu-JOGOS; sleep 3; foto 20-jogos
 tocar areas; foto 21-areas; adb shell input keyevent BACK
 abrir_novo WINDOWS 17-windows || true
@@ -165,4 +165,28 @@ adb logcat -d -s XOS_LEITURA:I AndroidRuntime:E > telas/leituras-do-emulador.txt
 adb logcat -d -s XOS_SAIDA:I ActivityTaskManager:I ActivityManager:W TestRunner:I > telas/saida.txt || true
 grep XOS_SAIDA telas/saida.txt || true
 if travou_o_xos; then RC=1; fi
+
+# O X-OS se atualiza sozinho: a versão instalada anuncia, baixa e troca por uma de código 1000.
+atualizar_por_dentro() {
+  local S=/tmp/anuncio; mkdir -p $S
+  cp app/build/outputs/apk/debug/app-debug.apk /tmp/atual.apk
+  cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk /tmp/testes.apk
+  ./gradlew -q :app:assembleDebug -PxosCodigo=1000
+  cp app/build/outputs/apk/debug/app-debug.apk $S/nova.apk
+  printf '{"codigo":1000,"versao":"teste","apk":"nova.apk","sha256":"%s","tamanho":%s,"novidades":["Teste"]}' "$(sha256sum $S/nova.apk | cut -d' ' -f1)" "$(stat -c %s $S/nova.apk)" > $S/versao.json
+  python3 -m http.server 8099 --bind 127.0.0.1 --directory $S >/tmp/servidor.log 2>&1 &
+  local SERVIDOR=$!
+  adb uninstall $ID >/dev/null 2>&1 || true
+  adb install -r /tmp/atual.apk; adb install -r /tmp/testes.apk
+  adb reverse tcp:8099 tcp:8099
+  adb shell appops set $ID REQUEST_INSTALL_PACKAGES allow
+  adb shell "run-as $ID sh -c 'mkdir -p files/home/Documentos && echo da-antiga > files/home/Documentos/prova.txt'"
+  adb shell am instrument -w -e atualizacaoReal sim -e class io.github.reisalexsander814_crypto.cobalto.AtualizacaoRealTest $ID.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tail -15 || true
+  kill $SERVIDOR || true
+  { echo "== atualização pelo próprio X-OS"; adb shell dumpsys package $ID | grep -m1 versionCode; adb shell run-as $ID cat files/home/Documentos/prova.txt; } | tee -a telas/atualizacao.txt
+  cat /tmp/servidor.log
+  adb shell am start -W -n $ID/.MainActivity; sleep 5; foto 26-depois-de-atualizar
+  adb shell dumpsys package $ID | grep -m1 versionCode | grep -q "versionCode=1000 " && adb shell run-as $ID cat files/home/Documentos/prova.txt | grep -qx da-antiga
+}
+if ! atualizar_por_dentro; then echo "O X-OS não conseguiu se atualizar"; RC=1; fi
 exit $RC

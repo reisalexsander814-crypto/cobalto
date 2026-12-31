@@ -61,7 +61,7 @@ class Configuracoes(contexto: Context) {
         listOf(
             Programa.NAVEGADOR, Programa.ARQUIVOS, Programa.EDITOR, Programa.TERMINAL, Programa.CONFIGURACOES,
             Programa.JOGOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS,
-            Programa.DIAGNOSTICO, Programa.PERIFERICOS, Programa.TESTES,
+            Programa.DIAGNOSTICO, Programa.PERIFERICOS,
         ).map { it.name },
     )
 
@@ -90,7 +90,7 @@ class Configuracoes(contexto: Context) {
         listOf(
             Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.TERMINAL.name,
             Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name, Programa.JOGOS.name, Programa.WINDOWS.name,
-            Programa.DIAGNOSTICO.name, Programa.PERIFERICOS.name, Programa.TESTES.name,
+            Programa.DIAGNOSTICO.name, Programa.PERIFERICOS.name,
         ),
     )
 
@@ -117,7 +117,7 @@ class Configuracoes(contexto: Context) {
         val ESCALAS = 70..120
 
         /** Programas que viraram parte de outro. Vale também para backups antigos: o atalho leva ao novo lugar. */
-        private val UNIDOS = mapOf("PROCESSOS" to Programa.MONITOR.name)
+        private val UNIDOS = mapOf("PROCESSOS" to Programa.MONITOR.name, "TESTES" to Programa.DIAGNOSTICO.name)
 
         private inline fun <reified E : Enum<E>> enumDe(nome: String?, padrao: E): E =
             enumValues<E>().find { it.name == nome } ?: padrao

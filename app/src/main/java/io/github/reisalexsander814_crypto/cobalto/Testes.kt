@@ -25,7 +25,7 @@ enum class TesteDoAparelho(val titulo: String, val como: String) {
     LIGACAO("Ligação", "Receba uma ligação com o X-OS aberto e volte."),
     QUEDA("Encerramento forçado", "Force a parada nas configurações do Android e abra de novo. As janelas devem voltar."),
     BACKUP("Backup", "Faça um backup, crie um arquivo novo e restaure. Os dois devem existir."),
-    ANALISE("Análise do aparelho", "Abra Análise do aparelho e confira se o modelo, a RAM e a GPU estão certos."),
+    ANALISE("Análise do aparelho", "Abra a aba Análise e confira se o modelo, a RAM e a GPU estão certos."),
     TECLADO_FISICO("Teclado Bluetooth ou USB", "Conecte, abra Periféricos, toque em Testar e aperte várias teclas."),
     MOUSE("Mouse Bluetooth ou USB", "Conecte, abra Periféricos, toque em Testar, mova, clique e role."),
     CONTROLE("Controle de videogame", "Conecte, abra Periféricos, toque em Testar e use botões, analógicos e gatilhos."),

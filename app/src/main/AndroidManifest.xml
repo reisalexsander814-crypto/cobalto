@@ -16,6 +16,9 @@
     <!-- Abrir a instalação de uma versão nova do próprio X-OS. O Android pede a confirmação. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Do Android 12 em diante, o X-OS troca a própria versão sem outra confirmação, depois do toque em Atualizar. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
     <!-- Mostrar se o Bluetooth está ligado. Do Android 12 em diante não é preciso. -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
@@ -81,6 +84,18 @@
         <receiver
             android:name=".RespostaDoTermux"
             android:exported="false" />
+
+        <receiver
+            android:name=".RespostaDaInstalacao"
+            android:exported="false" />
+        <!-- O aviso vem só do Android, que alcança um componente não exportado. -->
+        <receiver
+            android:name=".VersaoTrocada"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Usado só em "Abrir com outro aplicativo", um arquivo por vez. -->
         <provider

@@ -47,10 +47,10 @@ class DesktopTest {
 
     @Before fun abrir() {
         home.deleteRecursively()
-        contexto.getSharedPreferences("configuracoes", 0).edit().clear().commit()
+        contexto.getSharedPreferences("configuracoes", 0).edit().clear().putBoolean("avisarAtualizacao", false).commit()
         contexto.getSharedPreferences("novidades", 0).edit().putInt("vista", Int.MAX_VALUE).commit()
         // Os testes não consultam a internet sozinhos.
-        contexto.getSharedPreferences("atualizacao", 0).edit().clear().putLong("procurado", System.currentTimeMillis()).commit()
+        contexto.getSharedPreferences("atualizacao", 0).edit().clear().commit()
         contexto.getSharedPreferences("analise", 0).edit().putLong("feita", 1).commit()
         contexto.getSharedPreferences("perifericos", 0).edit().clear().commit()
         cena = ActivityScenario.launch(MainActivity::class.java)
@@ -936,16 +936,18 @@ class DesktopTest {
         compose.onNodeWithTag("processos").assertIsDisplayed()
         compose.onNodeWithTag("aba-do-monitor-DESEMPENHO").performClick()
         esperarNaTela("monitor")
-        contexto.getSharedPreferences("configuracoes", 0).edit().putString("fixados", "PROCESSOS\nTERMINAL\nMONITOR").commit()
+        contexto.getSharedPreferences("configuracoes", 0).edit().putString("fixados", "PROCESSOS\nTERMINAL\nMONITOR\nTESTES\nDIAGNOSTICO").commit()
         noSistema { it.configuracoes.reler() }
-        assertEquals(listOf("MONITOR", "TERMINAL"), noSistema { it.configuracoes.fixados })
+        assertEquals(listOf("MONITOR", "TERMINAL", "DIAGNOSTICO"), noSistema { it.configuracoes.fixados })
         assertFalse("ícone repetido", noSistema { Programa.ARQUIVOS.name in it.configuracoes.atalhos })
     }
 
     @Test fun roteiroDeTestesGeraRelatorioSemDadosPessoais() {
         contexto.getSharedPreferences("testes", 0).edit().clear().commit()
         File(home, "segredo-da-pessoa.txt").writeText("x")
-        abrirPeloMenu(Programa.TESTES)
+        abrirPeloMenu(Programa.DIAGNOSTICO)
+        compose.onNodeWithTag("enviar-relatorio").assertIsDisplayed()
+        compose.onNodeWithTag("aba-da-analise-TESTES").performClick()
         compose.onNodeWithTag("medir-uso").performClick()
         compose.onNodeWithTag("medir-uso").performClick()
         compose.onNodeWithTag("uso-medido").assertIsDisplayed()
@@ -967,6 +969,8 @@ class DesktopTest {
             a.endereco = srv.url
             val certa = VersaoNova(a.codigoAtual, "x", srv.url, sha, apk.size.toLong(), emptyList())
             assertTrue(a.trazer(certa).exists())
+            // Continua do arquivo já baixado, mesmo sem o servidor certo.
+            assertTrue(a.trazer(certa.copy(apk = "http://127.0.0.1:1/x.apk")).exists())
             fun recusa(v: VersaoNova) = assertTrue("$v", runCatching { a.trazer(v) }.exceptionOrNull() is java.io.IOException)
             recusa(certa.copy(sha256 = "0".repeat(64)))
             recusa(certa.copy(codigo = a.codigoAtual + 1))

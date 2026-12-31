@@ -95,7 +95,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     /** O teste só recebe as teclas enquanto a janela dele está na frente. */
     val testandoEntrada: Boolean get() = perifericos.testando && painel == null && !visaoGeral && janelas.ativa?.programa == Programa.PERIFERICOS.name
-    val atualizador = Atualizador(app, viewModelScope, doAndroid)
+    val atualizador = Atualizador(app, viewModelScope, doAndroid, antesDeInstalar = { guardarSessao() })
     val motor: InstaladorDoMotor = InstaladorDoMotor(app, viewModelScope, doAndroid, ::atualizarServico)
 
     /** Mostrada uma vez a quem veio de uma versão anterior. */
@@ -134,7 +134,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         if (info.firstInstallTime == info.lastUpdateTime) return
         // Só os que a pessoa ainda não viu: atalhos que ela já tirou não voltam.
         val novos = listOfNotNull(
-            Programa.JOGOS.takeIf { vista < 6 }, Programa.WINDOWS.takeIf { vista < 6 }, Programa.TESTES.takeIf { vista < 6 },
+            Programa.JOGOS.takeIf { vista < 6 }, Programa.WINDOWS.takeIf { vista < 6 },
             Programa.DIAGNOSTICO.takeIf { vista < 7 }, Programa.PERIFERICOS.takeIf { vista < 7 },
         ).map { it.name }
         // "Este Computador" e "Explorador" abriam a mesma coisa. Só tira o segundo de quem nunca mexeu nos ícones originais.
@@ -423,6 +423,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
 
     /** O X-OS voltou à frente: fecha a medida da partida, se houver uma. */
     fun aoVoltarParaAFrente() {
+        if (configuracoes.avisarAtualizacao) atualizador.aoAbrir()
         val pacote = jogos.aoVoltar() ?: return
         val nome = aplicativos.find { it.pacote == pacote }?.nome ?: "o jogo"
         avisar("Partida medida", "Veja bateria, temperatura e RAM de $nome em Jogos") { abrir(Programa.JOGOS) }
@@ -585,7 +586,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
         /** Aumentar junto com a lista em NOVIDADES. */
-        private const val VERSAO_DAS_NOVIDADES = 9
+        private const val VERSAO_DAS_NOVIDADES = 10
         private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
 
         /** Como a área de trabalho começava até a versão 0.7.0. */

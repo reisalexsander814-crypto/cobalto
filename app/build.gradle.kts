@@ -12,8 +12,9 @@ android {
         applicationId = "io.github.reisalexsander814_crypto.cobalto"
         minSdk = 30
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.8.0"
+        // xosCodigo só existe para o teste que troca uma versão por outra: ver .github/testar.sh.
+        versionCode = (findProperty("xosCodigo") as String?)?.toInt() ?: 10
+        versionName = "0.8.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -172,11 +172,6 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuraco
         sistema.mostrarNovidades -> JanelaDeNovidades(sistema)
         else -> sistema.atualizador.oferta?.let { OfertaDeAtualizacao(it, sistema) }
     }
-    LaunchedEffect(Unit) {
-        // Espera o desktop aparecer: procurar atualização nunca pode atrasar a abertura.
-        delay(5_000)
-        if (sistema.configuracoes.avisarAtualizacao) sistema.atualizador.procurarSozinho()
-    }
     sistema.confirmandoFechar?.let { id ->
         Confirmacao(
             titulo = "Fechar sem salvar?",

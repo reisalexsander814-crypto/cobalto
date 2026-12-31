@@ -1,7 +1,7 @@
 name: Compilar e testar
 on:
   push:
-    branches-ignore: ['resultados*']
+    branches-ignore: ['resultados*', 'atualizacoes']
   workflow_dispatch:
 permissions:
   contents: read
@@ -88,3 +88,16 @@ jobs:
           git add -A
           git commit -qm "Resultados de ${GITHUB_SHA}"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$R"
+  # Só ramificações de versão, e só depois de tudo passar. O X-OS instalado encontra a versão nova ao ser aberto.
+  publicar:
+    needs: [apk, emulador]
+    if: startsWith(github.ref, 'refs/heads/versao-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/publicar.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

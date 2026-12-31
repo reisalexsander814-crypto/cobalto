@@ -34,8 +34,7 @@ fun TelaDeTestes(sistema: Sistema) {
             Column(Modifier.fillMaxWidth().background(cores.surfaceVariant, RoundedCornerShape(10.dp)).padding(14.dp), Arrangement.spacedBy(8.dp)) {
                 Text("Feitos: $feitos de ${TesteDoAparelho.entries.size}", Modifier.testTag("testes-feitos"), color = cores.onSurface, style = MaterialTheme.typography.titleMedium)
                 LinearProgressIndicator({ feitos / TesteDoAparelho.entries.size.toFloat() }, Modifier.fillMaxWidth())
-                Texto("Faça cada teste e marque o resultado. No fim, envie o relatório: ele não leva nomes de arquivos, sites nem contas.")
-                BotaoPC("Enviar relatório", "enviar-relatorio", principal = true) { sistema.enviarRelatorio() }
+                Texto("Faça cada teste e marque o resultado. No fim, toque em Enviar relatório, no alto: ele não leva nomes de arquivos, sites nem contas.")
             }
         }
         item {

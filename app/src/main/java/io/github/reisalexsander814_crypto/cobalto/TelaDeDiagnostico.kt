@@ -1,5 +1,10 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,8 +33,32 @@ import xos.nucleo.modoRecomendado
 import java.text.DateFormat
 import java.util.Date
 
+private enum class AbaDaAnalise(val titulo: String) { ANALISE("Análise"), TESTES("Testes") }
+
+/** O que o X-OS lê sozinho e o que a pessoa confere à mão. O relatório leva os dois. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TelaDeDiagnostico(sistema: Sistema) {
+fun AnaliseETestes(sistema: Sistema) {
+    var aba by rememberSaveable { mutableStateOf(AbaDaAnalise.ANALISE) }
+    Column(Modifier.fillMaxSize()) {
+        FlowRow(
+            Modifier.fillMaxWidth().padding(start = 14.dp, top = 10.dp, end = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Escolha(AbaDaAnalise.entries, aba, { it.titulo }, "aba-da-analise") { aba = it }
+            BotaoPC("Enviar relatório", "enviar-relatorio") { sistema.enviarRelatorio() }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when (aba) {
+                AbaDaAnalise.ANALISE -> TelaDeDiagnostico(sistema)
+                AbaDaAnalise.TESTES -> TelaDeTestes(sistema)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TelaDeDiagnostico(sistema: Sistema) {
     val d = sistema.diagnostico
     LaunchedEffect(Unit) { if (d.atual == null) d.analisar() }
     val a = d.atual
@@ -62,7 +91,6 @@ private fun Resumo(a: Analise?, sistema: Sistema) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BotaoPC(if (sistema.diagnostico.analisando) "Analisando…" else "Analisar de novo", "analisar", ativo = !sistema.diagnostico.analisando) { sistema.diagnostico.analisar() }
             BotaoPC("Tempo real", "abrir-desempenho") { sistema.abrir(Programa.MONITOR) }
-            BotaoPC("Enviar relatório", "diagnostico-enviar") { sistema.enviarRelatorio() }
         }
     }
 }

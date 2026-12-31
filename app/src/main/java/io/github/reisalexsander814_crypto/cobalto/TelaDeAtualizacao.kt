@@ -14,10 +14,9 @@ import xos.nucleo.formatarBytes
 
 /** O que mudou nesta versão, mostrado uma vez a quem atualizou. */
 val NOVIDADES = listOf(
-    "Visual novo, CORELINE: cores, símbolo, ícones, letra e papel de parede",
-    "Emulação: baixe e instale o motor do Windows por dentro do X-OS, com os quatro passos",
-    "Bluetooth, controles, teclado e mouse em um lugar só: Periféricos",
-    "Se você já tinha escolhido outra cor ou outro fundo, troque em Configurações, Personalização",
+    "Atualização de verdade: o X-OS procura toda vez que é aberto, e um toque baixa e instala",
+    "Análise e testes do aparelho juntos em um programa só, com um relatório",
+    "Visual CORELINE e instalação do motor do Windows em Emulação",
 )
 
 @Composable
@@ -25,7 +24,7 @@ fun JanelaDeNovidades(sistema: Sistema) = DialogoPC(
     "Novidades do X-OS", sistema::fecharNovidades,
     botoes = {
         BotaoPC("Fechar", "fechar-novidades", aoTocar = sistema::fecharNovidades)
-        BotaoPC("Abrir Emulação", "novidades-emulacao", principal = true) { sistema.fecharNovidades(); sistema.abrir(Programa.WINDOWS) }
+        BotaoPC("Abrir Análise e testes", "novidades-analise", principal = true) { sistema.fecharNovidades(); sistema.abrir(Programa.DIAGNOSTICO) }
     },
 ) { Lista(NOVIDADES) }
 
@@ -40,7 +39,7 @@ fun OfertaDeAtualizacao(v: VersaoNova, sistema: Sistema) = DialogoPC(
             sistema.atualizador.baixar(v)
         }
     },
-) { Lista(v.novidades + "Seus arquivos continuam no lugar. O Android vai pedir a sua confirmação.") }
+) { Lista(v.novidades + "Seus arquivos continuam no lugar. O X-OS fecha sozinho para trocar a versão: depois é só abrir de novo.") }
 
 @Composable
 private fun Lista(itens: List<String>) = Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -64,11 +63,16 @@ fun AjustesDeAtualizacao(sistema: Sistema, contexto: Context) {
         }
         is EstadoDaAtualizacao.Baixando -> { Texto("Baixando a versão ${e.versao.nome}…"); LinearProgressIndicator({ e.fracao.coerceIn(0f, 1f) }) }
         is EstadoDaAtualizacao.Pronta -> {
-            Texto("A versão ${e.versao.nome} foi baixada e conferida. Se o Android pedir, permita que o X-OS instale aplicativos e toque em Instalar de novo.")
-            BotaoPC("Instalar", "instalar-atualizacao", principal = true) { a.instalar(e.arquivo) }
+            Texto("A versão ${e.versao.nome} foi baixada e conferida.")
+            e.motivo?.let { Text(it, Modifier.testTag("motivo-da-instalacao"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium) }
+            BotaoPC("Instalar", "instalar-atualizacao", principal = true) { a.instalar(e.versao, e.arquivo) }
+        }
+        is EstadoDaAtualizacao.Instalando -> {
+            Texto("Instalando a versão ${e.versao.nome}. O X-OS vai fechar sozinho: abra de novo em seguida.")
+            LinearProgressIndicator()
         }
         is EstadoDaAtualizacao.Falhou -> Aviso(e.motivo)
     }
     BotaoPC("Procurar agora", "procurar-atualizacao") { a.procurar() }
-    Texto("O X-OS consulta só o repositório do projeto no GitHub e não envia dados seus. Nada é instalado sem a sua confirmação.")
+    Texto("O X-OS consulta só o repositório do projeto no GitHub e não envia dados seus. Nada é instalado sem você tocar em Atualizar.")
 }
