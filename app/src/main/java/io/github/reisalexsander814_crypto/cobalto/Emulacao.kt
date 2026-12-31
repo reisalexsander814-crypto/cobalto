@@ -70,7 +70,7 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
     private fun apkInstalado(): File? = runCatching { File(contexto.packageManager.getApplicationInfo(PACOTE, 0).sourceDir) }.getOrNull()
 
     /** O remendo só serve a quem tem o motor anterior. */
-    fun aBaixar(): Long = motor.fonte.let { f -> f.remendo?.takeIf { apkInstalado()?.length() == it.base }?.tamanho ?: f.tamanho }
+    fun aBaixar(): Long = motor.fonte.let { it.remendoPara(apkInstalado())?.tamanho ?: it.tamanho }
 
     /** Espaço que o preparo ainda vai usar: o arquivo, a instalação e o que o motor abre dentro dele. */
     fun aOcupar(): Long = if (versaoInstalada() > 0) 3_500_000_000 else 4_500_000_000
@@ -227,8 +227,8 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
 
     companion object {
         const val PACOTE = "io.xos.pc"
-        /** A primeira versão que se prepara sozinha. */
-        const val VERSAO = 2L
+        /** A que tem as telas do Winlator como no original. */
+        const val VERSAO = 3L
         val ARM64: Boolean get() = "arm64-v8a" in Build.SUPPORTED_64_BIT_ABIS
     }
 }

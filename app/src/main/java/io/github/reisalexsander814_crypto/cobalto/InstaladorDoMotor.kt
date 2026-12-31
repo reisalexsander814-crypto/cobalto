@@ -28,7 +28,9 @@ sealed interface EstadoDoMotor {
 }
 
 /** O arquivo vem em pedaços de [parte] bytes, porque o GitHub não guarda arquivos maiores que 100 MB. */
-data class FonteDoMotor(val pedacos: List<String>, val parte: Long, val tamanho: Long, val sha256: String, val folga: Long, val remendo: Remendo? = null)
+data class FonteDoMotor(val pedacos: List<String>, val parte: Long, val tamanho: Long, val sha256: String, val folga: Long, val remendos: List<Remendo> = emptyList()) {
+    fun remendoPara(instalado: File?) = instalado?.length()?.let { t -> remendos.find { it.base == t } }
+}
 
 /** Só o que mudou, para quem já tem o motor com exatamente [base] bytes. */
 data class Remendo(val url: String, val base: Long, val tamanho: Long)
@@ -52,8 +54,8 @@ class InstaladorDoMotor(private val contexto: Context, private val escopo: Corou
         if (pronto.exists() && pronto.length() == fonte.tamanho) return@withContext pronto.also { estado = EstadoDoMotor.Pronto }
         estado = EstadoDoMotor.Baixando(0f)
         try {
-            val r = fonte.remendo
-            val f = if (r != null && instalado != null && instalado.length() == r.base) {
+            val r = fonte.remendoPara(instalado)
+            val f = if (r != null && instalado != null) {
                 try { remendar(instalado, r) } catch (e: IOException) { coroutineContext.ensureActive(); trazer() }
             } else trazer()
             estado = EstadoDoMotor.Pronto
@@ -178,7 +180,10 @@ class InstaladorDoMotor(private val contexto: Context, private val escopo: Corou
         internal val ORIGINAL = FonteDoMotor(
             List(9) { "$ENDERECO/xos-pc.apk.parte%02d".format(it) },
             parte = 47_185_920, tamanho = 409_985_551, sha256 = "a311aadca78faaa51fadbbdc776f00db3c369ce440d133ae5aec8d2ee6b58bca", folga = 1_000_000_000,
-            remendo = Remendo("$ENDERECO/remendo-1.gz", base = 409_978_553, tamanho = 4_656_221),
+            remendos = listOf(
+                Remendo("$ENDERECO/remendo-1.gz", base = 409_978_553, tamanho = 1),
+                Remendo("$ENDERECO/remendo-2.gz", base = 409_985_551, tamanho = 1),
+            ),
         )
     }
 }

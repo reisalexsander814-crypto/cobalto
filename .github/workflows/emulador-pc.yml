@@ -44,10 +44,14 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/saida"
           mv app/build/outputs/apk/standard/release/*.apk "$GITHUB_WORKSPACE/saida/xos-pc.apk"
           cd "$GITHUB_WORKSPACE"
-          git fetch -q --depth 1 origin 326ac1474027af90bdcd740adb0f20049aa63079
-          for p in $(git ls-tree --name-only FETCH_HEAD | grep '^xos-pc.apk.parte' | sort); do git cat-file blob "FETCH_HEAD:$p" >> /tmp/motor-1.apk; done
-          python3 -I emulador/remendo.py /tmp/motor-1.apk saida/xos-pc.apk saida/remendo-1.gz
-          rm -rf /tmp/pc /tmp/motor-1.apk /tmp/*.tar
+          # Uma atualização pequena para quem tem cada versão anterior do motor.
+          n=1
+          for c in 326ac1474027af90bdcd740adb0f20049aa63079 4caefff40d42448f2dde573236c911ae6501511d; do
+            git fetch -q --depth 1 origin $c; rm -f /tmp/antes.apk
+            for p in $(git ls-tree --name-only FETCH_HEAD | grep '^xos-pc.apk.parte' | sort); do git cat-file blob "FETCH_HEAD:$p" >> /tmp/antes.apk; done
+            python3 -I emulador/remendo.py /tmp/antes.apk saida/xos-pc.apk saida/remendo-$n.gz; n=$((n+1))
+          done
+          rm -rf /tmp/pc /tmp/antes.apk /tmp/*.tar
           ls -la saida; df -h /
       - uses: reactivecircus/android-emulator-runner@v2
         with:

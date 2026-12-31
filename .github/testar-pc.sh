@@ -35,4 +35,10 @@ adb shell am start -W -n $P/com.winlator.cmod.XServerDisplayActivity --ei contai
 sleep 100; adb exec-out screencap -p > telas/bloco-de-notas.png
 adb shell ps -A | grep -iE 'wine|box|xos' > telas/processos.txt; cat telas/processos.txt
 adb logcat -d > telas/programa.txt; grep -iE 'wine|exec|denied|fatal' telas/programa.txt | tail -40
+# As telas do Winlator, que devem ser as do original.
+sleep 3; adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow
+adb shell am start -W -n $P/com.winlator.cmod.MainActivity; sleep 8; adb exec-out screencap -p > telas/winlator-1.png
+adb shell input swipe 2 900 900 900 250; sleep 3; adb exec-out screencap -p > telas/winlator-menu.png
+adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -oE 'text="[^"]+"' | sort -u | tee telas/winlator-menu.txt
+for t in Shortcuts Containers "Community Configs" "Input Controls" Contents "File Manager" Settings; do grep -qi "text=\"$t\"" telas/winlator-menu.txt || { echo "Faltou no menu do Winlator: $t"; exit 1; }; done
 exit 0

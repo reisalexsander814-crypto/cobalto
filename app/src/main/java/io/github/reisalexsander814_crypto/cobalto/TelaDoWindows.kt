@@ -118,7 +118,7 @@ private fun Falta(s: EstadoDaEmulacao.Falta, plano: PlanoDeEmulacao?, sistema: S
     Titulo("Programas do Windows no X-OS")
     EsteCelular(plano)
     Text(
-        if (s.atualizar) "Falta terminar de preparar o Winlator." else "O X-OS baixa o Winlator, instala e ajusta para este celular. Você só confirma.",
+        if (s.atualizar) "Falta atualizar ou terminar de preparar o Winlator. O que já estava instalado nele continua no lugar." else "O X-OS baixa o Winlator, instala e ajusta para este celular. Você só confirma.",
         Modifier.testTag("windows-sem-motor"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium,
     )
     s.motivo?.let { Text(it, Modifier.testTag("emulacao-motivo"), color = MaterialTheme.colorScheme.atencao, style = MaterialTheme.typography.bodyMedium) }

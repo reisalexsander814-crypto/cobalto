@@ -91,8 +91,8 @@ class IntegracoesTest {
 
         cena.onActivity { assertTrue(it.sistema.emulacao.abrirWinlator()) }
         esperar("tela do Winlator", 30) { "io.xos.pc/com.winlator.cmod.MainActivity" in naFrente.find(shell("dumpsys activity activities"))?.value.orEmpty() }
-        shell("input keyevent KEYCODE_BACK")
-        esperar("volta do Winlator", 30) { naFrente.find(shell("dumpsys activity activities"))?.groupValues?.get(1).orEmpty().startsWith(contexto.packageName) }
+        // O primeiro Voltar fecha o pedido de acesso aos arquivos que o próprio Winlator faz; o seguinte sai dele.
+        esperar("volta do Winlator", 30) { shell("input keyevent KEYCODE_BACK"); Thread.sleep(1_500); naFrente.find(shell("dumpsys activity activities"))?.groupValues?.get(1).orEmpty().startsWith(contexto.packageName) }
 
         cena.onActivity { it.sistema.emulacao.remover() }
         esperar("remoção", 60) { Emulacao.PACOTE !in shell("pm list packages ${Emulacao.PACOTE}") }
