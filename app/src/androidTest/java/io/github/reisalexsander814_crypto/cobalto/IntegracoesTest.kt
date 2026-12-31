@@ -89,6 +89,11 @@ class IntegracoesTest {
         assertTrue("mesma tarefa do X-OS", Regex("""ActivityRecord\{\S+ \S+ ${Regex.escape(contexto.packageName)}/\S+ t${tarefa!!.groupValues[2]}\b""").containsMatchIn(pilha))
         esperar("volta para o X-OS", 60) { naFrente.find(shell("dumpsys activity activities"))?.groupValues?.get(1).orEmpty().startsWith(contexto.packageName) }
 
+        cena.onActivity { assertTrue(it.sistema.emulacao.abrirWinlator()) }
+        esperar("tela do Winlator", 30) { "io.xos.pc/com.winlator.cmod.MainActivity" in naFrente.find(shell("dumpsys activity activities"))?.value.orEmpty() }
+        shell("input keyevent KEYCODE_BACK")
+        esperar("volta do Winlator", 30) { naFrente.find(shell("dumpsys activity activities"))?.groupValues?.get(1).orEmpty().startsWith(contexto.packageName) }
+
         cena.onActivity { it.sistema.emulacao.remover() }
         esperar("remoção", 60) { Emulacao.PACOTE !in shell("pm list packages ${Emulacao.PACOTE}") }
         cena.onActivity { it.sistema.emulacao.olhar() }

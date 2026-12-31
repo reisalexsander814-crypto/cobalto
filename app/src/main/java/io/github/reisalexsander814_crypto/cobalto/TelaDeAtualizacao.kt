@@ -14,11 +14,12 @@ import xos.nucleo.formatarBytes
 
 /** O que mudou nesta versão, mostrado uma vez a quem atualizou. */
 val NOVIDADES = listOf(
+    "Winlator completo em Emulação: ambientes, atalhos, controles e drivers, sem ícone do lado de fora",
     "Cada programa aparece em um lugar só. Segure um ícone para pôr ou tirar de outro lugar",
     "A Loja diz o que roda no seu celular, e não oferece o que não roda",
     "Em Configurações, Aplicativos, você escolhe os programas que quer ver, ou liga a instalação leve",
     "Navegador com atalhos na página inicial",
-    "Emulador dentro do X-OS: um toque em Preparar emulação instala e ajusta tudo",
+    "Um toque em Preparar emulação instala e ajusta o Winlator",
 )
 
 @Composable

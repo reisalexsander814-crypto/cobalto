@@ -13,8 +13,8 @@ android {
         minSdk = 30
         targetSdk = 36
         // xosCodigo só existe para o teste que troca uma versão por outra: ver .github/testar.sh.
-        versionCode = (findProperty("xosCodigo") as String?)?.toInt() ?: 12
-        versionName = "0.9.1"
+        versionCode = (findProperty("xosCodigo") as String?)?.toInt() ?: 13
+        versionName = "0.9.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -24,7 +24,7 @@ import java.io.File
 import java.io.IOException
 
 enum class EtapaDoPreparo(val titulo: String) {
-    MOTOR("Baixar o emulador"), INSTALAR("Instalar no Android"), SISTEMA("Preparar o sistema"), PROTON("Baixar o Proton, que roda os programas"), AMBIENTE("Criar o Windows virtual para este celular"),
+    MOTOR("Baixar o Winlator"), INSTALAR("Instalar no Android"), SISTEMA("Preparar o sistema"), PROTON("Baixar o Proton, que roda os programas"), AMBIENTE("Criar o Windows virtual para este celular"),
 }
 
 sealed interface EstadoDaEmulacao {
@@ -208,7 +208,8 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
         if (programa != null) putExtra("shortcut_path", programa).putExtra("shortcut_name", nome)
     }
 
-    fun abrirAjustes() = abrir("com.winlator.cmod.MainActivity")
+    /** A tela completa do Winlator, por cima do X-OS. */
+    fun abrirWinlator() = abrir("com.winlator.cmod.MainActivity")
 
     /** O Android pede a confirmação. O X-OS continua como está. */
     fun remover() = doAndroid.tentar(Intent(Intent.ACTION_DELETE, Uri.parse("package:$PACOTE")), "O Android não abriu a remoção")

@@ -76,7 +76,7 @@ class ProgramasDoWindows(private val contexto: Context, private val celular: Fil
         programas = (escolhidos + dentro + lidos).distinctBy { it.arquivo }.map(::comAnotacoes).sortedBy { it.atalho.nome.lowercase() }
     }
 
-    fun abrirMotor(m: MotorDeWindows) = if (m.pacote == Emulacao.PACOTE) emulacao.abrirAjustes() else iniciar(contexto.packageManager.getLaunchIntentForPackage(m.pacote), "${m.nome} não abriu")
+    fun abrirMotor(m: MotorDeWindows) = if (m.pacote == Emulacao.PACOTE) emulacao.abrirWinlator() else iniciar(contexto.packageManager.getLaunchIntentForPackage(m.pacote), "${m.nome} não abriu")
 
     /** Guarda o programa na lista e abre. O arquivo precisa estar onde o emulador alcança: a memória do celular. */
     fun abrirArquivo(f: File): Boolean {
