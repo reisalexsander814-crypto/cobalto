@@ -24,6 +24,8 @@ sleep 2; estado | tee telas/estado-depois.txt
 adb logcat -d -s XosPreparo ContainerManager AndroidRuntime:E | tee telas/registro.txt | tail -60
 adb shell du -sh /data/data/$P | tee telas/espaco.txt
 grep -qE 'ambiente=[1-9]' telas/estado-depois.txt || { echo "O preparo não terminou"; exit 1; }
+adb shell content call --uri content://$P.ponte --method programas | tee telas/programas.txt
+grep -q 'nomes=' telas/programas.txt || exit 1
 # Só para registro: tenta abrir o Bloco de Notas que vem com o Proton.
 A=$(grep -oE 'ambiente=[0-9]+' telas/estado-depois.txt | cut -d= -f2)
 N=/data/data/$P/files/imagefs/home/xuser-$A/.wine/drive_c/windows/notepad.exe
