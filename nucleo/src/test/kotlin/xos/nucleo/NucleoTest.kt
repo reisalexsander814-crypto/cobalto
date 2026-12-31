@@ -188,4 +188,21 @@ class NucleoTest {
         assertTrue("Vulkan" in planejarEmulacao(f.copy(vulkan = null), true, 4 * gb).impedimento!!)
         assertTrue("espaço" in planejarEmulacao(f.copy(espacoLivre = gb), true, 4 * gb).impedimento!!)
     }
+
+    @Test fun lojaNaoOfereceOQueNaoRoda() {
+        val gb = 1024L * 1024 * 1024
+        val infinix = FichaDoAparelho(8 * gb, 40 * gb, 8, 2200, true, "Mali-G57 MC2", VersaoGrafica(1, 3), false)
+        fun s(e: Exigencia, f: FichaDoAparelho = infinix, arm: Boolean = true) = selar(e, f, arm).first
+        assertEquals(Selo.COMPATIVEL, s(Exigencia.JOGO_DE_CELULAR))
+        assertEquals(Selo.NAO_RODA, s(Exigencia.FORTNITE))
+        assertEquals(Selo.COMPATIVEL, s(Exigencia.FORTNITE, infinix.copy(gpu = "Adreno (TM) 740")))
+        assertEquals(Selo.COMPATIVEL, s(Exigencia.FORTNITE, infinix.copy(gpu = "Adreno 530")))
+        assertEquals(Selo.NAO_RODA, s(Exigencia.FORTNITE, infinix.copy(gpu = "Mali-G72 MP3")))
+        assertEquals(Selo.LIMITADO, s(Exigencia.FORTNITE, infinix.copy(gpu = null)))
+        assertEquals(Selo.LIMITADO, s(Exigencia.EMULADOR))
+        assertEquals(Selo.NAO_RODA, s(Exigencia.EMULADOR, arm = false))
+        assertEquals(Selo.TRANSMISSAO, s(Exigencia.TRANSMISSAO))
+        assertEquals(Selo.NAO_RODA, s(Exigencia.WINDOWS_DE_VERDADE))
+        assertTrue(Exigencia.entries.all { e -> selar(e, infinix, true).let { it.first == Selo.COMPATIVEL || it.second != null } })
+    }
 }

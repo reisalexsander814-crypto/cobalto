@@ -134,16 +134,13 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         marca.edit().putInt("vista", VERSAO_DAS_NOVIDADES).apply()
         val info = contexto.packageManager.getPackageInfo(contexto.packageName, 0)
         if (info.firstInstallTime == info.lastUpdateTime) return
-        // Só os que a pessoa ainda não viu: atalhos que ela já tirou não voltam.
-        val novos = listOfNotNull(
-            Programa.JOGOS.takeIf { vista < 6 }, Programa.WINDOWS.takeIf { vista < 6 },
-            Programa.LOJA.takeIf { vista < 11 }, Programa.DIAGNOSTICO.takeIf { vista < 7 }, Programa.PERIFERICOS.takeIf { vista < 7 },
-        ).map { it.name }
-        // "Este Computador" e "Explorador" abriam a mesma coisa. Só tira o segundo de quem nunca mexeu nos ícones originais.
-        if (vista < 8 && configuracoes.atalhos.take(ICONES_ORIGINAIS.size) == ICONES_ORIGINAIS) configuracoes.atalhos -= Programa.ARQUIVOS.name
-        configuracoes.atalhos += novos - configuracoes.atalhos.toSet()
-        if (vista < 11 && Programa.LOJA.name !in configuracoes.fixados) configuracoes.fixados += Programa.LOJA.name
-        configuracoes.noMenu += novos - configuracoes.noMenu.toSet()
+        // Uma vez só: as versões anteriores punham o mesmo programa em vários lugares. O que a pessoa acrescentou fica.
+        if (vista < 12) {
+            val doXos = (Programa.entries.map { it.name } + Local.entries.map { it.chave }).toSet()
+            configuracoes.fixados = Configuracoes.NA_BARRA
+            configuracoes.atalhos = Configuracoes.NA_MESA + (configuracoes.atalhos - doXos)
+            configuracoes.noMenu = Configuracoes.NO_MENU + (configuracoes.noMenu - doXos)
+        }
         mostrarNovidades = true
     }
 
@@ -612,15 +609,10 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
         /** Aumentar junto com a lista em NOVIDADES. */
-        private const val VERSAO_DAS_NOVIDADES = 11
+        private const val VERSAO_DAS_NOVIDADES = 12
         private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
 
         /** Como a área de trabalho começava até a versão 0.7.0. */
-        private val ICONES_ORIGINAIS = listOf(
-            Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.ARQUIVOS.name, Programa.TERMINAL.name,
-            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name,
-        )
-
         fun tipoDe(nome: String): String =
             MimeTypeMap.getSingleton().getMimeTypeFromExtension(nome.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
 

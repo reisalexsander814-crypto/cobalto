@@ -1,5 +1,8 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import xos.nucleo.selar
+import xos.nucleo.Selo
+import androidx.compose.runtime.LaunchedEffect
 import android.content.Intent
 import android.net.Uri
 import android.os.Environment
@@ -64,6 +67,11 @@ fun TelaDaLoja(sistema: Sistema) {
         secao == SecaoDaLoja.INICIO -> Loja.ITENS.filter { it.destaque }
         else -> Loja.ITENS.filter { it.secao == secao }
     }
+    val ficha = sistema.diagnostico.atual?.ficha
+    LaunchedEffect(Unit) { if (sistema.diagnostico.atual == null) sistema.diagnostico.analisar() }
+    val selos = remember(ficha) { ficha?.let { f -> Loja.ITENS.associate { it.nome to selar(it.exigencia, f, Emulacao.ARM64) } }.orEmpty() }
+    // O que roda melhor vem primeiro.
+    val ordenada = lista.sortedBy { selos[it.nome]?.first?.ordinal ?: 0 }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val largo = maxWidth >= 420.dp
         Row(Modifier.fillMaxSize()) {
@@ -84,7 +92,7 @@ fun TelaDaLoja(sistema: Sistema) {
                 }
             }
             LazyVerticalGrid(
-                GridCells.Adaptive(if (largo) 150.dp else 120.dp), Modifier.weight(1f).fillMaxHeight().testTag("loja"),
+                GridCells.Adaptive(if (largo) 145.dp else 112.dp), Modifier.weight(1f).fillMaxHeight().testTag("loja"),
                 contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
@@ -106,7 +114,7 @@ fun TelaDaLoja(sistema: Sistema) {
                         BotaoPC("Procurar na loja do Android", "loja-procurar-fora", principal = true) { abrirNaLoja(sistema, "market://search?c=apps&q=${Uri.encode(termo)}", "https://play.google.com/store/search?c=apps&q=${Uri.encode(termo)}") }
                     }
                 }
-                items(lista, key = { it.nome }) { Cartao(it, volta, sistema) }
+                items(ordenada, key = { it.nome }) { Cartao(it, selos[it.nome], volta, sistema) }
             }
         }
     }
@@ -121,7 +129,7 @@ private fun Destaque(secao: SecaoDaLoja, sistema: Sistema, aoVerJogos: () -> Uni
     ) {
         val pronto = sistema.emulacao.estado == EstadoDaEmulacao.Pronta
         if (secao == SecaoDaLoja.INICIO) {
-            Text("Jogos e programas no seu X-OS", color = cores.onSurface, style = MaterialTheme.typography.titleLarge)
+            Text("O que roda no seu aparelho", color = cores.onSurface, style = MaterialTheme.typography.titleLarge)
             Text("Cada um vem da loja ou do site oficial de quem faz", color = cores.onSurface, style = MaterialTheme.typography.bodyMedium)
             BotaoPC("Ver jogos", "loja-ver-jogos", principal = true, aoTocar = aoVerJogos)
         } else {
@@ -133,10 +141,11 @@ private fun Destaque(secao: SecaoDaLoja, sistema: Sistema, aoVerJogos: () -> Uni
 }
 
 @Composable
-private fun Cartao(item: ItemDaLoja, volta: Int, sistema: Sistema) {
+private fun Cartao(item: ItemDaLoja, selo: Pair<Selo, String?>?, volta: Int, sistema: Sistema) {
+    var explicando by remember { mutableStateOf(false) }
     val cores = MaterialTheme.colorScheme
     val contexto = LocalContext.current
-    val pacote = when (val o = item.origem) { is Origem.Celular -> o.pacote; is Origem.Site -> o.pacote; is Origem.Computador -> null }
+    val pacote = when (val o = item.origem) { is Origem.Celular -> o.pacote; is Origem.Site -> o.pacote; is Origem.Computador, is Origem.Explicacao -> null }
     val app = sistema.aplicativos.find { it.pacote == pacote }
     val instalado = remember(volta, pacote) { pacote != null && sistema.loja.instalado(pacote) }
     Column(
@@ -149,8 +158,17 @@ private fun Cartao(item: ItemDaLoja, volta: Int, sistema: Sistema) {
             Text(item.nome.take(1), color = cores.onSurface, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
         }
         Text(item.nome, color = cores.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
-        Text(item.descricao, color = cores.onSurfaceVariant, minLines = 2, maxLines = 4, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-        when (val o = item.origem) {
+        Text(
+            if (instalado) "Instalado" else selo?.first?.titulo ?: "Lendo o aparelho…", Modifier.testTag("selo-${item.nome}"),
+            color = when { instalado -> cores.sucesso; selo == null -> cores.onSurfaceVariant; selo.first == Selo.COMPATIVEL -> cores.sucesso; selo.first == Selo.NAO_RODA -> cores.error; else -> cores.atencao },
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Text(
+            listOfNotNull(item.descricao, selo?.second.takeIf { !instalado }).joinToString(". "), color = cores.onSurfaceVariant,
+            minLines = 2, maxLines = 5, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
+        )
+        // Sem botão de instalar para o que não roda aqui, nem antes de saber.
+        if (instalado || (selo != null && selo.first != Selo.NAO_RODA)) when (val o = item.origem) {
             is Origem.Computador -> BotaoPC("Instalar", "loja-instalar-${item.nome}", principal = true, ativo = sistema.loja.baixando == null) {
                 when {
                     sistema.emulacao.estado != EstadoDaEmulacao.Pronta -> { sistema.avisar(item.nome, "Toque em Preparar emulação e depois volte à Loja"); sistema.abrir(Programa.WINDOWS) }
@@ -161,11 +179,13 @@ private fun Cartao(item: ItemDaLoja, volta: Int, sistema: Sistema) {
             is Origem.Celular -> BotaoPC(if (instalado) "Abrir" else "Instalar", "loja-instalar-${item.nome}", principal = !instalado) {
                 if (!abrirInstalado(sistema, contexto, o.pacote, instalado)) abrirNaLoja(sistema, "market://details?id=${o.pacote}", "https://play.google.com/store/apps/details?id=${o.pacote}")
             }
+            is Origem.Explicacao -> BotaoPC("Como jogar", "loja-instalar-${item.nome}") { explicando = true }
             is Origem.Site -> BotaoPC(if (instalado) "Abrir" else "Ver página", "loja-instalar-${item.nome}", principal = !instalado) {
                 if (!abrirInstalado(sistema, contexto, o.pacote, instalado)) sistema.abrirPagina(o.endereco)
             }
         }
     }
+    (item.origem as? Origem.Explicacao)?.let { if (explicando) Mensagem(item.nome, it.texto) { explicando = false } }
 }
 
 private fun abrirInstalado(sistema: Sistema, contexto: android.content.Context, pacote: String?, instalado: Boolean): Boolean {

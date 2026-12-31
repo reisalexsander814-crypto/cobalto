@@ -151,6 +151,14 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
         CategoriaDeAjuste.APLICATIVOS -> {
             Texto("Veja, abra ou desinstale o que está no celular. Aplicativos do Android abrem em tela cheia, fora do X-OS.")
             BotaoPC("Abrir Aplicativos", "abrir-aplicativos", principal = true) { sistema.abrir(Programa.APLICATIVOS) }
+            TituloDeSecao("Programas do X-OS")
+            Opcao("Instalação leve: só Explorador, Navegador, Loja, Editor e Configurações", c.instalacaoLeve) { c.instalacaoLeve = it }
+            if (!c.instalacaoLeve) {
+                Texto("Escolha o que quer ver. Os que você tirar continuam guardados e voltam quando quiser.")
+                Programa.entries.filter { it !in Configuracoes.ESSENCIAIS }.forEach { p ->
+                    Opcao(p.titulo, c.mostra(p)) { c.escondidos = if (it) c.escondidos - p.name else c.escondidos + p.name }
+                }
+            }
         }
         CategoriaDeAjuste.ARMAZENAMENTO -> {
             Dados(sistema, "Armazenamento")

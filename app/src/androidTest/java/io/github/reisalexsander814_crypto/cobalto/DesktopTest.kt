@@ -507,6 +507,8 @@ class DesktopTest {
     }
 
     @Test fun iconesSelecionamAbremMovemETemMenu() {
+        noSistema { it.configuracoes.atalhos += "TERMINAL" }
+        compose.waitForIdle()
         val icone = compose.onNodeWithTag("icone-TERMINAL")
         icone.performClick()
         compose.waitUntil(3_000) { runCatching { icone.assertIsSelected() }.isSuccess }
@@ -892,11 +894,29 @@ class DesktopTest {
         assertFalse(noSistema { it.perifericos.testando })
     }
 
+    @Test fun cadaProgramaNasceEmUmLugarSoEDaParaEsconder() {
+        val todos = Configuracoes.NA_BARRA + Configuracoes.NA_MESA + Configuracoes.NO_MENU
+        assertEquals(todos.size, todos.toSet().size)
+        noSistema { it.configuracoes.escondidos = listOf("JOGOS", "EDITOR") }
+        compose.onNodeWithTag("icone-JOGOS").assertDoesNotExist()
+        compose.onNodeWithTag("icone-WINDOWS").assertIsDisplayed()
+        assertTrue("essencial não some", noSistema { it.configuracoes.mostra(Programa.EDITOR) })
+        noSistema { it.configuracoes.instalacaoLeve = true }
+        compose.onNodeWithTag("icone-WINDOWS").assertDoesNotExist()
+        compose.onNodeWithTag("menu").performClick()
+        compose.onNodeWithTag("menu-EDITOR").assertIsDisplayed()
+        compose.onNodeWithTag("menu-TERMINAL").assertDoesNotExist()
+    }
+
     @Test fun lojaSeparaPorSecaoPesquisaENaoPrometeSemEmulador() {
         abrirPeloMenu(Programa.LOJA)
         compose.onNodeWithTag("loja-JOGOS").performClick()
         compose.onNodeWithTag("loja").performScrollToNode(hasTestTag("loja-item-Roblox"))
         compose.onNodeWithTag("loja-PC").performClick()
+        esperar("ler o aparelho") { noSistema { it.diagnostico.atual != null } }
+        compose.waitForIdle()
+        compose.onNodeWithTag("loja").performScrollToNode(hasTestTag("loja-item-Valorant"))
+        compose.onNodeWithTag("loja-instalar-Valorant").assertDoesNotExist()
         compose.onNodeWithTag("loja").performScrollToNode(hasTestTag("loja-instalar-Steam"))
         compose.onNodeWithTag("loja-instalar-Steam").performClick()
         assertEquals("sem emulador, leva a preparar", "WINDOWS", noSistema { it.janelas.ativa?.programa })

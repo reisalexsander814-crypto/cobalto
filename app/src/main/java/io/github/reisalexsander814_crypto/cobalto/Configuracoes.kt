@@ -53,16 +53,17 @@ class Configuracoes(contexto: Context) {
     var jogosExtras: List<String> by Lista("jogosExtras", emptyList())
 
     /** Programas presos à barra de tarefas. */
-    var fixados: List<String> by Lista("fixados", listOf(Programa.ARQUIVOS.name, Programa.NAVEGADOR.name, Programa.TERMINAL.name, Programa.LOJA.name))
+    var fixados: List<String> by Lista("fixados", NA_BARRA)
+
+    /** Programas que a pessoa não quer ver. Continuam no aplicativo e voltam quando ela quiser. */
+    var escondidos: List<String> by Lista("escondidos", emptyList())
+    var instalacaoLeve by Preferencia({ getBoolean("instalacaoLeve", false) }) { putBoolean("instalacaoLeve", it) }
+    fun mostra(p: Programa) = p in ESSENCIAIS || (!instalacaoLeve && p.name !in escondidos)
 
     /** Fixados no menu iniciar: programas do X-OS ou aplicativos do celular. */
     var noMenu: List<String> by Lista(
         "noMenu",
-        listOf(
-            Programa.NAVEGADOR, Programa.ARQUIVOS, Programa.EDITOR, Programa.TERMINAL, Programa.CONFIGURACOES,
-            Programa.LOJA, Programa.JOGOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS,
-            Programa.DIAGNOSTICO, Programa.PERIFERICOS,
-        ).map { it.name },
+        NO_MENU,
     )
 
     /** Últimos programas e arquivos abertos, do mais novo para o mais antigo. Arquivos começam com "/". */
@@ -87,11 +88,7 @@ class Configuracoes(contexto: Context) {
     /** Atalhos da área de trabalho: locais com "@", programas do X-OS ou "pacote/atividade" do Android. */
     var atalhos: List<String> by Lista(
         "atalhos",
-        listOf(
-            Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.TERMINAL.name,
-            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.LOJA.name, Programa.APLICATIVOS.name, Programa.JOGOS.name, Programa.WINDOWS.name,
-            Programa.DIAGNOSTICO.name, Programa.PERIFERICOS.name,
-        ),
+        NA_MESA,
     )
 
     private fun Lista(chave: String, inicial: List<String>) = Preferencia<List<String>>({
@@ -116,6 +113,14 @@ class Configuracoes(contexto: Context) {
         val FONTES = 8..24
         val ESCALAS = 70..120
 
+        /** Cada programa nasce em um lugar só. Depois, a pessoa põe onde quiser. */
+        val NA_BARRA = listOf(Programa.ARQUIVOS, Programa.NAVEGADOR, Programa.LOJA).map { it.name }
+        val NA_MESA = listOf(Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.JOGOS.name, Programa.WINDOWS.name)
+        val NO_MENU = listOf(
+            Programa.EDITOR, Programa.CONFIGURACOES, Programa.CALCULADORA, Programa.TERMINAL, Programa.MIDIA,
+            Programa.APLICATIVOS, Programa.DIAGNOSTICO, Programa.PERIFERICOS, Programa.MONITOR,
+        ).map { it.name }
+        val ESSENCIAIS = setOf(Programa.ARQUIVOS, Programa.NAVEGADOR, Programa.LOJA, Programa.EDITOR, Programa.CONFIGURACOES)
         /** Programas que viraram parte de outro. Vale também para backups antigos: o atalho leva ao novo lugar. */
         private val UNIDOS = mapOf("PROCESSOS" to Programa.MONITOR.name, "TESTES" to Programa.DIAGNOSTICO.name)
 

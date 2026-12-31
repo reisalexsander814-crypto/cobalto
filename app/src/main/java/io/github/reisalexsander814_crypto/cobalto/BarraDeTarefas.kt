@@ -231,7 +231,7 @@ private fun BotaoDasAreas(sistema: Sistema) {
 @Composable
 private fun Programas(sistema: Sistema, modifier: Modifier) {
     val abertos = sistema.janelas.janelas.groupBy { it.programa }
-    val fixados = sistema.configuracoes.fixados
+    val fixados = sistema.configuracoes.fixados.filter { n -> Programa.entries.find { it.name == n }?.let(sistema.configuracoes::mostra) == true }
     val ordem = (fixados + sistema.janelas.janelas.sortedBy { it.id }.map { it.programa }).distinct()
         .mapNotNull { nome -> Programa.entries.find { it.name == nome } }
     val rolagem = rememberScrollState()

@@ -10,6 +10,7 @@
 | 0.8.0 | Visual CORELINE e instalação do motor do Windows pelo X-OS | `io.github.reisalexsander814_crypto.cobalto` | `7ae1e09`, ramificação `versao-0.8.0` |
 | 0.8.1 | Atualização de verdade ao abrir, e Análise e testes juntos | `io.github.reisalexsander814_crypto.cobalto` | ramificação `versao-0.8.1` |
 | 0.9.0 | Emulador dentro do X-OS, Loja, barra e menu de PC | `io.github.reisalexsander814_crypto.cobalto` | ramificação `versao-0.9.0` |
+| 0.9.1 | Sem programas repetidos, Loja com selos, instalação leve e atalhos no navegador | `io.github.reisalexsander814_crypto.cobalto` | ramificação `versao-0.9.1` |
 | Motor 1 (X_os.1) | Motor de programas do Windows, com ícone próprio | `io.xos.pc` | `8a96f78`, arquivos em `motor-1` |
 | Motor 2 | O mesmo, sem ícone e com preparo automático | `io.xos.pc` | arquivos em `motor` |
 

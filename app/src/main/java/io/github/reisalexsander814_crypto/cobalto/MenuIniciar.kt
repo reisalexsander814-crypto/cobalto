@@ -70,7 +70,7 @@ fun MenuIniciar(sistema: Sistema, largo: Boolean, aoSair: () -> Unit) {
     val cores = MaterialTheme.colorScheme
     var busca by remember { mutableStateOf("") }
     var secao by rememberSaveable { mutableStateOf(Secao.INICIO) }
-    val programas = Programa.entries.map { atalhoDe(it, sistema) }
+    val programas = Programa.entries.filter(sistema.configuracoes::mostra).map { atalhoDe(it, sistema) }
     val doCelular = sistema.aplicativos.map { atalhoDe(it, sistema) }
     val termo = busca.trim()
     var arquivos by remember { mutableStateOf<List<Item>>(emptyList()) }
@@ -118,7 +118,9 @@ fun MenuIniciar(sistema: Sistema, largo: Boolean, aoSair: () -> Unit) {
                                 }
                             }
                             grupo(null, sistema.configuracoes.noMenu.mapNotNull { todos[it] }, sistema)
-                            val recentes = sistema.configuracoes.recentes.mapNotNull { k ->
+                            // Só o que ainda não está à vista em outro lugar.
+                            val aVista = sistema.configuracoes.run { noMenu + fixados + atalhos }.toSet()
+                            val recentes = (sistema.configuracoes.recentes - aVista).mapNotNull { k ->
                                 if (k.startsWith("/")) File(k).takeIf { it.exists() }?.let { atalhoDe(it, sistema) } else todos[k]
                             }
                             if (recentes.isNotEmpty()) linha { Text("Recomendações", Modifier.padding(start = 8.dp, top = 10.dp, bottom = 4.dp), color = cores.onSurface, style = MaterialTheme.typography.titleSmall) }
@@ -137,7 +139,7 @@ fun MenuIniciar(sistema: Sistema, largo: Boolean, aoSair: () -> Unit) {
                             }
                             grupo(null, doCelular, sistema)
                         }
-                        else -> grupo(secao.titulo, Programa.entries.filter { it.categoria == secao.categoria }.map { atalhoDe(it, sistema) }, sistema)
+                        else -> grupo(secao.titulo, Programa.entries.filter { it.categoria == secao.categoria && sistema.configuracoes.mostra(it) }.map { atalhoDe(it, sistema) }, sistema)
                     }
                 }
             }

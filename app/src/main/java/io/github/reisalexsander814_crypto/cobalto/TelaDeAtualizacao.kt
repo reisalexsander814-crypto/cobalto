@@ -14,12 +14,11 @@ import xos.nucleo.formatarBytes
 
 /** O que mudou nesta versão, mostrado uma vez a quem atualizou. */
 val NOVIDADES = listOf(
-    "O emulador agora é parte do X-OS: sem ícone separado, e os programas abrem por cima dele",
-    "Preparar emulação: um toque e o X-OS olha o celular, instala e ajusta tudo sozinho",
-    "Loja: Steam, jogos e aplicativos para instalar com um toque",
-    "Barra de tarefas no centro e menu iniciar com Fixado e Recomendações, como em um PC",
-    "Toque em um arquivo .exe no Explorador para abrir",
-    "Não quer mais o emulador? Remova em Emulação; o X-OS continua normal",
+    "Cada programa aparece em um lugar só. Segure um ícone para pôr ou tirar de outro lugar",
+    "A Loja diz o que roda no seu celular, e não oferece o que não roda",
+    "Em Configurações, Aplicativos, você escolhe os programas que quer ver, ou liga a instalação leve",
+    "Navegador com atalhos na página inicial",
+    "Emulador dentro do X-OS: um toque em Preparar emulação instala e ajusta tudo",
 )
 
 @Composable

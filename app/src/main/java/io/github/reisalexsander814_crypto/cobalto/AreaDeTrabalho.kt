@@ -108,7 +108,7 @@ fun AreaDeTrabalho(sistema: Sistema, area: Area) {
 
     val itens = c.atalhos.mapNotNull { k ->
         Local.entries.find { it.chave == k }?.let { atalhoDe(it, lixeiraCheia, sistema) }
-            ?: Programa.entries.find { it.name == k }?.let { atalhoDe(it, sistema) }
+            ?: Programa.entries.find { it.name == k && c.mostra(it) }?.let { atalhoDe(it, sistema) }
             ?: sistema.windows.programas.find { it.chave == k }?.let { atalhoDe(it, sistema) }
             ?: sistema.aplicativos.find { it.chave == k }?.let { atalhoDe(it, sistema) }
     } + arquivos.map { atalhoDe(it, sistema) }

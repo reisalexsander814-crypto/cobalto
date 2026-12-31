@@ -107,7 +107,7 @@ tocar barra-ARQUIVOS; tocar maximizar-1; tocar local-celular; sleep 1; foto 03-e
 tocar minimizar-1
 tocar barra-NAVEGADOR; sleep 12; foto 04-navegador; medir "com o navegador aberto"
 tocar minimizar-2
-tocar barra-TERMINAL; tocar terminal-3
+tocar menu; tocar menu-TERMINAL; tocar terminal-3
 digitar 'uname%s-sm'; digitar 'ls%s/sdcard/Documents'
 sleep 1; foto 05b-terminal-com-teclado
 # Fecha o teclado só se ele estiver aberto; sem ele, o botão Voltar minimizaria a janela.
@@ -123,8 +123,8 @@ tocar relogio; foto 10-calendario; tocar relogio
 tocar rapido; tocar quadro-Tela; sleep 2; tocar rapido
 teclas D; foto 11-em-pe-desktop
 tocar menu; foto 12-em-pe-menu; tocar menu
-tocar barra-ARQUIVOS; foto 13-em-pe-explorador
-tocar barra-TERMINAL; foto 14-em-pe-janelas
+tocar menu; tocar secao-TODOS; tocar menu-ARQUIVOS; foto 13-em-pe-explorador
+tocar menu; tocar menu-TERMINAL; foto 14-em-pe-janelas
 # Programas novos, no fim para não mudar o resto da demonstração.
 # Se o programa estiver fora da parte visível da lista, fecha o menu para não atrapalhar o próximo.
 abrir_novo() { tocar menu; tocar secao-TODOS; tocar "secao-${3:-SISTEMA}"; TENTATIVAS=4 tocar "menu-$1" || { adb shell input keyevent BACK; return 1; }; sleep 2; foto "$2"; }

@@ -77,7 +77,10 @@ fun TelaDeJogos(sistema: Sistema) {
                 BotaoPC(if (todos) "Só jogos" else "Falta algum?", "jogos-todos") { todos = !todos }
             }
             if (todos) Texto("Toque em Incluir nos jogos que o Android não identificou.")
-            else if (lista.isEmpty()) Texto("O Android não identificou nenhum jogo instalado. Se houver, toque em Falta algum?")
+            else if (lista.isEmpty()) {
+                Texto("O Android não identificou nenhum jogo instalado. Se houver, toque em Falta algum?")
+                BotaoPC("Abrir a Loja", "jogos-loja", principal = true) { sistema.abrir(Programa.LOJA) }
+            }
         }
         items(lista, key = { it.chave }) { LinhaDeJogo(it, todos, sistema) }
     }

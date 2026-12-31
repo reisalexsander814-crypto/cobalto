@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import xos.nucleo.Exigencia
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -22,9 +23,11 @@ sealed interface Origem {
     data class Celular(val pacote: String) : Origem
     data class Computador(val arquivo: String, val endereco: String) : Origem
     data class Site(val endereco: String, val pacote: String? = null) : Origem
+    /** Não há o que instalar aqui: só se explica. */
+    data class Explicacao(val texto: String) : Origem
 }
 
-data class ItemDaLoja(val nome: String, val descricao: String, val secao: SecaoDaLoja, val origem: Origem, val destaque: Boolean = false)
+data class ItemDaLoja(val nome: String, val descricao: String, val secao: SecaoDaLoja, val origem: Origem, val destaque: Boolean = false, val exigencia: Exigencia = Exigencia.LIVRE)
 
 /**
  * Atalhos para instalar o que a pessoa procuraria em um PC. O X-OS não hospeda nem altera nada: o que é do celular
@@ -90,16 +93,18 @@ class Loja(private val contexto: Context, private val escopo: CoroutineScope, pr
         private const val LIMITE = 300L * 1024 * 1024
 
         val ITENS = listOf(
-            ItemDaLoja("Steam", "O programa do PC, pelo emulador. Experimental: pode abrir com a tela preta", SecaoDaLoja.PC, Origem.Computador("SteamSetup.exe", "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe"), destaque = true),
-            ItemDaLoja("GameNative", "Seus jogos da Steam, Epic e GOG no celular. Código aberto, de outros autores. Baixe o APK mais novo na página", SecaoDaLoja.PC, Origem.Site("https://github.com/utkarshdalal/GameNative/releases/latest", "app.gamenative"), destaque = true),
-            ItemDaLoja("7-Zip", "Abre arquivos compactados. Bom para testar o emulador", SecaoDaLoja.PC, Origem.Computador("7-Zip.exe", "https://www.7-zip.org/a/7z2501-x64.exe")),
-            ItemDaLoja("Free Fire", "Garena", SecaoDaLoja.JOGOS, Origem.Celular("com.dts.freefireth"), destaque = true),
-            ItemDaLoja("Free Fire MAX", "Garena", SecaoDaLoja.JOGOS, Origem.Celular("com.dts.freefiremax")),
-            ItemDaLoja("Roblox", "Roblox Corporation", SecaoDaLoja.JOGOS, Origem.Celular("com.roblox.client"), destaque = true),
-            ItemDaLoja("Minecraft", "Mojang. É pago", SecaoDaLoja.JOGOS, Origem.Celular("com.mojang.minecraftpe"), destaque = true),
-            ItemDaLoja("Fortnite", "Epic Games. O site diz se o celular aguenta", SecaoDaLoja.JOGOS, Origem.Site("https://www.fortnite.com/mobile/android", "com.epicgames.fortnite")),
-            ItemDaLoja("PUBG Mobile", "Level Infinite", SecaoDaLoja.JOGOS, Origem.Celular("com.tencent.ig")),
+            ItemDaLoja("Steam", "O programa do PC, pelo emulador. Experimental: pode abrir com a tela preta", SecaoDaLoja.PC, Origem.Computador("SteamSetup.exe", "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe"), destaque = true, exigencia = Exigencia.EMULADOR),
+            ItemDaLoja("GameNative", "Seus jogos da Steam, Epic e GOG no celular. De outros autores, com código aberto", SecaoDaLoja.PC, Origem.Site("https://github.com/utkarshdalal/GameNative/releases/latest", "app.gamenative"), destaque = true, exigencia = Exigencia.STEAM_NO_CELULAR),
+            ItemDaLoja("7-Zip", "Abre arquivos compactados. Bom para testar o emulador", SecaoDaLoja.PC, Origem.Computador("7-Zip.exe", "https://www.7-zip.org/a/7z2501-x64.exe"), exigencia = Exigencia.EMULADOR),
+            ItemDaLoja("Free Fire", "Garena", SecaoDaLoja.JOGOS, Origem.Celular("com.dts.freefireth"), destaque = true, exigencia = Exigencia.JOGO_DE_CELULAR),
+            ItemDaLoja("Free Fire MAX", "Garena", SecaoDaLoja.JOGOS, Origem.Celular("com.dts.freefiremax"), exigencia = Exigencia.JOGO_DE_CELULAR),
+            ItemDaLoja("Roblox", "Roblox Corporation", SecaoDaLoja.JOGOS, Origem.Celular("com.roblox.client"), destaque = true, exigencia = Exigencia.JOGO_DE_CELULAR),
+            ItemDaLoja("Minecraft", "Mojang. É pago", SecaoDaLoja.JOGOS, Origem.Celular("com.mojang.minecraftpe"), destaque = true, exigencia = Exigencia.JOGO_DE_CELULAR),
+            ItemDaLoja("Fortnite", "Epic Games", SecaoDaLoja.JOGOS, Origem.Site("https://www.fortnite.com/mobile/android", "com.epicgames.fortnite"), exigencia = Exigencia.FORTNITE),
+            ItemDaLoja("PUBG Mobile", "Level Infinite", SecaoDaLoja.JOGOS, Origem.Celular("com.tencent.ig"), exigencia = Exigencia.JOGO_DE_CELULAR),
             ItemDaLoja("Steam Link", "Joga no celular o que está rodando no seu computador", SecaoDaLoja.JOGOS, Origem.Celular("com.valvesoftware.steamlink")),
+            ItemDaLoja("GTA V", "Rockstar Games", SecaoDaLoja.PC, Origem.Explicacao("Instale o jogo em um computador. Nele, deixe a Steam aberta. No celular, instale o Steam Link pela Loja, na mesma rede Wi-Fi, e escolha o computador. O jogo roda lá, e aqui você vê a imagem e joga."), destaque = true, exigencia = Exigencia.TRANSMISSAO),
+            ItemDaLoja("Valorant", "Riot Games", SecaoDaLoja.PC, Origem.Explicacao("Só no Windows de verdade."), exigencia = Exigencia.WINDOWS_DE_VERDADE),
             ItemDaLoja("Google Chrome", "Navegador", SecaoDaLoja.APLICATIVOS, Origem.Celular("com.android.chrome")),
             ItemDaLoja("Microsoft Edge", "Navegador", SecaoDaLoja.APLICATIVOS, Origem.Celular("com.microsoft.emmx")),
             ItemDaLoja("Steam (loja e conversa)", "Compras, biblioteca e código de entrada da sua conta", SecaoDaLoja.APLICATIVOS, Origem.Celular("com.valvesoftware.android.steam.community")),

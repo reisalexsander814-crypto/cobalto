@@ -1,5 +1,14 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import android.widget.FrameLayout
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
@@ -92,6 +101,7 @@ fun TelaDoNavegador(janela: Janela, sistema: Sistema) {
                 }
             }
         }
+        if (aba.url.trimEnd('/') == PAGINA_INICIAL.trimEnd('/')) Atalhos(aba::ir)
         if (aba.progresso < 100) LinearProgressIndicator(progress = { aba.progresso / 100f }, Modifier.fillMaxWidth())
         aba.erro?.let { Aviso(it) }
         if (aba.caiu) {
@@ -105,6 +115,30 @@ fun TelaDoNavegador(janela: Janela, sistema: Sistema) {
                     onRelease = { it.removeAllViews() },
                     modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds().testTag("pagina"),
                 )
+            }
+        }
+    }
+}
+
+private val ATALHOS = listOf(
+    Endereco("Google", "https://www.google.com/"), Endereco("YouTube", "https://m.youtube.com/"), Endereco("Twitch", "https://m.twitch.tv/"),
+    Endereco("Discord", "https://discord.com/app"), Endereco("Wikipédia", "https://pt.wikipedia.org/"),
+)
+
+/** Só na página inicial. Os sites da própria pessoa ficam na barra de favoritos. */
+@Composable
+private fun Atalhos(aoIr: (String) -> Unit) {
+    val cores = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().background(cores.background).horizontalScroll(rememberScrollState()).padding(8.dp)) {
+        ATALHOS.forEach { a ->
+            Column(
+                Modifier.width(76.dp).clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { aoIr(a.url) }.testTag("atalho-${a.titulo}").padding(vertical = 6.dp),
+                Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.size(38.dp).background(Brush.verticalGradient(listOf(cores.primaryContainer, cores.tertiary)), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                    Text(a.titulo.take(1), color = cores.onPrimaryContainer, style = MaterialTheme.typography.titleMedium)
+                }
+                Text(a.titulo, color = cores.onSurface, maxLines = 1, style = MaterialTheme.typography.labelMedium)
             }
         }
     }
