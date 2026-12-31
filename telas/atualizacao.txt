@@ -1,0 +1,6 @@
+    versionName=0.4.0
+    versionName=0.9.3
+da04
+== atualização pelo próprio X-OS
+    versionCode=1000 minSdk=30 targetSdk=36
+da-antiga
