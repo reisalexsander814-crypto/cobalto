@@ -55,6 +55,10 @@ if m:
 foto() { adb exec-out screencap -p > "telas/$1.png"; }
 
 adb shell settings put secure immersive_mode_confirmations confirmed
+# O aviso de que outro programa do emulador travou cobriria a tela. Se quem travar for o X-OS, travou_o_xos acusa.
+adb shell settings put global hide_error_dialogs 1
+travou_o_xos() { if adb logcat -d -s ActivityManager:E | grep "ANR in $ID"; then echo "O X-OS parou de responder"; return 0; fi; return 1; }
+adb logcat -G 16M
 provar_atualizacao
 # Confirmações do próprio Android que cobririam a tela na demonstração.
 adb shell settings put secure immersive_mode_confirmations confirmed
@@ -143,6 +147,8 @@ if adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "
   echo "O X-OS continuou aberto depois de Sair"; exit 1
 fi
 
+if travou_o_xos; then exit 1; fi
+
 # Os testes automáticos usam a versão de depuração.
 adb shell pm clear $ID
 girar 0
@@ -152,4 +158,5 @@ RC=0
 adb logcat -d -s XOS_LEITURA:I AndroidRuntime:E > telas/leituras-do-emulador.txt || true
 adb logcat -d -s XOS_SAIDA:I ActivityTaskManager:I ActivityManager:W TestRunner:I > telas/saida.txt || true
 grep XOS_SAIDA telas/saida.txt || true
+if travou_o_xos; then RC=1; fi
 exit $RC
