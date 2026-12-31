@@ -127,13 +127,14 @@ tocar barra-ARQUIVOS; foto 13-em-pe-explorador
 tocar barra-TERMINAL; foto 14-em-pe-janelas
 # Programas novos, no fim para não mudar o resto da demonstração.
 # Se o programa estiver fora da parte visível da lista, fecha o menu para não atrapalhar o próximo.
-abrir_novo() { tocar menu; tocar secao-SISTEMA; TENTATIVAS=4 tocar "menu-$1" || { adb shell input keyevent BACK; return 1; }; sleep 2; foto "$2"; }
+abrir_novo() { tocar menu; tocar secao-TODOS; tocar "secao-${3:-SISTEMA}"; TENTATIVAS=4 tocar "menu-$1" || { adb shell input keyevent BACK; return 1; }; sleep 2; foto "$2"; }
 abrir_novo DIAGNOSTICO 22-analise || true
 abrir_novo PERIFERICOS 23-perifericos && { tocar testar-entrada; foto 24-teste-de-entrada; } || true
 abrir_novo DIAGNOSTICO 22-analise && { tocar aba-da-analise-TESTES; foto 19-testes; } || true
-tocar menu; tocar secao-MULTIMIDIA; tocar menu-JOGOS; sleep 3; foto 20-jogos
+tocar menu; tocar secao-TODOS; tocar secao-MULTIMIDIA; tocar menu-JOGOS; sleep 3; foto 20-jogos
 tocar areas; foto 21-areas; adb shell input keyevent BACK
 abrir_novo WINDOWS 17-windows || true
+abrir_novo LOJA 27-loja INTERNET || true
 tocar menu; tocar menu-CONFIGURACOES; sleep 1; foto 25-configuracoes-em-pe
 abrir_novo LINUX 18-linux || true
 # Queda forçada: o desktop precisa voltar sozinho.

@@ -3,10 +3,7 @@ package io.github.reisalexsander814_crypto.cobalto
 import kotlinx.coroutines.delay
 import android.provider.Settings
 import android.os.SystemClock
-import android.os.Build
 import android.net.Uri
-import android.content.pm.PackageInstaller
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -56,7 +53,7 @@ class Atualizador(private val contexto: Context, private val escopo: CoroutineSc
     private var dispensadaEm = 0L
     private var procuradoEm = 0L
 
-    init { RespostaDaInstalacao.aoResponder = ::receberResposta }
+    init { RespostaDaInstalacao.ouvintes[contexto.packageName] = { fim, texto -> if (fim != FimDaInstalacao.INSTALOU) receberResposta(texto) } }
 
     /** Versão que deve ser oferecida na área de trabalho. Nula por uma hora depois de Agora não. */
     var oferta by mutableStateOf<VersaoNova?>(null)
@@ -148,7 +145,7 @@ class Atualizador(private val contexto: Context, private val escopo: CoroutineSc
         emInstalacao = v to arquivo
         escopo.launch {
             try {
-                withContext(Dispatchers.IO) { entregarAoAndroid(arquivo) }
+                withContext(Dispatchers.IO) { instalarPacote(contexto, arquivo, contexto.packageName) }
             } catch (e: IOException) {
                 receberResposta("Não instalou. ${e.message.orEmpty()}")
             } catch (e: SecurityException) {
@@ -165,28 +162,6 @@ class Atualizador(private val contexto: Context, private val escopo: CoroutineSc
         // Não oferece de novo logo em seguida; o botão Instalar continua em Configurações.
         dispensar(v)
         estado = EstadoDaAtualizacao.Pronta(v, f, motivo)
-    }
-
-    private fun entregarAoAndroid(arquivo: File) {
-        val instalador = contexto.packageManager.packageInstaller
-        // Sobras de tentativas interrompidas.
-        instalador.mySessions.forEach { runCatching { instalador.abandonSession(it.sessionId) } }
-        val pedido = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(contexto.packageName)
-            setSize(arquivo.length())
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-        }
-        val numero = instalador.createSession(pedido)
-        instalador.openSession(numero).use { sessao ->
-            sessao.openWrite("X-OS.apk", 0, arquivo.length()).use { saida ->
-                arquivo.inputStream().use { it.copyTo(saida) }
-                sessao.fsync(saida)
-            }
-            // O Android precisa preencher a resposta, por isso MUTABLE. O destino é fixo e não é exportado.
-            val mutavel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-            val resposta = PendingIntent.getBroadcast(contexto, numero, Intent(contexto, RespostaDaInstalacao::class.java), PendingIntent.FLAG_UPDATE_CURRENT or mutavel)
-            sessao.commit(resposta.intentSender)
-        }
     }
 
     private fun abrir(url: String): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {

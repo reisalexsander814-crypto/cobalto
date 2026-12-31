@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Brush
 import android.bluetooth.BluetoothAdapter
@@ -134,34 +135,66 @@ fun BarraDeTarefas(sistema: Sistema, largura: Float, aoSair: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(cores.surfaceContainerHigh, cores.background)))) {
         Spacer(Modifier.fillMaxWidth().height(1.dp).background(cores.outlineVariant))
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.width(46.dp).fillMaxHeight()
-                    .background(if (sistema.painel == Painel.MENU) cores.secondaryContainer else Color.Transparent)
-                    .clickable(role = Role.Button) { sistema.alternarPainel(Painel.MENU) }
-                    .semantics { contentDescription = "Iniciar" }.testTag("menu"),
-                contentAlignment = Alignment.Center,
-            ) { Image(painterResource(R.drawable.pc_inicio), null, Modifier.size(32.dp)) }
-
-            if (ampla) {
-                Row(
-                    Modifier.width(150.dp).height(32.dp).background(cores.background, RoundedCornerShape(6.dp))
-                        .clickable(role = Role.Button) { sistema.alternarPainel(Painel.MENU) }.testTag("pesquisa-da-barra").padding(horizontal = 9.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(painterResource(R.drawable.ic_pesquisar), null, Modifier.size(16.dp), tint = cores.onSurfaceVariant)
-                    Text("Pesquisar", color = cores.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            if (largura >= BARRA_CENTRALIZADA) {
+                // Os lados têm o mesmo peso, então o meio fica no centro da tela. O limite garante lugar para a bandeja e o Sair.
+                Row(Modifier.weight(1f).padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BotaoDasAreas(sistema)
+                    Visao(sistema)
                 }
+                Row(Modifier.widthIn(max = (largura - 2 * LADO_DA_BARRA).dp), verticalAlignment = Alignment.CenterVertically) {
+                    Iniciar(sistema)
+                    Pesquisa(sistema, if (largura >= 900f) 170 else 120)
+                    Programas(sistema, Modifier.weight(1f, fill = false))
+                }
+                Row(Modifier.weight(1f), Arrangement.End, Alignment.CenterVertically) { Fim(sistema, ampla, aoSair) }
+            } else {
+                Iniciar(sistema)
+                if (ampla) Pesquisa(sistema, 150)
+                Visao(sistema)
+                BotaoDasAreas(sistema)
+                Programas(sistema, Modifier.weight(1f))
+                Fim(sistema, ampla, aoSair)
             }
-            BotaoDeFerramenta(R.drawable.ic_visao, "Visão geral das janelas", "visao-geral", sistema.janelas.daMesa.isNotEmpty(), sistema.visaoGeral) {
-                sistema.alternarVisaoGeral()
-            }
-            BotaoDasAreas(sistema)
-            Programas(sistema, Modifier.weight(1f))
-            Bandeja(sistema, ampla)
-            BotaoDeFerramenta(R.drawable.ic_energia, "Sair do X-OS", "sair", cor = cores.error, aoTocar = aoSair)
-            Spacer(Modifier.width(4.dp))
         }
     }
+}
+
+/** Com esta largura, em dp, cabe o arranjo de computador: programas no meio e relógio na ponta. */
+const val BARRA_CENTRALIZADA = 720f
+private const val LADO_DA_BARRA = 185f
+
+@Composable
+private fun Iniciar(sistema: Sistema) = Box(
+    Modifier.width(46.dp).fillMaxHeight()
+        .background(if (sistema.painel == Painel.MENU) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+        .clickable(role = Role.Button) { sistema.alternarPainel(Painel.MENU) }
+        .semantics { contentDescription = "Iniciar" }.testTag("menu"),
+    contentAlignment = Alignment.Center,
+) { Image(painterResource(R.drawable.pc_inicio), null, Modifier.size(32.dp)) }
+
+@Composable
+private fun Pesquisa(sistema: Sistema, largura: Int) {
+    val cores = MaterialTheme.colorScheme
+    Row(
+        Modifier.width(largura.dp).height(32.dp).background(cores.background, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button) { sistema.alternarPainel(Painel.MENU) }.testTag("pesquisa-da-barra").padding(horizontal = 11.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_pesquisar), null, Modifier.size(16.dp), tint = cores.onSurfaceVariant)
+        Text("Pesquisar", color = cores.onSurfaceVariant, maxLines = 1, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun Visao(sistema: Sistema) = BotaoDeFerramenta(R.drawable.ic_visao, "Visão geral das janelas", "visao-geral", sistema.janelas.daMesa.isNotEmpty(), sistema.visaoGeral) {
+    sistema.alternarVisaoGeral()
+}
+
+@Composable
+private fun Fim(sistema: Sistema, ampla: Boolean, aoSair: () -> Unit) {
+    Bandeja(sistema, ampla)
+    BotaoDeFerramenta(R.drawable.ic_energia, "Sair do X-OS", "sair", cor = MaterialTheme.colorScheme.error, aoTocar = aoSair)
+    Spacer(Modifier.width(4.dp))
 }
 
 /** Mostra em qual área de trabalho a pessoa está, troca de área e leva a janela da frente para outra. */

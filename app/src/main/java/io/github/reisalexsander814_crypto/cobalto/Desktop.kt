@@ -141,7 +141,7 @@ fun Desktop(sistema: Sistema, aoSair: () -> Unit) = NaEscala(sistema.configuraco
                     )
                 }
                 val largo = area.largura >= 560f
-                PainelSuspenso(sistema, Painel.MENU, Alignment.BottomStart, area, if (largo) 600f else 420f) { MenuIniciar(sistema, largo, aoSair) }
+                PainelSuspenso(sistema, Painel.MENU, if (largura >= BARRA_CENTRALIZADA) Alignment.BottomCenter else Alignment.BottomStart, area, if (largo) 600f else 420f) { MenuIniciar(sistema, largo, aoSair) }
                 PainelSuspenso(sistema, Painel.RAPIDO, Alignment.BottomEnd, area, 330f) { AjustesRapidos(sistema) }
                 PainelSuspenso(sistema, Painel.AGENDA, Alignment.BottomEnd, area, if (area.altura < 460f) 640f else 340f) {
                     Agenda(sistema, ladoALado = area.altura < 460f && area.largura >= 640f)

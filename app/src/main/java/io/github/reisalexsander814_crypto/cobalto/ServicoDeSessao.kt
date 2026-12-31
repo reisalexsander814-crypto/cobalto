@@ -29,7 +29,7 @@ class ServicoDeSessao : Service() {
             NotificationChannel(CANAL, "Trabalho em andamento", NotificationManager.IMPORTANCE_LOW),
         )
         val abrir = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            this, 0, abrirXos(this), PendingIntent.FLAG_IMMUTABLE,
         )
         val aviso = NotificationCompat.Builder(this, CANAL)
             .setSmallIcon(R.drawable.ic_terminal)

@@ -84,7 +84,7 @@ fun TelaDeJogos(sistema: Sistema) {
     if (explicando) Mensagem(
         "Qual modalidade usar",
         "Jogo de Android: use sempre que existir, como o Free Fire MAX. Roda direto no celular.\n\n" +
-            "Jogo de Windows no celular: só os leves ou antigos, pelo X_os.1, e depois de testar.\n\n" +
+            "Jogo de Windows no celular: só os leves ou antigos, por Emulação, e depois de testar.\n\n" +
             "Jogo pesado de PC: jogue em um computador e transmita a imagem para o celular com o Moonlight.\n\n" +
             "Emulador de Android: serve para computadores. Dentro do Winlator, no celular, não é solução.",
     ) { explicando = false }

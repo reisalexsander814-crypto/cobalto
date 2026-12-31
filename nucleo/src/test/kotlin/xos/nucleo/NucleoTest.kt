@@ -165,4 +165,27 @@ class NucleoTest {
         assertEquals(6, conselhosParaJogar(ruim, true, gb).size)
         assertTrue(conselhosParaJogar(bom.copy(carregando = true, bateria = 10), false, 50 * gb).single().contains("carregador"))
     }
+
+    @Test fun remendoMontaOArquivoNovoERecusaOEstragado() {
+        val velho = java.io.File.createTempFile("velho", null).apply { writeBytes("0123456789".toByteArray()) }
+        fun montar(r: String, limite: Long = 100) = java.io.RandomAccessFile(velho, "r").use { a ->
+            java.io.ByteArrayOutputStream().also { aplicarRemendo(a, r.byteInputStream(), it, limite) }.toString()
+        }
+        assertEquals("novo234fim", montar("3\nL 4\nC 2 3\nL 3\nnovofim"))
+        listOf("3\nL 4\nC 2 3\nL 3\nnovo", "1\nC 8 5\n", "1\nC -1 5\n", "1\nX 1\n", "99999999\n", "abc").forEach {
+            assertTrue(it, runCatching { montar(it) }.isFailure)
+        }
+        assertTrue(runCatching { montar("1\nC 0 10\n", limite = 5) }.isFailure)
+        velho.delete()
+    }
+
+    @Test fun planoDeEmulacaoExplicaOQueImpede() {
+        val gb = 1024L * 1024 * 1024
+        val f = FichaDoAparelho(8 * gb, 40 * gb, 8, 2200, true, "Mali-G57 MC2", VersaoGrafica(1, 3), false)
+        assertNull(planejarEmulacao(f, true, 4 * gb).impedimento)
+        assertEquals(Nota.LIMITADA, planejarEmulacao(f, true, 4 * gb).nota)
+        assertTrue("ARM" in planejarEmulacao(f, false, 4 * gb).impedimento!!)
+        assertTrue("Vulkan" in planejarEmulacao(f.copy(vulkan = null), true, 4 * gb).impedimento!!)
+        assertTrue("espaço" in planejarEmulacao(f.copy(espacoLivre = gb), true, 4 * gb).impedimento!!)
+    }
 }

@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import android.text.format.DateUtils
 import android.os.Build
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -12,12 +13,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -62,7 +61,7 @@ fun atalhoDe(a: AppInstalado, s: Sistema) = ItemAbrivel(a.chave, a.nome, { m ->
 }) { s.abrirDoAndroid(a.componente) }
 
 private enum class Secao(val titulo: String, val categoria: Categoria? = null) {
-    INICIO("Início"), TODOS("Todos"), ACESSORIOS("Acessórios", Categoria.ACESSORIOS), INTERNET("Internet", Categoria.INTERNET),
+    INICIO("‹ Fixado"), TODOS("Todos"), ACESSORIOS("Acessórios", Categoria.ACESSORIOS), INTERNET("Internet", Categoria.INTERNET),
     MULTIMIDIA("Multimídia", Categoria.MULTIMIDIA), SISTEMA("Sistema", Categoria.SISTEMA), CELULAR("Do celular")
 }
 
@@ -91,19 +90,14 @@ fun MenuIniciar(sistema: Sistema, largo: Boolean, aoSair: () -> Unit) {
             Modifier.fillMaxWidth().padding(12.dp), R.drawable.ic_pesquisar,
         )
         Row(Modifier.weight(1f, fill = false)) {
-            if (largo) {
-                Column(Modifier.width(136.dp).fillMaxHeight().padding(start = 8.dp)) {
-                    Secao.entries.forEach { s -> BotaoDeSecao(s, termo.isEmpty() && s == secao, Modifier.fillMaxWidth()) { busca = ""; secao = s } }
-                }
-            }
             Column(Modifier.weight(1f)) {
-                if (!largo) {
+                if (termo.isEmpty() && secao != Secao.INICIO) {
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
-                        Secao.entries.forEach { s -> BotaoDeSecao(s, termo.isEmpty() && s == secao, Modifier) { busca = ""; secao = s } }
+                        Secao.entries.forEach { s -> BotaoDeSecao(s, s == secao, Modifier) { secao = s } }
                     }
                 }
                 LazyVerticalGrid(
-                    GridCells.Adaptive(82.dp), Modifier.fillMaxWidth().testTag("lista-do-menu"),
+                    GridCells.Adaptive(if (largo) 92.dp else 82.dp), Modifier.fillMaxWidth().testTag("lista-do-menu"),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     if (termo.isNotEmpty()) {
@@ -117,11 +111,18 @@ fun MenuIniciar(sistema: Sistema, largo: Boolean, aoSair: () -> Unit) {
                     } else when (secao) {
                         Secao.INICIO -> {
                             val todos = (programas + doCelular).associateBy { it.chave }
-                            grupo("Fixados", sistema.configuracoes.noMenu.mapNotNull { todos[it] }, sistema)
+                            linha {
+                                Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                    Text("Fixado", color = cores.onSurface, style = MaterialTheme.typography.titleSmall)
+                                    BotaoPC("Todos os aplicativos  ›", "secao-TODOS") { secao = Secao.TODOS }
+                                }
+                            }
+                            grupo(null, sistema.configuracoes.noMenu.mapNotNull { todos[it] }, sistema)
                             val recentes = sistema.configuracoes.recentes.mapNotNull { k ->
                                 if (k.startsWith("/")) File(k).takeIf { it.exists() }?.let { atalhoDe(it, sistema) } else todos[k]
                             }
-                            grupo("Recentes", recentes.map { it.copy(chave = "recente:" + it.chave) }, sistema)
+                            if (recentes.isNotEmpty()) linha { Text("Recomendações", Modifier.padding(start = 8.dp, top = 10.dp, bottom = 4.dp), color = cores.onSurface, style = MaterialTheme.typography.titleSmall) }
+                            items(recentes, key = { "recente:" + it.chave }, span = { GridItemSpan((maxLineSpan / 2).coerceAtLeast(1)) }) { Recomendado(it) }
                         }
                         Secao.TODOS -> {
                             grupo("Programas do X-OS", programas.sortedBy { it.nome }, sistema)
@@ -142,6 +143,23 @@ fun MenuIniciar(sistema: Sistema, largo: Boolean, aoSair: () -> Unit) {
             }
         }
         Rodape(sistema, aoSair)
+    }
+}
+
+/** O que a pessoa abriu por último. A data é a do próprio arquivo. */
+@Composable
+private fun Recomendado(a: ItemAbrivel) = Row(
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).clickable(role = Role.Button, onClick = a.abrir).testTag("menu-recente:${a.chave}").padding(horizontal = 8.dp, vertical = 6.dp),
+    Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+) {
+    val quando = remember(a.chave) {
+        if (!a.chave.startsWith("/")) "Aberto recentemente"
+        else DateUtils.getRelativeTimeSpanString(File(a.chave).lastModified(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+    }
+    a.figura(Modifier.size(28.dp))
+    Column {
+        Text(a.nome, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+        Text(quando, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, style = MaterialTheme.typography.labelSmall)
     }
 }
 

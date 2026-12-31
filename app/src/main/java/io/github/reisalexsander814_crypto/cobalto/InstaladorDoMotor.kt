@@ -1,15 +1,13 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import xos.nucleo.aplicarRemendo
+import java.util.zip.GZIPInputStream
 import android.content.Context
-import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.FileProvider
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,22 +25,20 @@ sealed interface EstadoDoMotor {
     data class Baixando(val fracao: Float) : EstadoDoMotor
     data object Conferindo : EstadoDoMotor
     data object Pronto : EstadoDoMotor
-    data class Falhou(val motivo: String) : EstadoDoMotor
 }
 
 /** O arquivo vem em pedaços de [parte] bytes, porque o GitHub não guarda arquivos maiores que 100 MB. */
-data class FonteDoMotor(val pedacos: List<String>, val parte: Long, val tamanho: Long, val sha256: String, val folga: Long)
+data class FonteDoMotor(val pedacos: List<String>, val parte: Long, val tamanho: Long, val sha256: String, val folga: Long, val remendo: Remendo? = null)
 
-/**
- * Traz o X_os.1, o motor que roda programas do Windows, e entrega ao instalador do Android. Só baixa quando a
- * pessoa manda. Se a internet cair, continua do último pedaço inteiro.
- */
-class InstaladorDoMotor(private val contexto: Context, private val escopo: CoroutineScope, private val doAndroid: AplicativosDoAndroid, private val aoMudar: () -> Unit) {
+/** Só o que mudou, para quem já tem o motor com exatamente [base] bytes. */
+data class Remendo(val url: String, val base: Long, val tamanho: Long)
+
+/** Traz o motor que roda programas do Windows. Se a internet cair, continua do último pedaço inteiro. */
+class InstaladorDoMotor(private val contexto: Context, private val escopo: CoroutineScope) {
     internal var fonte = ORIGINAL
     private val pasta = File(contexto.filesDir, "motor")
     private val parcial = File(pasta, "motor.parcial")
     internal val pronto = File(pasta, "X_os.1.apk")
-    private var tarefa: Job? = null
     @Volatile private var conexao: HttpURLConnection? = null
 
     // O nome final só é dado depois da conferência; se ele existe, o arquivo está inteiro.
@@ -51,41 +47,56 @@ class InstaladorDoMotor(private val contexto: Context, private val escopo: Corou
     val ativo: Boolean get() = estado is EstadoDoMotor.Baixando || estado is EstadoDoMotor.Conferindo
     val tamanho: String get() = formatarBytes(fonte.tamanho)
 
-    fun baixar() {
-        if (ativo) return
+    /** O arquivo conferido: o que já estava pronto, ou remendado a partir do motor instalado, ou baixado inteiro. */
+    suspend fun obter(instalado: File?): File = withContext(Dispatchers.IO) {
+        if (pronto.exists() && pronto.length() == fonte.tamanho) return@withContext pronto.also { estado = EstadoDoMotor.Pronto }
         estado = EstadoDoMotor.Baixando(0f)
-        tarefa = escopo.launch {
-            estado = try {
-                withContext(Dispatchers.IO) { trazer() }
-                instalar()
-                EstadoDoMotor.Pronto
-            } catch (e: CancellationException) {
-                estado = EstadoDoMotor.Parado
-                throw e
-            } catch (e: IOException) {
-                if (estado is EstadoDoMotor.Parado) EstadoDoMotor.Parado
-                else EstadoDoMotor.Falhou("${e.message ?: "A conexão falhou"}. Toque de novo para continuar de onde parou.")
-            } finally {
-                aoMudar()
-            }
+        try {
+            val r = fonte.remendo
+            val f = if (r != null && instalado != null && instalado.length() == r.base) {
+                try { remendar(instalado, r) } catch (e: IOException) { coroutineContext.ensureActive(); trazer() }
+            } else trazer()
+            estado = EstadoDoMotor.Pronto
+            f
+        } catch (e: IOException) {
+            // Desligar a conexão ao cancelar também aparece como erro de rede.
+            coroutineContext.ensureActive()
+            throw e
+        } finally {
+            if (estado != EstadoDoMotor.Pronto) estado = EstadoDoMotor.Parado
         }
-        aoMudar()
     }
 
-    fun cancelar() {
-        if (!ativo) return
-        estado = EstadoDoMotor.Parado
-        tarefa?.cancel()
-        escopo.launch(Dispatchers.IO) { conexao?.disconnect() }
-        aoMudar()
-    }
+    fun interromper() { escopo.launch(Dispatchers.IO) { conexao?.disconnect() } }
 
-    fun instalar() {
-        val uri = FileProvider.getUriForFile(contexto, "${contexto.packageName}.arquivos", pronto)
-        doAndroid.tentar(
-            Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
-            "O Android não abriu a tela de instalação",
-        )
+    internal suspend fun remendar(instalado: File, r: Remendo): File {
+        val f = fonte
+        pasta.mkdirs()
+        if (contexto.filesDir.usableSpace < f.tamanho + f.folga) throw IOException("Falta espaço: libere pelo menos ${formatarBytes(f.tamanho + f.folga)}")
+        val montado = File(pasta, "motor.remendado")
+        val c = (URL(r.url).openConnection() as HttpURLConnection).apply { connectTimeout = 20_000; readTimeout = 30_000 }
+        conexao = c
+        val ativo = coroutineContext
+        try {
+            if (c.responseCode != 200) throw IOException("O servidor respondeu ${c.responseCode}")
+            var mostrado = 0L
+            RandomAccessFile(instalado, "r").use { antigo ->
+                GZIPInputStream(c.inputStream.buffered()).use { e ->
+                    montado.outputStream().buffered(256 * 1024).use { s ->
+                        aplicarRemendo(antigo, e, s, f.tamanho) { total ->
+                            if (total - mostrado > 4_000_000) { mostrado = total; ativo.ensureActive(); estado = EstadoDoMotor.Baixando(total.toFloat() / f.tamanho) }
+                        }
+                    }
+                }
+            }
+            estado = EstadoDoMotor.Conferindo
+            if (resumo(montado) != f.sha256) throw IOException("O remendo não formou o arquivo certo")
+            if (!montado.renameTo(pronto)) throw IOException("Não foi possível guardar o motor")
+            return pronto
+        } finally {
+            c.disconnect()
+            montado.delete()
+        }
     }
 
     /** Depois de instalado, o arquivo só ocupa espaço. */
@@ -162,11 +173,12 @@ class InstaladorDoMotor(private val contexto: Context, private val escopo: Corou
     }
 
     companion object {
-        /** X_os.1 compilado do commit 8a96f78. O endereço aponta para um commit, e não para a ramificação: o arquivo não muda sem uma versão nova do X-OS. */
+        /** O endereço aponta para um commit, e não para a ramificação: o arquivo não muda sem uma versão nova do X-OS. */
+        private const val ENDERECO = "https://raw.githubusercontent.com/reisalexsander814-crypto/cobalto/4a3a0281cd1623d233a824f2f06fea891955f284"
         internal val ORIGINAL = FonteDoMotor(
-            List(9) { "https://raw.githubusercontent.com/reisalexsander814-crypto/cobalto/326ac1474027af90bdcd740adb0f20049aa63079/xos-pc.apk.parte%02d".format(it) },
-            parte = 47_185_920, tamanho = 409_978_553, sha256 = "2e29f61980ca52b28e6a7a8c02318282d6b659f1bdc5a90466a49db7c20d39b1",
-            folga = 2_500_000_000,
+            List(9) { "$ENDERECO/xos-pc.apk.parte%02d".format(it) },
+            parte = 47_185_920, tamanho = 409_985_250, sha256 = "a3bf72a1609afee1f6cc6ac6dacef7f1556c618efdb51d71c8dcadb20da12f91", folga = 1_000_000_000,
+            remendo = Remendo("$ENDERECO/remendo-1.gz", base = 409_978_553, tamanho = 4_656_004),
         )
     }
 }

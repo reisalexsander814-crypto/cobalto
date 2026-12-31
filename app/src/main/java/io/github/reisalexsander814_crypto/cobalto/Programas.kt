@@ -75,6 +75,7 @@ fun ConteudoDaJanela(janela: Janela, sistema: Sistema) {
         Programa.JOGOS -> TelaDeJogos(sistema)
         Programa.DIAGNOSTICO -> AnaliseETestes(sistema)
         Programa.PERIFERICOS -> TelaDePerifericos(sistema)
+        Programa.LOJA -> TelaDaLoja(sistema)
         Programa.WINDOWS -> TelaDoWindows(sistema)
         Programa.LINUX -> TelaDoLinux(sistema)
         Programa.HISTORICO -> HistoricoDeEventos(sistema)

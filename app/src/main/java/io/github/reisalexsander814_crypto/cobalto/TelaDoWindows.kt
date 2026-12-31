@@ -1,5 +1,14 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import xos.nucleo.planejarEmulacao
+import xos.nucleo.formatarBytes
+import xos.nucleo.PlanoDeEmulacao
+import xos.nucleo.Nota
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.ColumnScope
+import android.os.Environment
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -23,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,100 +46,145 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xos.nucleo.Compatibilidade
-import xos.nucleo.Situacao
 import java.text.DateFormat
 import java.util.Date
 
 @Composable
 fun TelaDoWindows(sistema: Sistema) {
     val w = sistema.windows
-    val contexto = LocalContext.current
-    // Relê ao voltar: a pessoa pode ter instalado o motor ou exportado um atalho.
+    val e = sistema.emulacao
+    // Relê ao voltar: a pessoa pode ter instalado ou removido alguma coisa.
     var volta by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { volta++ }
-    val situacao by produceState<Situacao?>(null, volta) {
-        value = withContext(Dispatchers.IO) { w.procurar(); w.situacao() }
-        if (w.motores.any { it.pacote == "io.xos.pc" }) sistema.motor.limpar()
+    LaunchedEffect(volta, e.estado == EstadoDaEmulacao.Pronta) {
+        e.olhar()
+        withContext(Dispatchers.IO) { w.procurar() }
     }
+    val d = sistema.diagnostico
+    LaunchedEffect(Unit) { if (d.atual == null) d.analisar() }
+    val plano = d.atual?.let { planejarEmulacao(it.ficha.copy(espacoLivre = sistema.explorador.raiz.usableSpace), Emulacao.ARM64, e.aOcupar()) }
 
-    LazyColumn(Modifier.fillMaxSize().testTag("windows"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("windows"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            val instalado = w.motores.isNotEmpty()
-            val abertos = w.programas.count { it.vezes > 0 }
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Texto("Rode programas do Windows neste celular. Quem executa é o motor X_os.1, um segundo aplicativo que abre em tela cheia. É experimental: comece por programas pequenos e jogos antigos.")
-                Passo(1, "Instalar o motor", instalado) { if (instalado) Texto("${w.motores.first().nome} instalado.") else Motor(sistema) }
-                Passo(2, "Criar o Windows virtual", w.programas.any { it.atalho.ambiente != null }) {
-                    Texto("No motor, abra Ambientes Windows e toque em +. Na primeira vez, ele baixa o Wine ou Proton: toque em Get na primeira opção da lista e depois em OK.")
-                    if (instalado) BotaoPC("Abrir o motor", "windows-abrir-motor") { w.motor?.let(w::abrirMotor) }
-                }
-                Passo(3, "Trazer um programa para o X-OS", w.programas.isNotEmpty()) {
-                    if (situacao == Situacao.FALTA_PERMISSAO) Linha("Arquivos do celular", "Necessário para ler os atalhos que o motor exporta") {
-                        BotaoPC("Permitir", "windows-permitir") { pedirAcessoAosArquivos(sistema, contexto.packageName) }
-                    }
-                    Texto("No motor, adicione o programa em Jogos e atalhos, toque nos três pontos dele e escolha exportar. Ele aparece aqui embaixo.")
-                }
-                Passo(4, "Abrir e anotar o resultado", abertos > 0) { Texto("Toque em Abrir. Depois, marque nos três pontos se funcionou: o X-OS não consegue saber sozinho.") }
-                if (w.motores.size > 1) w.motores.forEach { m ->
+            when (val s = e.estado) {
+                EstadoDaEmulacao.Olhando -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                is EstadoDaEmulacao.Falta -> Falta(s, plano, sistema)
+                is EstadoDaEmulacao.Preparando -> Andamento(s, sistema)
+                EstadoDaEmulacao.Pronta -> Pronta(plano, sistema)
+            }
+        }
+        val outros = w.motores.filter { it.pacote != Emulacao.PACOTE }
+        if (outros.isNotEmpty()) item {
+            Cartao {
+                Titulo("Outros emuladores neste celular")
+                outros.forEach { m ->
                     Linha(m.nome + if (m == w.motor) " (em uso)" else "", if (m.execucao != null) "Abre programas direto pelo X-OS" else "Não aceita ser comandado: só dá para abrir o aplicativo") {
                         if (m != w.motor) BotaoPC("Usar este", "usar-${m.pacote}") { w.preferir(m) }
                         BotaoPC("Abrir", "motor-${m.pacote}") { w.abrirMotor(m) }
                     }
                 }
-                TituloDeSecao("Seus programas")
-                if (w.programas.isEmpty()) Texto("Nenhum programa ainda.")
             }
         }
-        items(w.programas, key = { it.chave }) { p -> LinhaDePrograma(p, sistema) }
+        if (w.programas.isNotEmpty()) {
+            item { TituloDeSecao("Seus programas") }
+            items(w.programas, key = { it.chave }) { p -> LinhaDePrograma(p, sistema) }
+        }
     }
 }
 
 @Composable
-private fun Passo(numero: Int, titulo: String, feito: Boolean, conteudo: @Composable () -> Unit) {
+private fun Cartao(conteudo: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(14.dp), Arrangement.spacedBy(10.dp), content = conteudo)
+
+@Composable
+private fun Titulo(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+
+@Composable
+private fun EsteCelular(plano: PlanoDeEmulacao?) {
+    if (plano == null) return Texto("Lendo o aparelho…")
     val cores = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().background(cores.surfaceVariant, RoundedCornerShape(12.dp)).padding(12.dp), Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(26.dp).background(if (feito) cores.sucesso else cores.surfaceContainerHighest, CircleShape), contentAlignment = Alignment.Center) {
-            Text(if (feito) "✓" else "$numero", color = if (feito) cores.background else cores.onSurface, style = MaterialTheme.typography.labelMedium)
-        }
-        Column(Modifier.weight(1f), Arrangement.spacedBy(7.dp)) {
-            Text(titulo, color = cores.onSurface, style = MaterialTheme.typography.titleSmall)
-            conteudo()
-        }
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Text("Este celular", Modifier.weight(1f), color = cores.onSurface, style = MaterialTheme.typography.titleSmall)
+        Text(plano.nota.titulo, color = when (plano.nota) { Nota.BOA -> cores.sucesso; Nota.LIMITADA -> cores.atencao; Nota.DIFICIL -> cores.error; Nota.SEM_DADOS -> cores.onSurfaceVariant }, style = MaterialTheme.typography.titleSmall)
     }
+    Texto(plano.motivos.joinToString("; ").replaceFirstChar { it.uppercase() } + ".")
+    Texto(plano.conselho)
 }
 
-/** Baixar é sempre uma escolha: o arquivo é grande e pode gastar os dados do celular. */
 @Composable
-private fun Motor(sistema: Sistema) {
-    val m = sistema.motor
-    val contexto = LocalContext.current
+private fun Falta(s: EstadoDaEmulacao.Falta, plano: PlanoDeEmulacao?, sistema: Sistema) = Cartao {
+    val e = sistema.emulacao
     var confirmando by remember { mutableStateOf(false) }
-    when (val e = m.estado) {
-        EstadoDoMotor.Parado, is EstadoDoMotor.Falhou -> {
-            Text("O motor ainda não está neste celular. São ${m.tamanho} para baixar.", Modifier.testTag("windows-sem-motor"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
-            if (e is EstadoDoMotor.Falhou) Texto(e.motivo)
-            BotaoPC("Baixar e instalar", "baixar-motor", principal = true) { confirmando = true }
-        }
-        is EstadoDoMotor.Baixando -> {
-            Texto("Baixando o motor: ${(e.fracao * 100).toInt()} % de ${m.tamanho}")
-            LinearProgressIndicator({ e.fracao }, Modifier.fillMaxWidth())
-            BotaoPC("Parar", "parar-motor") { m.cancelar() }
-        }
-        EstadoDoMotor.Conferindo -> { Texto("Conferindo o arquivo…"); LinearProgressIndicator(Modifier.fillMaxWidth()) }
-        EstadoDoMotor.Pronto -> {
-            Texto("Baixado e conferido. Se o Android pedir, permita que o X-OS instale aplicativos e toque em Instalar de novo.")
-            BotaoPC("Instalar", "instalar-motor", principal = true) { m.instalar() }
-        }
-    }
+    Titulo("Programas do Windows no X-OS")
+    EsteCelular(plano)
+    Text(
+        if (s.atualizar) "Falta terminar de preparar o emulador." else "O X-OS baixa o emulador, instala e ajusta para este celular. Você só confirma.",
+        Modifier.testTag("windows-sem-motor"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium,
+    )
+    s.motivo?.let { Text(it, Modifier.testTag("emulacao-motivo"), color = MaterialTheme.colorScheme.atencao, style = MaterialTheme.typography.bodyMedium) }
+    plano?.impedimento?.let { Text(it, Modifier.testTag("emulacao-impedimento"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+    BotaoPC("Preparar emulação", "preparar-emulacao", principal = true, ativo = plano != null && plano.impedimento == null) { confirmando = true }
+    if (s.atualizar) BotaoPC("Remover emulador", "remover-emulador") { e.remover() }
     if (confirmando) {
+        val contexto = LocalContext.current
         val limitada = remember { contexto.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered }
         Confirmacao(
-            "Baixar o motor?",
+            "Preparar a emulação?",
             (if (limitada) "Você parece estar nos dados móveis. O ideal é esperar uma rede Wi-Fi. " else "") +
-                "São ${m.tamanho}, e o celular precisa de cerca de 3 GB livres. Depois, o Android pede a sua confirmação para instalar.",
-            "Baixar", aoConfirmar = { confirmando = false; m.baixar() }, aoCancelar = { confirmando = false },
+                "O emulador tem ${formatarBytes(e.aBaixar())} para baixar, e depois vem o Proton. No fim, ocupa cerca de ${formatarBytes(e.aOcupar())}. " +
+                "O Android vai pedir para confirmar a instalação e para permitir o acesso aos arquivos. É experimental: nem todo programa funciona.",
+            "Preparar", aoConfirmar = { confirmando = false; e.preparar() }, aoCancelar = { confirmando = false },
         )
     }
+}
+
+@Composable
+private fun Andamento(s: EstadoDaEmulacao.Preparando, sistema: Sistema) = Cartao {
+    val cores = MaterialTheme.colorScheme
+    val m = sistema.motor.estado
+    Titulo("Preparando a emulação")
+    EtapaDoPreparo.entries.forEach { etapa ->
+        val feita = etapa < s.etapa
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+            Box(Modifier.size(22.dp).background(if (feita) cores.sucesso else if (etapa == s.etapa) cores.primaryContainer else cores.surfaceContainerHighest, CircleShape), contentAlignment = Alignment.Center) {
+                Text(if (feita) "✓" else "${etapa.ordinal + 1}", color = if (feita || etapa == s.etapa) cores.background else cores.onSurface, style = MaterialTheme.typography.labelSmall)
+            }
+            Text(etapa.titulo, color = if (etapa <= s.etapa) cores.onSurface else cores.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    val fracao = if (s.etapa == EtapaDoPreparo.MOTOR) (m as? EstadoDoMotor.Baixando)?.fracao else s.fracao
+    if (fracao != null) { LinearProgressIndicator({ fracao }, Modifier.fillMaxWidth()); Texto("${(fracao * 100).toInt()} %") } else LinearProgressIndicator(Modifier.fillMaxWidth())
+    s.recado?.let { Texto(it) }
+    Texto("Pode usar o resto do X-OS enquanto isso.")
+    if (s.etapa == EtapaDoPreparo.MOTOR) BotaoPC("Parar", "parar-emulacao") { sistema.emulacao.parar() }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Pronta(plano: PlanoDeEmulacao?, sistema: Sistema) = Cartao {
+    val e = sistema.emulacao
+    val contexto = LocalContext.current
+    var removendo by remember { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.sucesso, CircleShape))
+        Text("Emulador pronto", Modifier.testTag("emulacao-pronta"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+    }
+    EsteCelular(plano?.copy(impedimento = null))
+    Texto("Escolha um arquivo .exe na memória do celular. O programa abre por cima do X-OS e, ao sair, volta para cá.")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BotaoPC("Escolher programa", "escolher-programa", principal = true) {
+            if (Environment.isExternalStorageManager()) sistema.abrirNoExplorador(sistema.memoriaDoCelular.path, "Memória do celular")
+            else pedirAcessoAosArquivos(sistema, contexto.packageName)
+        }
+        BotaoPC("Abrir o Windows", "abrir-windows") { if (!e.abrirPrograma(null, "Windows")) sistema.avisar("Emulação", "O emulador não abriu") }
+        BotaoPC("Ajustes avançados", "ajustes-emulador") { e.abrirAjustes() }
+        BotaoPC("Remover emulador", "remover-emulador") { removendo = true }
+    }
+    if (removendo) Confirmacao(
+        "Remover o emulador?",
+        "Apaga o Windows virtual, com os programas instalados e os jogos salvos dentro dele. Os arquivos na memória do celular e o resto do X-OS ficam como estão.",
+        "Remover", aoConfirmar = { removendo = false; e.remover() }, aoCancelar = { removendo = false },
+    )
 }
 
 @Composable
@@ -146,15 +199,15 @@ private fun LinhaDePrograma(p: ProgramaDoWindows, sistema: Sistema) {
             p.atalho.programa?.let { Text(it, color = cores.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, style = MaterialTheme.typography.bodySmall) }
             val historico = if (p.vezes == 0) "nunca aberto pelo X-OS" else
                 "aberto ${p.vezes} vez(es), a última em ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(p.ultimaVez))}"
-            Texto("${p.compatibilidade.titulo}. Ambiente ${p.atalho.ambiente ?: "não informado"}, $historico")
+            Texto("${p.compatibilidade.titulo}, $historico")
         }
         BotaoPC("Abrir", "abrir-programa-${p.atalho.nome}", principal = true) { sistema.windows.abrir(p) }
         Box {
             BotaoDeIcone(R.drawable.ic_mais, "Mais opções de ${p.atalho.nome}", "mais-${p.atalho.nome}") { menu = true }
-            MenuPC(menu, { menu = false }, listOf(
+            MenuPC(menu, { menu = false }, listOfNotNull(
                 ItemDeMenu("Atalho na área de trabalho", marcado = p.chave in c.atalhos) { c.atalhos = if (p.chave in c.atalhos) c.atalhos - p.chave else c.atalhos + p.chave },
-                null,
-            ) + Compatibilidade.entries.map { k -> ItemDeMenu(k.titulo, marcado = k == p.compatibilidade) { sistema.windows.classificar(p, k) } })
+                ItemDeMenu("Tirar da lista") { sistema.windows.tirarDaLista(p) }.takeIf { sistema.windows.ehEscolhido(p) },
+            ) + listOf(null) + Compatibilidade.entries.map { k -> ItemDeMenu(k.titulo, marcado = k == p.compatibilidade) { sistema.windows.classificar(p, k) } })
         }
     }
 }

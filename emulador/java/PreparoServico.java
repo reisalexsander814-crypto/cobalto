@@ -54,6 +54,7 @@ public class PreparoServico extends Service {
     private static volatile String fase = "parado";
     private static volatile float fracao = 0;
     private static volatile String erro = null;
+    private static volatile int tentativas = 0;
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -69,6 +70,7 @@ public class PreparoServico extends Service {
         startForeground(1002, aviso);
         if (ocupado.compareAndSet(false, true)) {
             erro = null;
+            tentativas++;
             fracao = 0;
             fase = "sistema";
             new Thread(() -> {
@@ -95,6 +97,7 @@ public class PreparoServico extends Service {
         b.putString("fase", fase);
         b.putFloat("fracao", fracao);
         b.putString("erro", erro);
+        b.putInt("tentativas", tentativas);
         // Enquanto prepara, o ambiente pode existir pela metade.
         b.putInt("ambiente", ativo ? 0 : ambientePronto(contexto));
         return b;

@@ -35,6 +35,7 @@ enum class Programa(
     JOGOS("Jogos", R.drawable.pc_jogos, Categoria.MULTIMIDIA, unico = true),
     DIAGNOSTICO("Análise e testes", R.drawable.pc_diagnostico, Categoria.SISTEMA, unico = true),
     PERIFERICOS("Periféricos", R.drawable.pc_perifericos, Categoria.SISTEMA, unico = true),
+    LOJA("Loja", R.drawable.pc_loja, Categoria.INTERNET, unico = true),
     WINDOWS("Emulação", R.drawable.pc_windows, Categoria.SISTEMA, unico = true),
     LINUX("Linux pelo Termux", R.drawable.pc_linux, Categoria.SISTEMA, unico = true),
     HISTORICO("Histórico", R.drawable.pc_historico, Categoria.SISTEMA, unico = true),

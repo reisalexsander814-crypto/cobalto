@@ -86,7 +86,10 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     val web = DadosDoNavegador(app)
     val reprodutores = mutableStateMapOf<Int, Reprodutor>()
     val downloads = GerenciadorDeDownloads(viewModelScope, explorador, ::aoMudarDownload)
-    val windows = ProgramasDoWindows(app, memoriaDoCelular, central)
+    val motor: InstaladorDoMotor = InstaladorDoMotor(app, viewModelScope)
+    val emulacao: Emulacao = Emulacao(app, viewModelScope, motor, doAndroid, ::atualizarServico)
+    val windows = ProgramasDoWindows(app, memoriaDoCelular, central, emulacao)
+    val loja = Loja(app, viewModelScope, memoriaDoCelular)
     val termux = Termux(app)
     val jogos = Jogos(app)
     val testes = Testes(app)
@@ -96,7 +99,6 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     /** O teste só recebe as teclas enquanto a janela dele está na frente. */
     val testandoEntrada: Boolean get() = perifericos.testando && painel == null && !visaoGeral && janelas.ativa?.programa == Programa.PERIFERICOS.name
     val atualizador = Atualizador(app, viewModelScope, doAndroid, antesDeInstalar = { guardarSessao() })
-    val motor: InstaladorDoMotor = InstaladorDoMotor(app, viewModelScope, doAndroid, ::atualizarServico)
 
     /** Mostrada uma vez a quem veio de uma versão anterior. */
     var mostrarNovidades by mutableStateOf(false)
@@ -135,11 +137,12 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         // Só os que a pessoa ainda não viu: atalhos que ela já tirou não voltam.
         val novos = listOfNotNull(
             Programa.JOGOS.takeIf { vista < 6 }, Programa.WINDOWS.takeIf { vista < 6 },
-            Programa.DIAGNOSTICO.takeIf { vista < 7 }, Programa.PERIFERICOS.takeIf { vista < 7 },
+            Programa.LOJA.takeIf { vista < 11 }, Programa.DIAGNOSTICO.takeIf { vista < 7 }, Programa.PERIFERICOS.takeIf { vista < 7 },
         ).map { it.name }
         // "Este Computador" e "Explorador" abriam a mesma coisa. Só tira o segundo de quem nunca mexeu nos ícones originais.
         if (vista < 8 && configuracoes.atalhos.take(ICONES_ORIGINAIS.size) == ICONES_ORIGINAIS) configuracoes.atalhos -= Programa.ARQUIVOS.name
         configuracoes.atalhos += novos - configuracoes.atalhos.toSet()
+        if (vista < 11 && Programa.LOJA.name !in configuracoes.fixados) configuracoes.fixados += Programa.LOJA.name
         configuracoes.noMenu += novos - configuracoes.noMenu.toSet()
         mostrarNovidades = true
     }
@@ -229,7 +232,28 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     private fun abrirPeloTipo(arquivo: File) = when (tipoDe(arquivo.name).substringBefore('/')) {
         "image" -> abrirNoVisualizador(arquivo.path, arquivo.name)
         "audio", "video" -> abrirMidia(arquivo.path, arquivo.name)
-        else -> if (arquivo.extension.lowercase() == "pdf") abrirNoVisualizador(arquivo.path, arquivo.name) else abrirNoEditor(arquivo)
+        else -> when (arquivo.extension.lowercase()) {
+            "pdf" -> abrirNoVisualizador(arquivo.path, arquivo.name)
+            "exe" -> abrirDoWindows(arquivo)
+            else -> abrirNoEditor(arquivo)
+        }
+    }
+
+    /** O emulador não enxerga a pasta particular do X-OS: de lá, o programa é copiado para a memória do celular. */
+    fun abrirDoWindows(arquivo: File) {
+        if (emulacao.estado != EstadoDaEmulacao.Pronta) {
+            avisar(arquivo.name, "Toque em Preparar emulação e depois abra o programa de novo")
+            return abrir(Programa.WINDOWS)
+        }
+        viewModelScope.launch {
+            val r = runCatching {
+                if (arquivo.startsWith(memoriaDoCelular)) arquivo else withContext(Dispatchers.IO) {
+                    val pasta = File(memoriaDoCelular, "X-OS/Programas").apply { mkdirs() }
+                    File(pasta, arquivo.name).takeIf { it.length() == arquivo.length() } ?: explorador.copiar(arquivo, pasta)
+                }
+            }
+            r.onSuccess { windows.abrirArquivo(it) }.onFailure { avisar(arquivo.name, "Permita o acesso aos arquivos do celular para o emulador ler este programa") }
+        }
     }
 
     fun abrirNoEditor(arquivo: File) {
@@ -424,6 +448,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     /** O X-OS voltou à frente: fecha a medida da partida, se houver uma. */
     fun aoVoltarParaAFrente() {
         if (configuracoes.avisarAtualizacao) atualizador.aoAbrir()
+        emulacao.olhar()
         val pacote = jogos.aoVoltar() ?: return
         val nome = aplicativos.find { it.pacote == pacote }?.nome ?: "o jogo"
         avisar("Partida medida", "Veja bateria, temperatura e RAM de $nome em Jogos") { abrir(Programa.JOGOS) }
@@ -446,6 +471,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     }
 
     fun compartilhar(arquivos: List<File>) = doAndroid.compartilhar(arquivos)
+    fun abrirSeHouver(intencao: Intent): Boolean = runCatching { contexto.startActivity(intencao) }.isSuccess
     fun tentarAbrir(intencao: Intent, seFalhar: String): Boolean = doAndroid.tentar(intencao, seFalhar)
 
     // endregion
@@ -474,7 +500,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         ),
     )
 
-    fun atualizarServico() { ServicoDeSessao.atualizar(contexto, shells.ativos, downloads.ativos + if (motor.ativo) 1 else 0) }
+    fun atualizarServico() { ServicoDeSessao.atualizar(contexto, shells.ativos, downloads.ativos + if (emulacao.ativa) 1 else 0) }
 
     fun textosNaoSalvos(): List<Pair<String, String>> =
         documentos.values.filter { it.alterado }.map { (it.arquivo?.name ?: "Sem título.txt") to it.texto }
@@ -497,7 +523,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         textosNaoSalvos().forEach { (nome, texto) -> guardarRascunho(nome, texto) }
         documentos.clear()
         downloads.cancelarTodos()
-        motor.cancelar()
+        if (emulacao.ativa) emulacao.parar()
         shells.encerrarTodos()
         paginas.values.forEach { g -> g.abas.forEach { it.destruir() } }
         paginas.clear()
@@ -586,7 +612,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
         /** Aumentar junto com a lista em NOVIDADES. */
-        private const val VERSAO_DAS_NOVIDADES = 10
+        private const val VERSAO_DAS_NOVIDADES = 11
         private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
 
         /** Como a área de trabalho começava até a versão 0.7.0. */

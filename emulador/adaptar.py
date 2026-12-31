@@ -151,6 +151,13 @@ trocar(J / "XServerDisplayActivity.java",
         """                finish();
                 // Processo novo a cada programa, como no original, mas só depois de a tela sair.
                 new Handler(getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 500);"""))
+trocar(J / "XServerDisplayActivity.java",
+       ('            execArgs = !execArgs.isEmpty() ? " " + execArgs : "";',
+        """            // A janela da Steam é um navegador, e o desenho por placa de vídeo dele costuma ficar preto no Wine.
+            String nomeDoPrograma = FileUtils.getBasename(shortcut.path);
+            if (execArgs.isEmpty() && (nomeDoPrograma.equalsIgnoreCase("steam") || shortcut.name.equalsIgnoreCase("steam")))
+                execArgs = "-cef-disable-gpu -no-cef-sandbox";
+            execArgs = !execArgs.isEmpty() ? " " + execArgs : "";"""))
 trocar(J / "EmulationService.java",
        ("Intent notificationIntent = new Intent(this, XServerDisplayActivity.class);",
         'Intent notificationIntent = getPackageManager().getLaunchIntentForPackage("io.github.reisalexsander814_crypto.cobalto");\n        if (notificationIntent == null) notificationIntent = new Intent(this, MainActivity.class);'),

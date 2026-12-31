@@ -85,10 +85,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        sistema.emulacao.tela = this
         sistema.aoVoltarParaAFrente()
     }
 
     override fun onDestroy() {
+        if (sistema.emulacao.tela === this) sistema.emulacao.tela = null
         // Mede a saída de verdade, no celular da pessoa: houve um caso de demora sem causa conhecida.
         if (saindoDesde > 0) sistema.historico.registrar(Nivel.INFO, "Saída", "${SystemClock.uptimeMillis() - saindoDesde} ms")
         super.onDestroy()

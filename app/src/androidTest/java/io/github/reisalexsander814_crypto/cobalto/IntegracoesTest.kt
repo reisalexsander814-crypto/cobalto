@@ -45,6 +45,74 @@ class IntegracoesTest {
         }
     }
 
+    /**
+     * O caminho inteiro da pessoa que já tinha o motor antigo: um toque, as confirmações do Android, e no fim o
+     * Windows virtual pronto. Depois confere que o programa abre por cima do X-OS e que remover não o afeta.
+     */
+    @Test fun umToquePreparaAEmulacaoInteira() {
+        assumeTrue("Só no roteiro", InstrumentationRegistry.getArguments().getString("preparo") == "sim")
+        shell("appops set ${contexto.packageName} REQUEST_INSTALL_PACKAGES allow")
+        val cena = ActivityScenario.launch(MainActivity::class.java)
+        lateinit var e: Emulacao
+        cena.onActivity { e = it.sistema.emulacao }
+        fun esperar(oQue: String, segundos: Int, pronto: () -> Boolean) {
+            val fim = System.currentTimeMillis() + segundos * 1_000L
+            var visto = ""
+            while (!pronto()) {
+                if (e.estado.toString().take(60) != visto) { visto = e.estado.toString().take(60); android.util.Log.i("XOS_INTEGRACAO", "$oQue: ${e.estado}") }
+                assertTrue("$oQue: ${e.estado}", System.currentTimeMillis() < fim)
+                confirmarNoAndroid()
+                Thread.sleep(1_000)
+            }
+        }
+        esperar("motor antigo reconhecido", 30) { (e.estado as? EstadoDaEmulacao.Falta)?.atualizar == true }
+        assertTrue("só a diferença", e.aBaixar() < 100_000_000)
+        cena.onActivity { e.preparar() }
+        esperar("preparo", 1_200) { e.estado == EstadoDaEmulacao.Pronta }
+        assertTrue(e.ambiente > 0)
+        assertEquals("sem ícone próprio", null, contexto.packageManager.getLaunchIntentForPackage(Emulacao.PACOTE))
+
+        cena.onActivity { assertTrue(e.abrirPrograma(null, "Windows")) }
+        Thread.sleep(8_000)
+        val pilha = shell("dumpsys activity activities")
+        val tarefa = Regex("""topResumedActivity=ActivityRecord\{\S+ \S+ (\S+) t(\d+)""").find(pilha)
+        android.util.Log.i("XOS_INTEGRACAO", "Na frente: ${tarefa?.value}")
+        assertTrue("${tarefa?.value}", Emulacao.PACOTE in tarefa!!.groupValues[1])
+        assertTrue("mesma tarefa do X-OS", Regex("""ActivityRecord\{\S+ \S+ ${Regex.escape(contexto.packageName)}/\S+ t${tarefa.groupValues[2]}\b""").containsMatchIn(pilha))
+        shell("am force-stop ${Emulacao.PACOTE}")
+        Thread.sleep(3_000)
+
+        cena.onActivity { it.sistema.emulacao.remover() }
+        esperar("remoção", 60) { Emulacao.PACOTE !in shell("pm list packages ${Emulacao.PACOTE}") }
+        cena.onActivity { it.sistema.emulacao.olhar() }
+        esperar("X-OS sem emulador", 30) { (e.estado as? EstadoDaEmulacao.Falta)?.atualizar == false }
+    }
+
+    /** Toca nos botões das telas do próprio Android, como a pessoa faria. */
+    private fun confirmarNoAndroid() {
+        val raiz = inst.uiAutomation.rootInActiveWindow ?: return
+        if (raiz.packageName?.toString().orEmpty().let { "packageinstaller" !in it && "permissioncontroller" !in it }) return
+        listOf("Update", "Install", "Allow", "Allow all", "OK").firstNotNullOfOrNull { t ->
+            raiz.findAccessibilityNodeInfosByText(t).firstOrNull { it.text?.toString().equals(t, true) && it.isClickable && it.isEnabled }
+        }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
+    /** Os endereços oficiais mudam com o tempo: aqui se vê se ainda entregam um programa do Windows. */
+    @Test fun instaladoresDaLojaExistem() {
+        assumeTrue("Só no roteiro de integrações", Emulacao.PACOTE in shell("pm list packages ${Emulacao.PACOTE}"))
+        shell("appops set --uid ${contexto.packageName} MANAGE_EXTERNAL_STORAGE allow")
+        ActivityScenario.launch(MainActivity::class.java).use { cena ->
+            lateinit var loja: Loja
+            cena.onActivity { loja = it.sistema.loja }
+            Loja.ITENS.forEach { i ->
+                val o = i.origem as? Origem.Computador ?: return@forEach
+                val f = loja.trazer(o.endereco, o.arquivo)
+                android.util.Log.i("XOS_INTEGRACAO", "Loja: ${i.nome}, ${f.length()} bytes")
+                f.delete()
+            }
+        }
+    }
+
     /** Baixa os 410 MB do endereço real, como no celular: prova que os pedaços existem e formam o arquivo certo. */
     @Test fun motorBaixaInteiroDoEnderecoReal() {
         assumeTrue("Só no roteiro de integrações", "io.xos.pc" in shell("pm list packages io.xos.pc"))

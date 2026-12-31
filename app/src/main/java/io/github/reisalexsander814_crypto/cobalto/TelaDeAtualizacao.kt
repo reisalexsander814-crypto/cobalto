@@ -14,9 +14,12 @@ import xos.nucleo.formatarBytes
 
 /** O que mudou nesta versão, mostrado uma vez a quem atualizou. */
 val NOVIDADES = listOf(
-    "Atualização de verdade: o X-OS procura toda vez que é aberto, e um toque baixa e instala",
-    "Análise e testes do aparelho juntos em um programa só, com um relatório",
-    "Visual CORELINE e instalação do motor do Windows em Emulação",
+    "O emulador agora é parte do X-OS: sem ícone separado, e os programas abrem por cima dele",
+    "Preparar emulação: um toque e o X-OS olha o celular, instala e ajusta tudo sozinho",
+    "Loja: Steam, jogos e aplicativos para instalar com um toque",
+    "Barra de tarefas no centro e menu iniciar com Fixado e Recomendações, como em um PC",
+    "Toque em um arquivo .exe no Explorador para abrir",
+    "Não quer mais o emulador? Remova em Emulação; o X-OS continua normal",
 )
 
 @Composable
@@ -24,7 +27,7 @@ fun JanelaDeNovidades(sistema: Sistema) = DialogoPC(
     "Novidades do X-OS", sistema::fecharNovidades,
     botoes = {
         BotaoPC("Fechar", "fechar-novidades", aoTocar = sistema::fecharNovidades)
-        BotaoPC("Abrir Análise e testes", "novidades-analise", principal = true) { sistema.fecharNovidades(); sistema.abrir(Programa.DIAGNOSTICO) }
+        BotaoPC("Abrir Emulação", "novidades-emulacao", principal = true) { sistema.fecharNovidades(); sistema.abrir(Programa.WINDOWS) }
     },
 ) { Lista(NOVIDADES) }
 

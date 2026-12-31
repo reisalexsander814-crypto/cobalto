@@ -53,14 +53,14 @@ class Configuracoes(contexto: Context) {
     var jogosExtras: List<String> by Lista("jogosExtras", emptyList())
 
     /** Programas presos à barra de tarefas. */
-    var fixados: List<String> by Lista("fixados", listOf(Programa.ARQUIVOS.name, Programa.NAVEGADOR.name, Programa.TERMINAL.name))
+    var fixados: List<String> by Lista("fixados", listOf(Programa.ARQUIVOS.name, Programa.NAVEGADOR.name, Programa.TERMINAL.name, Programa.LOJA.name))
 
     /** Fixados no menu iniciar: programas do X-OS ou aplicativos do celular. */
     var noMenu: List<String> by Lista(
         "noMenu",
         listOf(
             Programa.NAVEGADOR, Programa.ARQUIVOS, Programa.EDITOR, Programa.TERMINAL, Programa.CONFIGURACOES,
-            Programa.JOGOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS,
+            Programa.LOJA, Programa.JOGOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS,
             Programa.DIAGNOSTICO, Programa.PERIFERICOS,
         ).map { it.name },
     )
@@ -89,7 +89,7 @@ class Configuracoes(contexto: Context) {
         "atalhos",
         listOf(
             Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.TERMINAL.name,
-            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name, Programa.JOGOS.name, Programa.WINDOWS.name,
+            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.LOJA.name, Programa.APLICATIVOS.name, Programa.JOGOS.name, Programa.WINDOWS.name,
             Programa.DIAGNOSTICO.name, Programa.PERIFERICOS.name,
         ),
     )

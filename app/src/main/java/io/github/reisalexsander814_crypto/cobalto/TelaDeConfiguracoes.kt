@@ -291,7 +291,7 @@ internal fun Texto(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurf
 @Composable
 internal fun Par(nome: String, valor: String) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
     Text(nome, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
-    Text(valor, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
+    Text(valor, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

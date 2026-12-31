@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import android.content.pm.PackageManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -23,10 +24,10 @@ data class ProgramaDoWindows(val atalho: AtalhoDoWindows, val compatibilidade: C
 }
 
 /**
- * Biblioteca dos programas que a pessoa exportou do X_os.1 ou do Winlator. O X-OS só pede ao motor
- * para abrir: quem executa é o outro aplicativo, em tela cheia, e o X-OS não sabe se deu certo.
+ * Biblioteca dos programas do Windows: os arquivos .exe que a pessoa escolheu, os que ela instalou dentro do
+ * Windows virtual e os atalhos exportados de outro Winlator. O X-OS não sabe se um programa funcionou.
  */
-class ProgramasDoWindows(private val contexto: Context, private val celular: File, private val avisos: CentralDeAvisos) : AmbienteExterno {
+class ProgramasDoWindows(private val contexto: Context, private val celular: File, private val avisos: CentralDeAvisos, private val emulacao: Emulacao) : AmbienteExterno {
     private val dados = contexto.getSharedPreferences("windows", Context.MODE_PRIVATE)
     override val nome = "Programas do Windows"
 
@@ -62,21 +63,45 @@ class ProgramasDoWindows(private val contexto: Context, private val celular: Fil
             val app = runCatching { pm.getApplicationInfo(pacote, 0) }.getOrNull() ?: return@mapNotNull null
             // Pergunta ao Android em vez de presumir: cada versão do Winlator decide se aceita ser aberta de fora.
             val tela = ComponentName(pacote, "$classe.XServerDisplayActivity")
-            val aberta = runCatching { pm.getActivityInfo(tela, 0) }.getOrNull()?.let { it.exported && it.permission == null } == true
+            val aberta = runCatching { pm.getActivityInfo(tela, 0) }.getOrNull()?.let { it.exported && (it.permission == null || contexto.checkSelfPermission(it.permission) == PackageManager.PERMISSION_GRANTED) } == true
             MotorDeWindows(pacote, app.loadLabel(pm).toString(), tela.takeIf { aberta })
         }
         val lidos = if (!Environment.isExternalStorageManager()) emptyList() else PASTAS.flatMap { p ->
             File(celular, p).listFiles { f -> f.isFile && f.name.endsWith(".desktop", true) && f.length() < 256 * 1024 }.orEmpty().toList()
-        }.mapNotNull { f -> runCatching { comAnotacoes(lerAtalhoDoWindows(f.path, f.readText())) }.getOrNull() }
-            .sortedBy { it.atalho.nome.lowercase() }
+        }.mapNotNull { f -> runCatching { lerAtalhoDoWindows(f.path, f.readText()) }.getOrNull() }
+        val escolhidos = dados.getStringSet(ESCOLHIDOS, null).orEmpty().map(::File).filter { it.isFile }
+            .map { AtalhoDoWindows(it.path, it.nameWithoutExtension, null, it.path, emptyMap()) }
+        val dentro = emulacao.instalados().map { (nome, caminho, ambiente) -> AtalhoDoWindows(caminho, nome, ambiente, "Instalado no Windows virtual", emptyMap()) }
         motores = achados
-        programas = lidos
+        programas = (escolhidos + dentro + lidos).distinctBy { it.arquivo }.map(::comAnotacoes).sortedBy { it.atalho.nome.lowercase() }
     }
 
-    fun abrirMotor(m: MotorDeWindows) = iniciar(contexto.packageManager.getLaunchIntentForPackage(m.pacote), "${m.nome} não abriu")
+    fun abrirMotor(m: MotorDeWindows) = if (m.pacote == Emulacao.PACOTE) emulacao.abrirAjustes() else iniciar(contexto.packageManager.getLaunchIntentForPackage(m.pacote), "${m.nome} não abriu")
+
+    /** Guarda o programa na lista e abre. O arquivo precisa estar onde o emulador alcança: a memória do celular. */
+    fun abrirArquivo(f: File): Boolean {
+        val a = AtalhoDoWindows(f.path, f.nameWithoutExtension, null, f.path, emptyMap())
+        dados.edit().putStringSet(ESCOLHIDOS, dados.getStringSet(ESCOLHIDOS, null).orEmpty() + f.path).apply()
+        if (programas.none { it.atalho.arquivo == f.path }) programas = (programas + comAnotacoes(a)).sortedBy { it.atalho.nome.lowercase() }
+        return abrir(programas.first { it.atalho.arquivo == f.path })
+    }
+
+    fun ehEscolhido(p: ProgramaDoWindows) = p.atalho.arquivo.endsWith(".exe", true)
+
+    fun tirarDaLista(p: ProgramaDoWindows) {
+        dados.edit().putStringSet(ESCOLHIDOS, dados.getStringSet(ESCOLHIDOS, null).orEmpty() - p.atalho.arquivo).apply()
+        programas = programas - p
+    }
 
     fun abrir(p: ProgramaDoWindows): Boolean {
-        val m = motor ?: return false.also { avisos.avisar(nome, "Instale o X_os.1 para abrir programas do Windows") }
+        val nosso = ehEscolhido(p) || motor?.pacote == Emulacao.PACOTE
+        if (nosso) {
+            val onde = p.atalho.ambiente ?: emulacao.ambiente
+            val abriu = emulacao.abrirPrograma(p.atalho.arquivo, p.atalho.nome, onde)
+            if (abriu) contar(p) else avisos.avisar(p.atalho.nome, "Prepare a emulação primeiro, em Emulação")
+            return abriu
+        }
+        val m = motor ?: return false.also { avisos.avisar(nome, "Prepare a emulação para abrir programas do Windows") }
         val ambiente = p.atalho.ambiente
         if (m.execucao == null || ambiente == null) {
             avisos.avisar(p.atalho.nome, if (ambiente == null) "O atalho não diz em qual ambiente abrir. Exporte de novo pelo ${m.nome}" else "O ${m.nome} não aceita abrir um programa de fora. Escolha o programa lá dentro")
@@ -84,8 +109,10 @@ class ProgramasDoWindows(private val contexto: Context, private val celular: Fil
         }
         val intencao = Intent(Intent.ACTION_MAIN).setComponent(m.execucao)
             .putExtra("container_id", ambiente).putExtra("shortcut_path", p.atalho.arquivo).putExtra("shortcut_name", p.atalho.nome)
-        return iniciar(intencao, "${m.nome} não abriu este programa").also { if (it) anotar(p) { put("vezes", p.vezes + 1).put("ultima", System.currentTimeMillis()) } }
+        return iniciar(intencao, "${m.nome} não abriu este programa").also { if (it) contar(p) }
     }
+
+    private fun contar(p: ProgramaDoWindows) = anotar(p) { put("vezes", p.vezes + 1).put("ultima", System.currentTimeMillis()) }
 
     fun classificar(p: ProgramaDoWindows, c: Compatibilidade) = anotar(p) { put("compat", c.name) }
 
@@ -112,7 +139,8 @@ class ProgramasDoWindows(private val contexto: Context, private val celular: Fil
         /** Prefixo dos ícones de programas do Windows na área de trabalho. */
         const val CHAVE = "win:"
         private const val PREFERIDO = "motor"
-        /** Onde o X_os.1 e as versões "cmod" do Winlator gravam ao tocar em Exportar. */
+        private const val ESCOLHIDOS = "@escolhidos"
+        /** Onde o motor e as versões "cmod" do Winlator gravam ao tocar em Exportar. */
         private val PASTAS = listOf("Winlator/Shortcuts", "Download/Winlator/Frontend")
         private val CONHECIDOS = listOf(
             "io.xos.pc" to "com.winlator.cmod", "com.winlator.mali" to "com.winlator.cmod",

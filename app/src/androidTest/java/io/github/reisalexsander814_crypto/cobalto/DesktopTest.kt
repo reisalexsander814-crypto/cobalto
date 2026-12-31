@@ -384,6 +384,7 @@ class DesktopTest {
 
     @Test fun menuListaAplicativosDoCelularEAbreDeVerdade() {
         compose.onNodeWithTag("menu").performClick()
+        compose.onNodeWithTag("secao-TODOS").performClick()
         compose.onNodeWithTag("secao-CELULAR").performScrollTo().performClick()
         esperar("lista de aplicativos") { noSistema { it.aplicativos.isNotEmpty() } }
         compose.waitForIdle()
@@ -891,6 +892,18 @@ class DesktopTest {
         assertFalse(noSistema { it.perifericos.testando })
     }
 
+    @Test fun lojaSeparaPorSecaoPesquisaENaoPrometeSemEmulador() {
+        abrirPeloMenu(Programa.LOJA)
+        compose.onNodeWithTag("loja-JOGOS").performClick()
+        compose.onNodeWithTag("loja").performScrollToNode(hasTestTag("loja-item-Roblox"))
+        compose.onNodeWithTag("loja-PC").performClick()
+        compose.onNodeWithTag("loja").performScrollToNode(hasTestTag("loja-instalar-Steam"))
+        compose.onNodeWithTag("loja-instalar-Steam").performClick()
+        assertEquals("sem emulador, leva a preparar", "WINDOWS", noSistema { it.janelas.ativa?.programa })
+        assertEquals("nomes únicos", Loja.ITENS.size, Loja.ITENS.map { it.nome }.toSet().size)
+        assertTrue(Loja.ITENS.mapNotNull { (it.origem as? Origem.Computador)?.endereco ?: (it.origem as? Origem.Site)?.endereco }.all { it.startsWith("https://") })
+    }
+
     @Test fun motorSoFicaProntoSeOArquivoConferir() {
         val dados = ByteArray(300_000) { (it % 251).toByte() }
         val sha = java.security.MessageDigest.getInstance("SHA-256").digest(dados).joinToString("") { "%02x".format(it) }
@@ -904,6 +917,18 @@ class DesktopTest {
             File(contexto.filesDir, "motor").deleteRecursively()
             assertTrue("sem espaço", trazer(certa.copy(folga = Long.MAX_VALUE / 2)).isFailure)
             assertTrue(trazer(certa).getOrThrow().readBytes().contentEquals(dados))
+            assertFalse("preparar só com um toque", noSistema { it.emulacao.estado } is EstadoDaEmulacao.Preparando)
+            // Quem já tem o motor anterior baixa só a diferença, e um remendo errado não vira motor.
+            val antigo = File(contexto.cacheDir, "antigo").apply { writeBytes(dados.copyOf(200_000)) }
+            val receita = "2\nC 0 200000\nL 100000\n".toByteArray() + dados.copyOfRange(200_000, 300_000)
+            val gz = java.io.ByteArrayOutputStream().also { s -> java.util.zip.GZIPOutputStream(s).use { it.write(receita) } }.toByteArray()
+            Servidor(gz, "application/gzip").use { outro ->
+                fun remendar(f: FonteDoMotor) = kotlinx.coroutines.runBlocking { m.fonte = f; m.pronto.delete(); runCatching { m.remendar(antigo, Remendo(outro.url, 200_000, gz.size.toLong())) } }
+                assertTrue(remendar(certa).getOrThrow().readBytes().contentEquals(dados))
+                assertTrue(remendar(certa.copy(sha256 = "0".repeat(64))).isFailure)
+                assertFalse(m.pronto.exists())
+            }
+            antigo.delete()
             File(contexto.filesDir, "motor").deleteRecursively()
         }
     }
