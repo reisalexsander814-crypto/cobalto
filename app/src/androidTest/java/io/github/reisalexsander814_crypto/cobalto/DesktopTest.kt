@@ -815,7 +815,7 @@ class DesktopTest {
         escrever(a, "echo a-\$X\r")
         esperar("mesma sessão") { "a-viva" in textoDoTerminal(a) }
         // Tocar na barra leva à área em que o programa está.
-        compose.onNodeWithTag("barra-CALCULADORA").performClick()
+        compose.onNodeWithTag("barra-CALCULADORA").performScrollTo().performClick()
         compose.onNodeWithTag("janela-$b").assertIsDisplayed()
         assertEquals(1, noSistema { it.janelas.mesa })
         noSistema { it.levarParaMesa(b, 0) }

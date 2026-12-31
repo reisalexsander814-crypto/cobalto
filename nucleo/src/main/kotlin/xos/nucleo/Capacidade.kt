@@ -90,6 +90,7 @@ fun avaliar(f: FichaDoAparelho): List<Avaliacao> {
             conselho = when (windows) {
                 Nota.BOA -> "Comece com 1280x720 e aumente só depois de medir."
                 Nota.LIMITADA -> "Programas simples e jogos leves ou antigos. Comece com 854x480 e 30 quadros por segundo."
+                Nota.SEM_DADOS -> "Faltam dados para estimar. Comece por um programa pequeno e veja como vai."
                 else -> "O motor do Windows deve ter problemas sem estes recursos."
             },
         ),

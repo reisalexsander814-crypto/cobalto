@@ -116,13 +116,13 @@ fun TelaDaLoja(sistema: Sistema) {
 private fun Destaque(secao: SecaoDaLoja, sistema: Sistema, aoVerJogos: () -> Unit) {
     val cores = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Brush.horizontalGradient(listOf(cores.secondaryContainer, cores.tertiaryContainer))).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Brush.horizontalGradient(listOf(cores.secondaryContainer, cores.tertiary.copy(alpha = 0.55f)))).padding(16.dp),
         Arrangement.spacedBy(8.dp),
     ) {
         val pronto = sistema.emulacao.estado == EstadoDaEmulacao.Pronta
         if (secao == SecaoDaLoja.INICIO) {
             Text("Jogos e programas no seu X-OS", color = cores.onSurface, style = MaterialTheme.typography.titleLarge)
-            Text("Instale e jogue sem sair daqui", color = cores.onSurface, style = MaterialTheme.typography.bodyMedium)
+            Text("Cada um vem da loja ou do site oficial de quem faz", color = cores.onSurface, style = MaterialTheme.typography.bodyMedium)
             BotaoPC("Ver jogos", "loja-ver-jogos", principal = true, aoTocar = aoVerJogos)
         } else {
             Text(if (pronto) "Emulador pronto" else "Prepare o emulador primeiro", color = cores.onSurface, style = MaterialTheme.typography.titleMedium)
@@ -145,7 +145,7 @@ private fun Cartao(item: ItemDaLoja, volta: Int, sistema: Sistema) {
     ) {
         val icone = app?.icone
         if (icone != null) Image(icone, null, Modifier.size(44.dp))
-        else Box(Modifier.size(44.dp).background(Brush.verticalGradient(listOf(cores.primaryContainer, cores.tertiaryContainer)), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+        else Box(Modifier.size(44.dp).background(Brush.verticalGradient(listOf(cores.primaryContainer, cores.tertiary)), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             Text(item.nome.take(1), color = cores.onSurface, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
         }
         Text(item.nome, color = cores.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)

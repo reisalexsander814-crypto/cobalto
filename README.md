@@ -2,11 +2,11 @@
 
 Um desktop em tela cheia dentro de um aplicativo Android. Não usa root e não modifica o sistema. O nome do repositório é Cobalto.
 
-**Situação: versão 0.8.1, em teste no emulador; falta o teste no celular.** O que mudou está em [docs/entrega-0.8.1.md](docs/entrega-0.8.1.md). Funcionam a área de trabalho com ícones, a barra de tarefas, o menu Iniciar, as janelas, o Explorador, o Navegador, o Terminal, o Editor simples, downloads, mídia, visualizador, calculadora, processos, desempenho e configurações com backup. Programas do Windows e Linux pelo Termux são experimentais e dependem de outros aplicativos. Inteligência artificial e automações ainda não existem.
+**Situação: versão 0.9.0, em teste no emulador; falta o teste no celular.** O que mudou está em [docs/entrega-0.9.0.md](docs/entrega-0.9.0.md). Funcionam a área de trabalho com ícones, a barra de tarefas, o menu Iniciar, as janelas, o Explorador, o Navegador, o Terminal, o Editor simples, downloads, mídia, visualizador, calculadora, processos, desempenho e configurações com backup. Programas do Windows e Linux pelo Termux são experimentais e dependem de outros aplicativos. Inteligência artificial e automações ainda não existem.
 
 ## Instalar
 
-1. Abra a ramificação `resultados-versao-0.8.1` e baixe `cobalto.apk` no celular.
+1. Abra a ramificação `resultados-versao-0.9.0` e baixe `cobalto.apk` no celular.
 2. Abra o arquivo e permita a instalação, se o Android pedir.
 
 Requer Android 11 ou superior. Instalar por cima da versão anterior mantém os dados.

@@ -73,14 +73,21 @@ class IntegracoesTest {
         assertEquals("sem ícone próprio", null, contexto.packageManager.getLaunchIntentForPackage(Emulacao.PACOTE))
 
         cena.onActivity { assertTrue(e.abrirPrograma(null, "Windows")) }
-        Thread.sleep(8_000)
-        val pilha = shell("dumpsys activity activities")
-        val tarefa = Regex("""topResumedActivity=ActivityRecord\{\S+ \S+ (\S+) t(\d+)""").find(pilha)
+        // Aqui o programa fecha logo: o processador do computador de teste não é ARM. Basta vê-lo por cima do X-OS.
+        val naFrente = Regex("""topResumedActivity=ActivityRecord\{\S+ \S+ (\S+) t(\d+)""")
+        var pilha = ""
+        var tarefa: MatchResult? = null
+        val limite = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < limite) {
+            pilha = shell("dumpsys activity activities")
+            tarefa = naFrente.find(pilha)
+            if (tarefa != null && Emulacao.PACOTE in tarefa.groupValues[1]) break
+            Thread.sleep(200)
+        }
         android.util.Log.i("XOS_INTEGRACAO", "Na frente: ${tarefa?.value}")
-        assertTrue("${tarefa?.value}", Emulacao.PACOTE in tarefa!!.groupValues[1])
-        assertTrue("mesma tarefa do X-OS", Regex("""ActivityRecord\{\S+ \S+ ${Regex.escape(contexto.packageName)}/\S+ t${tarefa.groupValues[2]}\b""").containsMatchIn(pilha))
-        shell("am force-stop ${Emulacao.PACOTE}")
-        Thread.sleep(3_000)
+        assertTrue("${tarefa?.value}", tarefa != null && Emulacao.PACOTE in tarefa.groupValues[1])
+        assertTrue("mesma tarefa do X-OS", Regex("""ActivityRecord\{\S+ \S+ ${Regex.escape(contexto.packageName)}/\S+ t${tarefa!!.groupValues[2]}\b""").containsMatchIn(pilha))
+        esperar("volta para o X-OS", 60) { naFrente.find(shell("dumpsys activity activities"))?.groupValues?.get(1).orEmpty().startsWith(contexto.packageName) }
 
         cena.onActivity { it.sistema.emulacao.remover() }
         esperar("remoção", 60) { Emulacao.PACOTE !in shell("pm list packages ${Emulacao.PACOTE}") }

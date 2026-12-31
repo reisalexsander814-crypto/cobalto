@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Brush
@@ -233,7 +234,17 @@ private fun Programas(sistema: Sistema, modifier: Modifier) {
     val fixados = sistema.configuracoes.fixados
     val ordem = (fixados + sistema.janelas.janelas.sortedBy { it.id }.map { it.programa }).distinct()
         .mapNotNull { nome -> Programa.entries.find { it.name == nome } }
-    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    val rolagem = rememberScrollState()
+    val passo = with(LocalDensity.current) { 44.dp.roundToPx() }
+    // Em pé cabem poucos: o programa da frente nunca fica escondido fora da barra.
+    val ativo = ordem.indexOfFirst { it.name == sistema.janelas.ativa?.programa }
+    LaunchedEffect(ativo, rolagem.viewportSize, rolagem.maxValue) {
+        if (ativo >= 0 && rolagem.viewportSize > 0) {
+            if (ativo * passo < rolagem.value) rolagem.scrollTo(ativo * passo)
+            else if ((ativo + 1) * passo > rolagem.value + rolagem.viewportSize) rolagem.scrollTo((ativo + 1) * passo - rolagem.viewportSize)
+        }
+    }
+    Row(modifier.horizontalScroll(rolagem), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         ordem.forEach { p -> BotaoDoPrograma(p, abertos[p.name].orEmpty(), p.name in fixados, sistema) }
     }
 }
