@@ -1,6 +1,7 @@
 package io.github.reisalexsander814_crypto.cobalto
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.pm.ActivityInfo
 import android.os.Bundle
@@ -71,9 +72,12 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var voltas = 0
                 while (true) {
                     delay(3_000)
-                    sistema.guardarSessao()
+                    sistema.guardarSessaoAosPoucos()
+                    // Desde o Android 14, o sistema não avisa mais o aplicativo que está na tela: é preciso perguntar.
+                    if (++voltas % VOLTAS_ENTRE_CONSULTAS == 0 && memoriaApertada()) sistema.liberarMemoria()
                 }
             }
         }
@@ -107,6 +111,9 @@ class MainActivity : ComponentActivity() {
         // UI_HIDDEN só avisa que a pessoa trocou de aplicativo; não é falta de memória.
         if (level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && level >= NIVEL_DE_APERTO) sistema.liberarMemoria()
     }
+
+    private fun memoriaApertada(): Boolean =
+        ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.lowMemory
 
     /** Atalhos com Ctrl+Alt, que não brigam com os do Android nem com os do terminal. */
     @SuppressLint("RestrictedApi") // O método é público no Android; só a versão intermediária da biblioteca é restrita.
@@ -148,7 +155,11 @@ class MainActivity : ComponentActivity() {
         finishAndRemoveTask()
     }
 
-    private companion object { const val NIVEL_DE_APERTO = 10 }
+    private companion object {
+        const val NIVEL_DE_APERTO = 10
+        /** Uma consulta por minuto. */
+        const val VOLTAS_ENTRE_CONSULTAS = 20
+    }
 }
 
 enum class Atalho(val teclas: String, val descricao: String, val tecla: Int, val acao: (Sistema) -> Unit) {

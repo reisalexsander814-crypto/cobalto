@@ -97,8 +97,7 @@ private fun AcoesDeJogo(sistema: Sistema, aoExplicar: () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BotaoPC("Economia de energia", "jogos-economia") { tela(Settings.ACTION_BATTERY_SAVER_SETTINGS) }
         BotaoPC("Tela", "jogos-tela") { tela(Settings.ACTION_DISPLAY_SETTINGS) }
-        BotaoPC("Bluetooth", "jogos-bluetooth") { tela(Settings.ACTION_BLUETOOTH_SETTINGS) }
-        BotaoPC("Testar controle", "jogos-controle") { sistema.abrir(Programa.PERIFERICOS) }
+        BotaoPC("Controles e Bluetooth", "jogos-controle") { sistema.abrir(Programa.PERIFERICOS) }
         BotaoPC("Jogos de Windows", "jogos-windows") { sistema.abrir(Programa.WINDOWS) }
         BotaoPC("Qual modalidade usar", "jogos-modalidades", aoTocar = aoExplicar)
     }

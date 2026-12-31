@@ -60,7 +60,7 @@ class Configuracoes(contexto: Context) {
         "noMenu",
         listOf(
             Programa.NAVEGADOR, Programa.ARQUIVOS, Programa.EDITOR, Programa.TERMINAL, Programa.CONFIGURACOES,
-            Programa.JOGOS, Programa.PROCESSOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS,
+            Programa.JOGOS, Programa.MONITOR, Programa.CALCULADORA, Programa.MIDIA, Programa.APLICATIVOS, Programa.WINDOWS,
             Programa.DIAGNOSTICO, Programa.PERIFERICOS, Programa.TESTES,
         ).map { it.name },
     )
@@ -88,14 +88,14 @@ class Configuracoes(contexto: Context) {
     var atalhos: List<String> by Lista(
         "atalhos",
         listOf(
-            Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.ARQUIVOS.name, Programa.TERMINAL.name,
+            Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.TERMINAL.name,
             Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name, Programa.JOGOS.name, Programa.WINDOWS.name,
             Programa.DIAGNOSTICO.name, Programa.PERIFERICOS.name, Programa.TESTES.name,
         ),
     )
 
     private fun Lista(chave: String, inicial: List<String>) = Preferencia<List<String>>({
-        getString(chave, null)?.split('\n')?.filter { it.isNotEmpty() } ?: inicial
+        getString(chave, null)?.split('\n')?.filter { it.isNotEmpty() }?.map { UNIDOS[it] ?: it }?.distinct() ?: inicial
     }) { putString(chave, it.joinToString("\n")) }
 
     private inner class Preferencia<T>(
@@ -115,6 +115,9 @@ class Configuracoes(contexto: Context) {
     companion object {
         val FONTES = 8..24
         val ESCALAS = 70..120
+
+        /** Programas que viraram parte de outro. Vale também para backups antigos: o atalho leva ao novo lugar. */
+        private val UNIDOS = mapOf("PROCESSOS" to Programa.MONITOR.name)
 
         private inline fun <reified E : Enum<E>> enumDe(nome: String?, padrao: E): E =
             enumValues<E>().find { it.name == nome } ?: padrao

@@ -8,7 +8,7 @@
 | Alvo de vídeo | Chips Mali, como o do Infinix | Geral |
 | Aceita que o X-OS escolha o programa | **Sim, provado no emulador** | Não na versão 11.2, [segundo outro projeto](https://github.com/justeozan/orivo/pull/36). Não verificado aqui |
 | Exporta atalhos | Sim, em `Winlator/Shortcuts` | Não verificado |
-| Licença | MIT, com partes em LGPL e GPL 3 | MIT, com partes de terceiros |
+| Licença | MIT, com partes em LGPL e GPL 3 | LGPL 2.1 no arquivo de licença atual (conferido em 31/12/2026), com partes de terceiros |
 | Regra do Android | Alvo 28: não pode ir para a Play Store | Não verificado |
 
 **Não há vencedor definido.** O X_os.1 se integra melhor. Qual deles roda melhor no Infinix só o teste abaixo dirá.

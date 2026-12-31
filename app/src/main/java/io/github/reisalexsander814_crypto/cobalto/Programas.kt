@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,8 +71,7 @@ fun ConteudoDaJanela(janela: Janela, sistema: Sistema) {
         Programa.MIDIA -> TelaDeMidia(janela, sistema)
         Programa.CALCULADORA -> TelaDaCalculadora()
         Programa.APLICATIVOS -> TelaDeAplicativos(sistema)
-        Programa.MONITOR -> Monitor(sistema)
-        Programa.PROCESSOS -> Processos(sistema)
+        Programa.MONITOR -> DesempenhoEProcessos(sistema)
         Programa.JOGOS -> TelaDeJogos(sistema)
         Programa.DIAGNOSTICO -> TelaDeDiagnostico(sistema)
         Programa.PERIFERICOS -> TelaDePerifericos(sistema)
@@ -97,8 +97,9 @@ private fun <T> lerPeriodicamente(inicial: T, intervaloMs: Long, leitura: () -> 
     }
 }
 
+/** Leitura contínua: as taxas, como a velocidade da rede, só existem a partir da segunda. */
 @Composable
-private fun leiturasDoAparelho(intervaloMs: Long): State<List<GrupoDeLeituras>> {
+internal fun leiturasDoAparelho(intervaloMs: Long): State<List<GrupoDeLeituras>> {
     val contexto = LocalContext.current.applicationContext
     val monitor = remember { MonitorDeHardware(contexto) }
     return lerPeriodicamente(emptyList(), intervaloMs, monitor::lerTudo)
@@ -123,6 +124,23 @@ private fun JanelaDoTerminal(janela: Janela, sistema: Sistema) {
                 },
                 onFailure = { Aviso("O terminal não abriu: ${it.message ?: it}") },
             )
+        }
+    }
+}
+
+private enum class AbaDoMonitor(val titulo: String) { DESEMPENHO("Desempenho"), PROCESSOS("Processos") }
+
+/** Só a aba da frente faz leituras. */
+@Composable
+private fun DesempenhoEProcessos(sistema: Sistema) {
+    var aba by rememberSaveable { mutableStateOf(AbaDoMonitor.DESEMPENHO) }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.padding(start = 12.dp, top = 10.dp, end = 12.dp)) { Escolha(AbaDoMonitor.entries, aba, { it.titulo }, "aba-do-monitor") { aba = it } }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when (aba) {
+                AbaDoMonitor.DESEMPENHO -> Monitor(sistema)
+                AbaDoMonitor.PROCESSOS -> Processos(sistema)
+            }
         }
     }
 }

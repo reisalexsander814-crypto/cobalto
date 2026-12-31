@@ -133,8 +133,11 @@ class Sistema(app: Application) : AndroidViewModel(app) {
         if (info.firstInstallTime == info.lastUpdateTime) return
         // Só os que a pessoa ainda não viu: atalhos que ela já tirou não voltam.
         val novos = listOfNotNull(
-            Programa.JOGOS.takeIf { vista < 6 }, Programa.WINDOWS.takeIf { vista < 6 }, Programa.TESTES.takeIf { vista < 6 }, Programa.DIAGNOSTICO, Programa.PERIFERICOS,
+            Programa.JOGOS.takeIf { vista < 6 }, Programa.WINDOWS.takeIf { vista < 6 }, Programa.TESTES.takeIf { vista < 6 },
+            Programa.DIAGNOSTICO.takeIf { vista < 7 }, Programa.PERIFERICOS.takeIf { vista < 7 },
         ).map { it.name }
+        // "Este Computador" e "Explorador" abriam a mesma coisa. Só tira o segundo de quem nunca mexeu nos ícones originais.
+        if (vista < 8 && configuracoes.atalhos.take(ICONES_ORIGINAIS.size) == ICONES_ORIGINAIS) configuracoes.atalhos -= Programa.ARQUIVOS.name
         configuracoes.atalhos += novos - configuracoes.atalhos.toSet()
         configuracoes.noMenu += novos - configuracoes.noMenu.toSet()
         mostrarNovidades = true
@@ -474,9 +477,17 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     fun textosNaoSalvos(): List<Pair<String, String>> =
         documentos.values.filter { it.alterado }.map { (it.arquivo?.name ?: "Sem título.txt") to it.texto }
 
-    fun guardarSessao() {
-        val textos = documentos.filterValues { it.alterado }.mapValues { it.value.texto }
-        sessao.guardar(janelas.gravar(), textos)
+    private fun textosAlterados() = documentos.filterValues { it.alterado }.mapValues { it.value.texto }
+
+    /** Grava na hora. Para quando o X-OS está saindo da frente e pode ser encerrado logo depois. */
+    fun guardarSessao() = sessao.guardar(sessao.novoNumero(), janelas.gravar(), textosAlterados())
+
+    /** Cópia periódica: o retrato é tirado na linha principal, e só a gravação espera o armazenamento. */
+    suspend fun guardarSessaoAosPoucos() {
+        val numero = sessao.novoNumero()
+        val retrato = janelas.gravar()
+        val textos = textosAlterados()
+        withContext(Dispatchers.IO) { sessao.guardar(numero, retrato, textos) }
     }
 
     /** Chamado ao sair. Texto não salvo vira rascunho, para o toque em Sair ser imediato e seguro. */
@@ -572,8 +583,14 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
         /** Aumentar junto com a lista em NOVIDADES. */
-        private const val VERSAO_DAS_NOVIDADES = 7
+        private const val VERSAO_DAS_NOVIDADES = 8
         private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
+
+        /** Como a área de trabalho começava até a versão 0.7.0. */
+        private val ICONES_ORIGINAIS = listOf(
+            Local.COMPUTADOR.chave, Local.LIXEIRA.chave, Programa.NAVEGADOR.name, Programa.ARQUIVOS.name, Programa.TERMINAL.name,
+            Local.DOCUMENTOS.chave, Local.DOWNLOADS.chave, Programa.CONFIGURACOES.name, Programa.APLICATIVOS.name,
+        )
 
         fun tipoDe(nome: String): String =
             MimeTypeMap.getSingleton().getMimeTypeFromExtension(nome.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"

@@ -55,24 +55,23 @@ import java.util.Locale
 
 /**
  * Só o que um aplicativo comum controla: volume de mídia, brilho desta tela e orientação do X-OS.
- * Wi-Fi e Bluetooth mostram o estado e abrem o painel do Android, que é quem pode ligar e desligar.
+ * O Wi-Fi abre o painel do Android, que é quem pode ligar e desligar. O Bluetooth abre Periféricos, a central dele no X-OS.
  */
 @Composable
 fun AjustesRapidos(sistema: Sistema) {
-    val contexto = LocalContext.current
     val cores = MaterialTheme.colorScheme
     val rede by redeAtual()
     val carga by cargaAtual()
-    val bluetooth = remember { bluetoothLigado(contexto) }
+    val bluetooth by bluetoothAtual()
     Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp).testTag("ajustes-rapidos"), Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Quadro(rede.icone, "Internet", rede.titulo, rede != Rede.NENHUMA, Modifier.weight(1f)) {
                 sistema.tentarAbrir(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY), "O painel de internet não abriu")
             }
             Quadro(
-                R.drawable.ic_bluetooth, "Bluetooth", when (bluetooth) { true -> "Ligado"; false -> "Desligado"; null -> "Indisponível" },
+                R.drawable.ic_bluetooth, "Bluetooth", descreverBluetooth(bluetooth),
                 bluetooth == true, Modifier.weight(1f),
-            ) { sistema.tentarAbrir(Intent(Settings.ACTION_BLUETOOTH_SETTINGS), "A tela de Bluetooth não abriu") }
+            ) { sistema.abrir(Programa.PERIFERICOS) }
         }
         val c = sistema.configuracoes
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -2,11 +2,11 @@
 
 Um desktop em tela cheia dentro de um aplicativo Android. Não usa root e não modifica o sistema. O nome do repositório é Cobalto.
 
-**Situação: versão 0.5, Fase 1 implementada e aprovada no emulador; falta o teste no celular.** O relatório está em [docs/fase-1/FASE-1-RELATORIO.md](docs/fase-1/FASE-1-RELATORIO.md). Funcionam a área de trabalho com ícones, a barra de tarefas, o menu Iniciar, as janelas, o Explorador, o Navegador, o Terminal, o Editor simples, downloads, mídia, visualizador, calculadora, processos, desempenho e configurações com backup. Programas do Windows e Linux pelo Termux são experimentais e dependem de outros aplicativos. Inteligência artificial e automações ainda não existem.
+**Situação: versão 0.7.1, em teste no emulador; falta o teste no celular.** O que mudou está em [docs/entrega-0.7.1.md](docs/entrega-0.7.1.md). Funcionam a área de trabalho com ícones, a barra de tarefas, o menu Iniciar, as janelas, o Explorador, o Navegador, o Terminal, o Editor simples, downloads, mídia, visualizador, calculadora, processos, desempenho e configurações com backup. Programas do Windows e Linux pelo Termux são experimentais e dependem de outros aplicativos. Inteligência artificial e automações ainda não existem.
 
 ## Instalar
 
-1. Abra a ramificação `resultados-fase-1-fundacao` (0.5) ou `resultados` (0.4) e baixe `cobalto.apk` no celular.
+1. Abra a ramificação `resultados-versao-0.7.1` e baixe `cobalto.apk` no celular.
 2. Abra o arquivo e permita a instalação, se o Android pedir.
 
 Requer Android 11 ou superior. Instalar por cima da versão anterior mantém os dados.
@@ -25,7 +25,7 @@ Requer Android 11 ou superior. Instalar por cima da versão anterior mantém os 
 - O Terminal só tem os comandos que já vêm no Android.
 - O Editor não tem abas, número de linha nem cores de sintaxe.
 - Os aplicativos do celular abrem no Android, fora das janelas do X-OS.
-- Wi-Fi e Bluetooth abrem o painel do Android.
+- O Wi-Fi abre o painel do Android. O Bluetooth é pareado na tela do Android, aberta por Periféricos.
 
 ## Compilar
 

@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -53,6 +54,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
 import java.util.Date
 
@@ -104,6 +106,23 @@ fun cargaAtual(): State<Carga?> {
 /** Nulo quando o aparelho não tem Bluetooth ou não informa. */
 fun bluetoothLigado(contexto: Context): Boolean? =
     runCatching { contexto.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled }.getOrNull()
+
+/** Estado do Bluetooth, avisado pelo Android a cada mudança. */
+@Composable
+fun bluetoothAtual(): State<Boolean?> {
+    val contexto = LocalContext.current.applicationContext
+    return produceState(remember { bluetoothLigado(contexto) }) {
+        val ouvinte = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) { value = bluetoothLigado(contexto) }
+        }
+        // O aviso é protegido: só o Android pode enviar. O serviço de Bluetooth não roda como sistema, por isso EXPORTED.
+        ContextCompat.registerReceiver(contexto, ouvinte, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), ContextCompat.RECEIVER_EXPORTED)
+        value = bluetoothLigado(contexto)
+        awaitDispose { contexto.unregisterReceiver(ouvinte) }
+    }
+}
+
+fun descreverBluetooth(ligado: Boolean?): String = when (ligado) { true -> "Ligado"; false -> "Desligado"; null -> "Indisponível" }
 
 /** Barra fixa de ponta a ponta. Fica fora da área das janelas: nada consegue cobrir o botão de sair. */
 @Composable
@@ -237,7 +256,6 @@ private fun BotaoDoPrograma(p: Programa, janelas: List<xos.janelas.Janela>, fixa
 @Composable
 private fun Bandeja(sistema: Sistema, ampla: Boolean) {
     val cores = MaterialTheme.colorScheme
-    val contexto = LocalContext.current
     val rede by redeAtual()
     val carga by cargaAtual()
     Row(
@@ -249,8 +267,7 @@ private fun Bandeja(sistema: Sistema, ampla: Boolean) {
     ) {
         Icon(painterResource(rede.icone), null, Modifier.size(17.dp), tint = cores.onSurface)
         if (ampla) {
-            // Relido quando o painel abre ou fecha; o Android não avisa um aplicativo comum a cada mudança.
-            val ligado = remember(sistema.painel) { bluetoothLigado(contexto) }
+            val ligado by bluetoothAtual()
             if (ligado == true) Icon(painterResource(R.drawable.ic_bluetooth), null, Modifier.size(16.dp), tint = cores.onSurface)
             Icon(painterResource(R.drawable.ic_volume), null, Modifier.size(17.dp), tint = cores.onSurface)
         }

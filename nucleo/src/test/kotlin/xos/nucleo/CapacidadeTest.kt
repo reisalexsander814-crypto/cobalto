@@ -50,6 +50,13 @@ class CapacidadeTest {
         assertTrue(avaliar(f).all { it.motivos.isNotEmpty() && it.conselho.isNotBlank() })
     }
 
+    @Test fun atualizacaoSoDeQuemAssinouAInstalada() {
+        assertTrue(mesmaOrigem(setOf("a"), setOf("a")))
+        assertTrue("troca de chave declarada", mesmaOrigem(setOf("a"), setOf("a", "b")))
+        assertTrue("chave nova sem a antiga", !mesmaOrigem(setOf("a"), setOf("b")))
+        assertTrue("sem dados, não confia", !mesmaOrigem(emptySet(), setOf("a")) && !mesmaOrigem(setOf("a"), emptySet()))
+    }
+
     @Test fun versaoDoVulkan() {
         assertEquals("1.3", VersaoGrafica.doVulkan(0x403000).toString())
         assertEquals("1.1", VersaoGrafica.doVulkan(4198400).toString())

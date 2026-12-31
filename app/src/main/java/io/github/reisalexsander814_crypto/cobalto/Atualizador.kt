@@ -2,6 +2,9 @@ package io.github.reisalexsander814_crypto.cobalto
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
+import xos.nucleo.mesmaOrigem
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -32,7 +36,7 @@ sealed interface EstadoDaAtualizacao {
 
 /**
  * Procura versões novas no repositório do projeto. Só baixa quando a pessoa manda, e quem instala é o
- * Android, com a confirmação dele. O Android também recusa um APK assinado com outra chave.
+ * Android, com a confirmação dele. A assinatura é conferida aqui e, de novo, pelo Android.
  */
 class Atualizador(private val contexto: Context, private val escopo: CoroutineScope, private val doAndroid: AplicativosDoAndroid) {
     private val dados = contexto.getSharedPreferences("atualizacao", Context.MODE_PRIVATE)
@@ -142,8 +146,10 @@ class Atualizador(private val contexto: Context, private val escopo: CoroutineSc
                 }
             }
             if (conta.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) } != v.sha256) throw IOException("O arquivo não confere com o anunciado")
-            val info = contexto.packageManager.getPackageArchiveInfo(f.path, 0) ?: throw IOException("O arquivo não é um aplicativo")
+            @Suppress("DEPRECATION", "PackageManagerGetSignatures") // Alguns aparelhos só preenchem a forma antiga para arquivos.
+            val info = contexto.packageManager.getPackageArchiveInfo(f.path, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES) ?: throw IOException("O arquivo não é um aplicativo")
             if (info.packageName != contexto.packageName || info.longVersionCode != v.codigo) throw IOException("O arquivo não é esta versão do X-OS")
+            if (!mesmaOrigem(assinaturasAtuais(), assinaturasDe(info))) throw IOException("O arquivo não foi assinado por quem fez esta versão do X-OS")
             return f
         } catch (e: IOException) {
             f.delete()
@@ -152,6 +158,20 @@ class Atualizador(private val contexto: Context, private val escopo: CoroutineSc
             c.disconnect()
         }
     }
+
+    private fun assinaturasAtuais(): Set<String> =
+        contexto.packageManager.getPackageInfo(contexto.packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo?.apkContentsSigners.orEmpty().map(::impressao).toSet()
+
+    /** Inclui as chaves anteriores declaradas no arquivo: é assim que uma troca de chave legítima é reconhecida. */
+    @Suppress("DEPRECATION")
+    private fun assinaturasDe(info: PackageInfo): Set<String> {
+        val s = info.signingInfo
+        val todas = (if (s == null) null else if (s.hasMultipleSigners()) s.apkContentsSigners else s.signingCertificateHistory) ?: info.signatures
+        return todas.orEmpty().map(::impressao).toSet()
+    }
+
+    private fun impressao(s: Signature): String =
+        MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
 
     private fun java.io.InputStream.readNBytesAte(limite: Int): ByteArray {
         val saida = java.io.ByteArrayOutputStream()

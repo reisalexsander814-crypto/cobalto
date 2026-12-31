@@ -48,6 +48,7 @@ fun TelaDePerifericos(sistema: Sistema) {
                 BotaoPC("Layout do teclado", "perifericos-teclado") { sistema.tentarAbrir(Intent(Settings.ACTION_HARD_KEYBOARD_SETTINGS), "A tela de teclado físico não abriu") }
             }
         }
+        item { val bluetooth by bluetoothAtual(); Par("Bluetooth", descreverBluetooth(bluetooth)) }
         if (p.testando) item { PainelDeTeste(p) }
         item { TituloDeSecao("Conectados agora") }
         if (p.conectados.isEmpty()) item { Texto("Nenhum teclado, mouse ou controle externo. Pareie pelo Bluetooth do Android ou ligue pelo adaptador USB OTG: a lista se atualiza sozinha.") }

@@ -891,6 +891,38 @@ class DesktopTest {
         assertFalse(noSistema { it.perifericos.testando })
     }
 
+    @Test fun redeEmConfiguracoesPassaAMostrarVelocidade() {
+        abrirPeloMenu(Programa.CONFIGURACOES)
+        noSistema { it.categoria = "REDE" }
+        // A primeira leitura não tem com o que comparar; a segunda já traz bytes por segundo.
+        esperar("velocidade da rede") {
+            compose.waitForIdle()
+            compose.onAllNodesWithText("/s", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test fun bluetoothTemUmaCentralSo() {
+        compose.onNodeWithTag("rapido").performClick()
+        compose.onNodeWithTag("quadro-Bluetooth").performClick()
+        assertEquals("PERIFERICOS", noSistema { it.janelas.ativa?.programa })
+        noSistema { it.abrirConfiguracoes("BLUETOOTH") }
+        compose.onNodeWithTag("abrir-perifericos").performClick()
+        assertEquals("PERIFERICOS", noSistema { it.janelas.ativa?.programa })
+        assertEquals("uma janela só", 1, noSistema { s -> s.janelas.janelas.count { it.programa == "PERIFERICOS" } })
+    }
+
+    @Test fun processosViraramAbaEAtalhosAntigosContinuamValendo() {
+        abrirPeloMenu(Programa.MONITOR)
+        compose.onNodeWithTag("aba-do-monitor-PROCESSOS").performClick()
+        compose.onNodeWithTag("processos").assertIsDisplayed()
+        compose.onNodeWithTag("aba-do-monitor-DESEMPENHO").performClick()
+        esperarNaTela("monitor")
+        contexto.getSharedPreferences("configuracoes", 0).edit().putString("fixados", "PROCESSOS\nTERMINAL\nMONITOR").commit()
+        noSistema { it.configuracoes.reler() }
+        assertEquals(listOf("MONITOR", "TERMINAL"), noSistema { it.configuracoes.fixados })
+        assertFalse("ícone repetido", noSistema { Programa.ARQUIVOS.name in it.configuracoes.atalhos })
+    }
+
     @Test fun roteiroDeTestesGeraRelatorioSemDadosPessoais() {
         contexto.getSharedPreferences("testes", 0).edit().clear().commit()
         File(home, "segredo-da-pessoa.txt").writeText("x")

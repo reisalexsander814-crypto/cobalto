@@ -1,6 +1,7 @@
 package io.github.reisalexsander814_crypto.cobalto
 
 import java.io.File
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Cópia do desktop em disco. Existe enquanto o X-OS está aberto e é apagada ao sair; se estiver lá
@@ -13,6 +14,11 @@ class SessaoSalva(private val pasta: File) {
     private val tentativa = File(pasta, "tentando")
     private var ultimo: Pair<String, Map<Int, String>>? = null
     private var encerrada = false
+    private val numeros = AtomicLong()
+    private var gravado = 0L
+
+    /** Ordem em que o retrato foi tirado: uma gravação atrasada nunca passa por cima de uma mais nova. */
+    fun novoNumero(): Long = numeros.incrementAndGet()
 
     fun ler(): Anterior? = runCatching {
         if (!arquivo.exists()) return null
@@ -26,7 +32,9 @@ class SessaoSalva(private val pasta: File) {
     fun confirmar() { tentativa.delete() }
 
     @Synchronized
-    fun guardar(janelas: String, textos: Map<Int, String>) {
+    fun guardar(numero: Long, janelas: String, textos: Map<Int, String>) {
+        if (numero <= gravado) return
+        gravado = numero
         val novo = janelas to textos
         if (encerrada || novo == ultimo) return
         runCatching {

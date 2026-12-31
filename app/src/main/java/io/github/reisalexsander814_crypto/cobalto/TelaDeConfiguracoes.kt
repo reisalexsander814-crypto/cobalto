@@ -42,7 +42,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -127,7 +126,7 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
             Text("Modo de uso", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
             Escolha(ModoDeUso.entries, c.modoDeUso, { it.titulo }, "modo-de-uso") { c.modoDeUso = it }
             Texto("${c.modoDeUso.descricao}. Vale só para o X-OS: CPU, GPU e RAM continuam sob controle do Android.")
-            Dados("Aparelho", "Memória")
+            Dados(sistema, "Aparelho", "Memória")
             BotaoPC("Abrir Desempenho", "abrir-desempenho") { sistema.abrir(Programa.MONITOR) }
         }
         CategoriaDeAjuste.TELA -> {
@@ -153,28 +152,29 @@ private fun Conteudo(categoria: CategoriaDeAjuste, sistema: Sistema) {
             BotaoPC("Abrir Aplicativos", "abrir-aplicativos", principal = true) { sistema.abrir(Programa.APLICATIVOS) }
         }
         CategoriaDeAjuste.ARMAZENAMENTO -> {
-            Dados("Armazenamento")
+            Dados(sistema, "Armazenamento")
             BotaoPC("Abrir a Lixeira", "abrir-lixeira") { sistema.abrirLocal(Local.LIXEIRA) }
             BotaoPC("Armazenamento do Android", "armazenamento-android") { abrirNoAndroid(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }
         }
         CategoriaDeAjuste.ATUALIZACAO -> AjustesDeAtualizacao(sistema, contexto)
         CategoriaDeAjuste.BACKUP -> AjustesDeBackup(sistema)
         CategoriaDeAjuste.REDE -> {
-            Dados("Rede")
+            Dados(sistema, "Rede")
             Texto("Ligar e desligar o Wi-Fi é permitido só ao Android.")
             BotaoPC("Abrir o painel de internet", "painel-internet") { abrirNoAndroid(Settings.Panel.ACTION_INTERNET_CONNECTIVITY) }
         }
         CategoriaDeAjuste.BLUETOOTH -> {
-            Texto(when (remember { bluetoothLigado(contexto) }) { true -> "O Bluetooth está ligado."; false -> "O Bluetooth está desligado."; null -> "Este aparelho não informa o Bluetooth." })
-            Texto("Conecte teclado e mouse pela tela do Android. O X-OS os reconhece na hora.")
-            BotaoPC("Abrir o Bluetooth do Android", "tela-bluetooth") { abrirNoAndroid(Settings.ACTION_BLUETOOTH_SETTINGS) }
+            val bluetooth by bluetoothAtual()
+            Par("Bluetooth", descreverBluetooth(bluetooth))
+            Texto("Teclados, mouses e controles ficam todos em Periféricos, com o teste de cada um.")
+            BotaoPC("Abrir Periféricos", "abrir-perifericos", principal = true) { sistema.abrir(Programa.PERIFERICOS) }
         }
         CategoriaDeAjuste.SOM -> {
             ControleDeVolume()
             BotaoPC("Som no Android", "tela-som") { abrirNoAndroid(Settings.ACTION_SOUND_SETTINGS) }
         }
         CategoriaDeAjuste.BATERIA -> {
-            Dados("Bateria", "Temperatura")
+            Dados(sistema, "Bateria", "Temperatura")
             BotaoPC("Bateria no Android", "tela-bateria") { abrirNoAndroid(Intent.ACTION_POWER_USAGE_SUMMARY) }
         }
         CategoriaDeAjuste.PRIVACIDADE -> {
@@ -305,13 +305,11 @@ internal fun Opcao(texto: String, ligada: Boolean, aoMudar: (Boolean) -> Unit) {
     }
 }
 
-/** Leituras reais do módulo de monitoramento, dos grupos pedidos. */
+/** Leituras reais do módulo de monitoramento, dos grupos pedidos, atualizadas enquanto a tela está aberta. */
 @Composable
-private fun Dados(vararg grupos: String) {
-    val contexto = LocalContext.current.applicationContext
-    val leituras by produceState<List<xos.nucleo.Leitura>>(emptyList()) {
-        value = withContext(Dispatchers.IO) { xos.monitor.MonitorDeHardware(contexto).lerTudo() }.filter { it.titulo in grupos }.flatMap { it.leituras }
-    }
+private fun Dados(sistema: Sistema, vararg grupos: String) {
+    val todas by leiturasDoAparelho(sistema.configuracoes.modoDeUso.intervaloMs)
+    val leituras = todas.filter { it.titulo in grupos }.flatMap { it.leituras }
     leituras.forEach { l ->
         when (l) {
             is xos.nucleo.Leitura.Disponivel -> Par(l.nome, l.valor)
