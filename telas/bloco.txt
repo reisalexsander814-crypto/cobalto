@@ -1,0 +1,1 @@
+-rwxrwx--x 1 u0_a192 u0_a192 415232 2026-12-31 18:30 /data/data/io.xos.pc/files/imagefs/home/xuser-1/.wine/drive_c/windows/notepad.exe

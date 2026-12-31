@@ -1,0 +1,1 @@
+Result: Bundle[{ambiente=1, fracao=0.0, erro=null, fase=pronto, ativo=false}]
