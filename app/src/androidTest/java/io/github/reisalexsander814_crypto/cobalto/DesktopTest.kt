@@ -922,8 +922,11 @@ class DesktopTest {
         assertEquals("sem emulador, leva a preparar", "WINDOWS", noSistema { it.janelas.ativa?.programa })
         // Procurar um emulador leva à Emulação, e não à loja do Android nem a um site.
         abrirPeloMenu(Programa.LOJA)
+        // A janela volta como estava, com a lista rolada.
+        compose.onNodeWithTag("loja").performScrollToNode(hasTestTag("loja-busca"))
         compose.onNodeWithTag("loja-busca").performTextReplacement("winlator")
         compose.onNodeWithTag("loja-procurar-fora").assertDoesNotExist()
+        compose.onNodeWithTag("loja").performScrollToNode(hasTestTag("loja-busca-emulador"))
         compose.onNodeWithTag("loja-busca-emulador").performClick()
         assertEquals("WINDOWS", noSistema { it.janelas.ativa?.programa })
         assertEquals("nomes únicos", Loja.ITENS.size, Loja.ITENS.map { it.nome }.toSet().size)
