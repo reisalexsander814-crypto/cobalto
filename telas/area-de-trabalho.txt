@@ -1,0 +1,14 @@
+/data/data/io.xos.pc/files/imagefs/home/xuser-1/.wine/drive_c/X-OS:
+calc.exe
+calc.ico
+loja.html
+loja.ico
+
+/data/data/io.xos.pc/files/imagefs/home/xuser-1/.wine/drive_c/users/xuser/Desktop:
+Arquivos.lnk
+Bloco de notas.lnk
+Calculadora.lnk
+Campo minado.lnk
+Loja de programas.lnk
+Navegador.lnk
+WordPad.lnk
