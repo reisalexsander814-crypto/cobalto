@@ -1,15 +1,18 @@
 {
- "codigo": 14,
- "versao": "0.9.3",
- "apk": "X-OS-14.apk",
- "sha256": "dde612135eddf25e1dacdffbe1fd4070145ef1fafe1d5884e6fe8bf5fd4dd6de",
- "tamanho": 3631037,
+ "codigo": 15,
+ "versao": "0.9.4",
+ "apk": "X-OS-15.apk",
+ "sha256": "d75b06de805c3f6b22aa49107c88eebefef8cd33d64d79e01a6ba757f0a73a81",
+ "tamanho": 3647421,
  "novidades": [
-  "Winlator original dentro do X-OS, com todas as telas e funções dele",
+  "Emulador instalado e configurado pelo próprio X-OS: abra Emulação e toque em Instalar emulador",
+  "O Windows virtual continua aberto quando você troca de aplicativo ou tira um print",
+  "Navegador, loja de programas, calculadora, bloco de notas e outros na área de trabalho do Windows virtual",
+  "Barra de tarefas clássica no Windows virtual",
   "Cada programa aparece em um lugar só. Segure um ícone para pôr ou tirar de outro lugar",
   "A Loja diz o que roda no seu celular, e não oferece o que não roda",
   "Em Configurações, Aplicativos, você escolhe os programas que quer ver, ou liga a instalação leve",
   "Navegador com atalhos na página inicial",
-  "Um toque em Preparar emulação instala e ajusta o Winlator"
+  "A Loja não manda mais para outro site atrás de emulador"
  ]
 }
