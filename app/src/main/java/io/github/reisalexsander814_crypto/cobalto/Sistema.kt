@@ -239,7 +239,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     /** O emulador não enxerga a pasta particular do X-OS: de lá, o programa é copiado para a memória do celular. */
     fun abrirDoWindows(arquivo: File) {
         if (emulacao.estado != EstadoDaEmulacao.Pronta) {
-            avisar(arquivo.name, "Toque em Preparar emulação e depois abra o programa de novo")
+            avisar(arquivo.name, "Toque em Instalar emulador e depois abra o programa de novo")
             return abrir(Programa.WINDOWS)
         }
         viewModelScope.launch {
@@ -609,7 +609,7 @@ class Sistema(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TEMPO_PARA_CONFIAR_MS = 8_000L
         /** Aumentar junto com a lista em NOVIDADES. */
-        private const val VERSAO_DAS_NOVIDADES = 14
+        private const val VERSAO_DAS_NOVIDADES = 15
         private const val MAXIMO_DE_ABAS_RECUPERADAS = 8
 
         /** Como a área de trabalho começava até a versão 0.7.0. */

@@ -30,7 +30,7 @@ enum class TesteDoAparelho(val titulo: String, val como: String) {
     MOUSE("Mouse Bluetooth ou USB", "Conecte, abra Periféricos, toque em Testar, mova, clique e role."),
     CONTROLE("Controle de videogame", "Conecte, abra Periféricos, toque em Testar e use botões, analógicos e gatilhos."),
     USB("Adaptador USB OTG", "Ligue algo pelo adaptador e veja se aparece em Periféricos."),
-    WINDOWS("Programa do Windows", "Abra Emulação, toque em Preparar emulação e depois abra o instalador do 7-Zip."),
+    WINDOWS("Programa do Windows", "Abra Emulação, toque em Instalar emulador e depois abra o instalador do 7-Zip."),
 }
 
 enum class ResultadoDoTeste(val titulo: String) { PENDENTE("Pendente"), PASSOU("Passou"), FALHOU("Falhou") }

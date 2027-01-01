@@ -89,7 +89,7 @@ fun TelaDeJogos(sistema: Sistema) {
         "Jogo de Android: use sempre que existir, como o Free Fire MAX. Roda direto no celular.\n\n" +
             "Jogo de Windows no celular: só os leves ou antigos, por Emulação, e depois de testar.\n\n" +
             "Jogo pesado de PC: jogue em um computador e transmita a imagem para o celular com o Moonlight.\n\n" +
-            "Emulador de Android: serve para computadores. Dentro do Winlator, no celular, não é solução.",
+            "Emulador de Android: serve para computadores. Dentro do emulador do X-OS, no celular, não é solução.",
     ) { explicando = false }
 }
 

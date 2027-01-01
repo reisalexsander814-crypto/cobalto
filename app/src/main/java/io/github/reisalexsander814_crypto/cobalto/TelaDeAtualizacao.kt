@@ -14,12 +14,15 @@ import xos.nucleo.formatarBytes
 
 /** O que mudou nesta versão, mostrado uma vez a quem atualizou. */
 val NOVIDADES = listOf(
-    "Winlator original dentro do X-OS, com todas as telas e funções dele",
+    "Emulador instalado e configurado pelo próprio X-OS: abra Emulação e toque em Instalar emulador",
+    "O Windows virtual continua aberto quando você troca de aplicativo ou tira um print",
+    "Navegador, loja de programas, calculadora, bloco de notas e outros na área de trabalho do Windows virtual",
+    "Barra de tarefas clássica no Windows virtual",
     "Cada programa aparece em um lugar só. Segure um ícone para pôr ou tirar de outro lugar",
     "A Loja diz o que roda no seu celular, e não oferece o que não roda",
     "Em Configurações, Aplicativos, você escolhe os programas que quer ver, ou liga a instalação leve",
     "Navegador com atalhos na página inicial",
-    "Um toque em Preparar emulação instala e ajusta o Winlator",
+    "A Loja não manda mais para outro site atrás de emulador",
 )
 
 @Composable

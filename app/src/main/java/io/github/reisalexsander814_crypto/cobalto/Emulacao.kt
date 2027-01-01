@@ -1,5 +1,6 @@
 package io.github.reisalexsander814_crypto.cobalto
 
+import android.app.ApplicationExitInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -24,7 +25,7 @@ import java.io.File
 import java.io.IOException
 
 enum class EtapaDoPreparo(val titulo: String) {
-    MOTOR("Baixar o Winlator"), INSTALAR("Instalar no Android"), SISTEMA("Preparar o sistema"), PROTON("Baixar o Proton, que roda os programas"), AMBIENTE("Criar o Windows virtual para este celular"),
+    MOTOR("Baixar o emulador"), INSTALAR("Instalar no Android"), SISTEMA("Preparar o sistema"), PROTON("Baixar o Proton, que roda os programas"), AMBIENTE("Criar o Windows virtual para este celular"),
 }
 
 sealed interface EstadoDaEmulacao {
@@ -49,11 +50,14 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
         private set
     var ambiente by mutableIntStateOf(0)
         private set
+    /** Por que o emulador fechou sozinho da última vez. Nulo quando a saída foi normal. */
+    var fechouSozinho by mutableStateOf<String?>(null)
+        private set
     private var tarefa: Job? = null
     private var instalacao: CompletableDeferred<String?>? = null
     val ativa: Boolean get() = tarefa?.isActive == true
 
-    /** A tela do X-OS que está aberta. Os programas entram na mesma tarefa que ela, por cima do X-OS. */
+    /** A tela do X-OS que está aberta, de onde os programas são abertos. */
     var tela: Context? = null
 
     init {
@@ -91,7 +95,7 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
             val r = perguntar()
             when {
                 r?.ativo == true -> tentar { acompanhar() }
-                r != null && r.ambiente > 0 -> { ambiente = r.ambiente; estado = EstadoDaEmulacao.Pronta }
+                r != null && r.ambiente > 0 -> { ambiente = r.ambiente; estado = EstadoDaEmulacao.Pronta; fechouSozinho = withContext(Dispatchers.IO) { lerFechamento() } }
                 else -> { ambiente = 0; estado = EstadoDaEmulacao.Falta(true, r?.erro ?: (estado as? EstadoDaEmulacao.Falta)?.motivo) }
             }
         }
@@ -193,6 +197,23 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
         chamar("estado")?.let { Resposta(it.getBoolean("ativo"), it.getString("fase").orEmpty(), it.getFloat("fracao"), it.getString("erro"), it.getInt("ambiente"), it.getInt("tentativas")) }
     }
 
+    private fun lerFechamento(): String? = chamar("fim")?.let { b ->
+        val doAndroid = when (b.getInt("motivo")) {
+            ApplicationExitInfo.REASON_LOW_MEMORY -> "faltou memória no celular"
+            ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE -> "o emulador travou"
+            ApplicationExitInfo.REASON_ANR -> "o emulador parou de responder"
+            ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "o Android achou que ele gastava demais"
+            ApplicationExitInfo.REASON_SIGNALED, ApplicationExitInfo.REASON_OTHER, ApplicationExitInfo.REASON_FREEZER -> "o Android encerrou o emulador"
+            else -> null
+        }?.let { m -> m + b.getString("detalhe")?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty() }
+        // 9 é o sinal com que o Android mata um processo; 137 é o mesmo sinal visto de dentro.
+        val doWine = if (b.getInt("wine_estado") and 0x7F == 9 || b.getInt("wine_estado") == 137) "o Android encerrou o programa por baixo" else null
+        if (b.getLong("wine_quando") > b.getLong("quando") - 10_000 && doWine != null) doWine else doAndroid
+    }
+
+    /** A página do emulador nas configurações do Android, onde se tira a restrição de bateria. */
+    fun abrirBateria() = doAndroid.tentar(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$PACOTE")), "O Android não abriu a página do emulador")
+
     /** Programas que a pessoa instalou dentro do Windows virtual. Chamar fora da linha principal. */
     fun instalados(): List<Triple<String, String, Int>> {
         val b = if (versaoInstalada() >= VERSAO) chamar("programas") else null
@@ -208,8 +229,8 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
         if (programa != null) putExtra("shortcut_path", programa).putExtra("shortcut_name", nome)
     }
 
-    /** A tela completa do Winlator, por cima do X-OS. */
-    fun abrirWinlator() = abrir("com.winlator.cmod.MainActivity")
+    /** Os ajustes do próprio emulador, por cima do X-OS. Ninguém precisa passar por aqui para usar. */
+    fun abrirAjustes() = abrir("com.winlator.cmod.MainActivity")
 
     /** O Android pede a confirmação. O X-OS continua como está. */
     fun remover() = doAndroid.tentar(Intent(Intent.ACTION_DELETE, Uri.parse("package:$PACOTE")), "O Android não abriu a remoção")
@@ -217,7 +238,7 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
     private fun abrir(classe: String, mais: Intent.() -> Unit = {}): Boolean {
         val de = tela ?: return false
         return try {
-            // Sem NEW_TASK: fica por cima do X-OS, na mesma tarefa, e ao fechar volta para ele.
+            // O programa abre em uma tarefa só dele, definida no motor, e ao fechar volta para o X-OS. Os ajustes ficam por cima do X-OS.
             de.startActivity(Intent().setComponent(ComponentName(PACOTE, classe)).apply(mais))
             true
         } catch (e: RuntimeException) {
@@ -227,8 +248,8 @@ class Emulacao(private val contexto: Context, private val escopo: CoroutineScope
 
     companion object {
         const val PACOTE = "io.xos.pc"
-        /** A que tem as telas do Winlator como no original. */
-        const val VERSAO = 3L
+        /** A que continua aberta quando a pessoa troca de aplicativo. */
+        const val VERSAO = 4L
         val ARM64: Boolean get() = "arm64-v8a" in Build.SUPPORTED_64_BIT_ABIS
     }
 }

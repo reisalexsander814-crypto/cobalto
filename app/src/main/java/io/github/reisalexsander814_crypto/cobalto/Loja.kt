@@ -94,7 +94,6 @@ class Loja(private val contexto: Context, private val escopo: CoroutineScope, pr
 
         val ITENS = listOf(
             ItemDaLoja("Steam", "O programa do PC, pelo emulador. Experimental: pode abrir com a tela preta", SecaoDaLoja.PC, Origem.Computador("SteamSetup.exe", "https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe"), destaque = true, exigencia = Exigencia.EMULADOR),
-            ItemDaLoja("GameNative", "Seus jogos da Steam, Epic e GOG no celular. De outros autores, com código aberto", SecaoDaLoja.PC, Origem.Site("https://github.com/utkarshdalal/GameNative/releases/latest", "app.gamenative"), destaque = true, exigencia = Exigencia.STEAM_NO_CELULAR),
             ItemDaLoja("7-Zip", "Abre arquivos compactados. Bom para testar o emulador", SecaoDaLoja.PC, Origem.Computador("7-Zip.exe", "https://www.7-zip.org/a/7z2501-x64.exe"), exigencia = Exigencia.EMULADOR),
             ItemDaLoja("Free Fire", "Garena", SecaoDaLoja.JOGOS, Origem.Celular("com.dts.freefireth"), destaque = true, exigencia = Exigencia.JOGO_DE_CELULAR),
             ItemDaLoja("Free Fire MAX", "Garena", SecaoDaLoja.JOGOS, Origem.Celular("com.dts.freefiremax"), exigencia = Exigencia.JOGO_DE_CELULAR),

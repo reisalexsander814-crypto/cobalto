@@ -920,6 +920,12 @@ class DesktopTest {
         compose.onNodeWithTag("loja").performScrollToNode(hasTestTag("loja-instalar-Steam"))
         compose.onNodeWithTag("loja-instalar-Steam").performClick()
         assertEquals("sem emulador, leva a preparar", "WINDOWS", noSistema { it.janelas.ativa?.programa })
+        // Procurar um emulador leva à Emulação, e não à loja do Android nem a um site.
+        abrirPeloMenu(Programa.LOJA)
+        compose.onNodeWithTag("loja-busca").performTextReplacement("winlator")
+        compose.onNodeWithTag("loja-procurar-fora").assertDoesNotExist()
+        compose.onNodeWithTag("loja-busca-emulador").performClick()
+        assertEquals("WINDOWS", noSistema { it.janelas.ativa?.programa })
         assertEquals("nomes únicos", Loja.ITENS.size, Loja.ITENS.map { it.nome }.toSet().size)
         assertTrue(Loja.ITENS.mapNotNull { (it.origem as? Origem.Computador)?.endereco ?: (it.origem as? Origem.Site)?.endereco }.all { it.startsWith("https://") })
     }

@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -86,10 +87,10 @@ class IntegracoesTest {
         }
         android.util.Log.i("XOS_INTEGRACAO", "Na frente: ${tarefa?.value}")
         assertTrue("${tarefa?.value}", tarefa != null && Emulacao.PACOTE in tarefa.groupValues[1])
-        assertTrue("mesma tarefa do X-OS", Regex("""ActivityRecord\{\S+ \S+ ${Regex.escape(contexto.packageName)}/\S+ t${tarefa!!.groupValues[2]}\b""").containsMatchIn(pilha))
+        assertFalse("tarefa própria, separada do X-OS", Regex("""ActivityRecord\{\S+ \S+ ${Regex.escape(contexto.packageName)}/\S+ t${tarefa!!.groupValues[2]}\b""").containsMatchIn(pilha))
         esperar("volta para o X-OS", 60) { naFrente.find(shell("dumpsys activity activities"))?.groupValues?.get(1).orEmpty().startsWith(contexto.packageName) }
 
-        cena.onActivity { assertTrue(it.sistema.emulacao.abrirWinlator()) }
+        cena.onActivity { assertTrue(it.sistema.emulacao.abrirAjustes()) }
         esperar("tela do Winlator", 30) { "io.xos.pc/com.winlator.cmod.MainActivity" in naFrente.find(shell("dumpsys activity activities"))?.value.orEmpty() }
         // O primeiro Voltar fecha o pedido de acesso aos arquivos que o próprio Winlator faz; o seguinte sai dele.
         esperar("volta do Winlator", 30) { shell("input keyevent KEYCODE_BACK"); Thread.sleep(1_500); naFrente.find(shell("dumpsys activity activities"))?.groupValues?.get(1).orEmpty().startsWith(contexto.packageName) }

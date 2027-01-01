@@ -108,7 +108,14 @@ fun TelaDaLoja(sistema: Sistema) {
                 }
                 if (termo.isEmpty() && (secao == SecaoDaLoja.INICIO || secao == SecaoDaLoja.PC)) item(span = { GridItemSpan(maxLineSpan) }) { Destaque(secao, sistema) { secao = SecaoDaLoja.JOGOS } }
                 item(span = { GridItemSpan(maxLineSpan) }) { TituloDeSecao(if (termo.isNotEmpty()) "Resultados" else if (secao == SecaoDaLoja.INICIO) "Mais procurados" else secao.titulo) }
-                if (lista.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                // Quem procura um emulador já está no lugar certo: é o do próprio X-OS.
+                val querEmulador = termo.length >= 4 && listOf("emulador", "emulação", "emulacao", "winlator", "windows").any { it.startsWith(termo, true) || termo.startsWith(it, true) }
+                if (querEmulador) item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Texto("O emulador faz parte do X-OS e é instalado por aqui mesmo.")
+                        BotaoPC("Abrir Emulação", "loja-busca-emulador", principal = true) { sistema.abrir(Programa.WINDOWS) }
+                    }
+                } else if (lista.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Texto("A Loja do X-OS não tem \"$termo\".")
                         BotaoPC("Procurar na loja do Android", "loja-procurar-fora", principal = true) { abrirNaLoja(sistema, "market://search?c=apps&q=${Uri.encode(termo)}", "https://play.google.com/store/search?c=apps&q=${Uri.encode(termo)}") }
@@ -133,9 +140,9 @@ private fun Destaque(secao: SecaoDaLoja, sistema: Sistema, aoVerJogos: () -> Uni
             Text("Cada um vem da loja ou do site oficial de quem faz", color = cores.onSurface, style = MaterialTheme.typography.bodyMedium)
             BotaoPC("Ver jogos", "loja-ver-jogos", principal = true, aoTocar = aoVerJogos)
         } else {
-            Text(if (pronto) "Emulador pronto" else "Prepare o emulador primeiro", color = cores.onSurface, style = MaterialTheme.typography.titleMedium)
+            Text(if (pronto) "Emulador pronto" else "Instale o emulador primeiro", color = cores.onSurface, style = MaterialTheme.typography.titleMedium)
             Text("Jogos leves e antigos têm mais chance. Os que têm antitrapaça forte, como Valorant, não abrem em emulador de celular.", color = cores.onSurface, style = MaterialTheme.typography.bodySmall)
-            BotaoPC(if (pronto) "Abrir Emulação" else "Preparar", "loja-emulacao", principal = true) { sistema.abrir(Programa.WINDOWS) }
+            BotaoPC(if (pronto) "Abrir Emulação" else "Instalar emulador", "loja-emulacao", principal = true) { sistema.abrir(Programa.WINDOWS) }
         }
     }
 }
@@ -171,7 +178,7 @@ private fun Cartao(item: ItemDaLoja, selo: Pair<Selo, String?>?, volta: Int, sis
         if (instalado || (selo != null && selo.first != Selo.NAO_RODA)) when (val o = item.origem) {
             is Origem.Computador -> BotaoPC("Instalar", "loja-instalar-${item.nome}", principal = true, ativo = sistema.loja.baixando == null) {
                 when {
-                    sistema.emulacao.estado != EstadoDaEmulacao.Pronta -> { sistema.avisar(item.nome, "Toque em Preparar emulação e depois volte à Loja"); sistema.abrir(Programa.WINDOWS) }
+                    sistema.emulacao.estado != EstadoDaEmulacao.Pronta -> { sistema.avisar(item.nome, "Toque em Instalar emulador e depois volte à Loja"); sistema.abrir(Programa.WINDOWS) }
                     !Environment.isExternalStorageManager() -> pedirAcessoAosArquivos(sistema, contexto.packageName)
                     else -> sistema.loja.baixar(item, o, aoFalhar = { sistema.avisar(item.nome, it) }) { sistema.abrirDoWindows(it) }
                 }

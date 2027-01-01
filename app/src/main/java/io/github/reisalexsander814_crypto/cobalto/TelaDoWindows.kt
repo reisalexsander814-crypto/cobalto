@@ -118,22 +118,22 @@ private fun Falta(s: EstadoDaEmulacao.Falta, plano: PlanoDeEmulacao?, sistema: S
     Titulo("Programas do Windows no X-OS")
     EsteCelular(plano)
     Text(
-        if (s.atualizar) "Falta atualizar ou terminar de preparar o Winlator. O que já estava instalado nele continua no lugar." else "O X-OS baixa o Winlator, instala e ajusta para este celular. Você só confirma.",
+        if (s.atualizar) "Falta atualizar ou terminar de instalar o emulador. O que já estava nele continua no lugar." else "Toque em Instalar emulador. O X-OS baixa, instala e configura tudo para este celular. Não precisa procurar nem baixar nada fora daqui.",
         Modifier.testTag("windows-sem-motor"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium,
     )
     s.motivo?.let { Text(it, Modifier.testTag("emulacao-motivo"), color = MaterialTheme.colorScheme.atencao, style = MaterialTheme.typography.bodyMedium) }
     plano?.impedimento?.let { Text(it, Modifier.testTag("emulacao-impedimento"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-    BotaoPC("Preparar emulação", "preparar-emulacao", principal = true, ativo = plano != null && plano.impedimento == null) { confirmando = true }
-    if (s.atualizar) BotaoPC("Remover o Winlator", "remover-emulador") { e.remover() }
+    BotaoPC(if (s.atualizar) "Continuar instalação" else "Instalar emulador", "preparar-emulacao", principal = true, ativo = plano != null && plano.impedimento == null) { confirmando = true }
+    if (s.atualizar) BotaoPC("Remover emulador", "remover-emulador") { e.remover() }
     if (confirmando) {
         val contexto = LocalContext.current
         val limitada = remember { contexto.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered }
         Confirmacao(
-            "Preparar a emulação?",
+            "Instalar o emulador?",
             (if (limitada) "Você parece estar nos dados móveis. O ideal é esperar uma rede Wi-Fi. " else "") +
-                "O Winlator tem ${formatarBytes(e.aBaixar())} para baixar, e depois vem o Proton. No fim, ocupa cerca de ${formatarBytes(e.aOcupar())}. " +
+                "O emulador tem ${formatarBytes(e.aBaixar())} para baixar, e depois vem o Proton. No fim, ocupa cerca de ${formatarBytes(e.aOcupar())}. " +
                 "O Android vai pedir para confirmar a instalação e para permitir o acesso aos arquivos. É experimental: nem todo programa funciona.",
-            "Preparar", aoConfirmar = { confirmando = false; e.preparar() }, aoCancelar = { confirmando = false },
+            "Instalar", aoConfirmar = { confirmando = false; e.preparar() }, aoCancelar = { confirmando = false },
         )
     }
 }
@@ -142,7 +142,7 @@ private fun Falta(s: EstadoDaEmulacao.Falta, plano: PlanoDeEmulacao?, sistema: S
 private fun Andamento(s: EstadoDaEmulacao.Preparando, sistema: Sistema) = Cartao {
     val cores = MaterialTheme.colorScheme
     val m = sistema.motor.estado
-    Titulo("Preparando o Winlator")
+    Titulo("Instalando o emulador")
     EtapaDoPreparo.entries.forEach { etapa ->
         val feita = etapa < s.etapa
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
@@ -167,21 +167,25 @@ private fun Pronta(plano: PlanoDeEmulacao?, sistema: Sistema) = Cartao {
     var removendo by remember { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.sucesso, CircleShape))
-        Text("Winlator pronto", Modifier.testTag("emulacao-pronta"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+        Text("Emulador pronto", Modifier.testTag("emulacao-pronta"), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
     }
     EsteCelular(plano?.copy(impedimento = null))
-    Texto("O Winlator abre completo, com os ambientes, atalhos, controles e drivers dele. Ao sair, volta para o X-OS. Se preferir, escolha um arquivo .exe e o X-OS abre direto.")
+    Texto("Já está configurado para este celular. Escolha um arquivo .exe na memória do celular: ele abre em tela cheia e continua aberto se você trocar de aplicativo. Para fechar, toque em Voltar e escolha Exit.")
+    e.fechouSozinho?.let {
+        Text("Da última vez fechou sozinho: $it. Na página do emulador, em Bateria, escolha Sem restrições.", Modifier.testTag("emulacao-fechou"), color = MaterialTheme.colorScheme.atencao, style = MaterialTheme.typography.bodyMedium)
+        BotaoPC("Abrir essa página", "emulacao-bateria") { e.abrirBateria() }
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        BotaoPC("Abrir o Winlator", "abrir-winlator", principal = true) { if (!e.abrirWinlator()) sistema.avisar("Winlator", "O Winlator não abriu") }
-        BotaoPC("Escolher programa", "escolher-programa") {
+        BotaoPC("Escolher programa", "escolher-programa", principal = true) {
             if (Environment.isExternalStorageManager()) sistema.abrirNoExplorador(sistema.memoriaDoCelular.path, "Memória do celular")
             else pedirAcessoAosArquivos(sistema, contexto.packageName)
         }
         BotaoPC("Abrir o Windows", "abrir-windows") { if (!e.abrirPrograma(null, "Windows")) sistema.avisar("Emulação", "O emulador não abriu") }
-        BotaoPC("Remover o Winlator", "remover-emulador") { removendo = true }
+        BotaoPC("Ajustes avançados", "ajustes-emulador") { if (!e.abrirAjustes()) sistema.avisar("Emulação", "Os ajustes não abriram") }
+        BotaoPC("Remover emulador", "remover-emulador") { removendo = true }
     }
     if (removendo) Confirmacao(
-        "Remover o Winlator?",
+        "Remover o emulador?",
         "Apaga o Windows virtual, com os programas instalados e os jogos salvos dentro dele. Os arquivos na memória do celular e o resto do X-OS ficam como estão.",
         "Remover", aoConfirmar = { removendo = false; e.remover() }, aoCancelar = { removendo = false },
     )

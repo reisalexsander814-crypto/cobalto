@@ -1,7 +1,7 @@
 package xos.nucleo
 
 /** O que um item da Loja pede do aparelho. */
-enum class Exigencia { LIVRE, JOGO_DE_CELULAR, FORTNITE, EMULADOR, STEAM_NO_CELULAR, TRANSMISSAO, WINDOWS_DE_VERDADE }
+enum class Exigencia { LIVRE, JOGO_DE_CELULAR, FORTNITE, EMULADOR, TRANSMISSAO, WINDOWS_DE_VERDADE }
 
 /** Na ordem em que a Loja mostra. */
 enum class Selo(val titulo: String) { COMPATIVEL("Compatível"), LIMITADO("Limitado"), TRANSMISSAO("Só por transmissão"), NAO_RODA("Não roda neste celular") }
@@ -25,7 +25,6 @@ fun selar(e: Exigencia, f: FichaDoAparelho, arm64: Boolean): Pair<Selo, String?>
             f.ramTotal < 3.5 * gb -> Selo.LIMITADO to "Pouca memória para o emulador"
             else -> Selo.LIMITADO to "Pelo emulador do X-OS, ainda experimental"
         }
-        Exigencia.STEAM_NO_CELULAR -> if (!arm64 || f.vulkan == null) Selo.NAO_RODA to "Precisa de processador ARM de 64 bits e Vulkan" else Selo.LIMITADO to "Depende de cada jogo"
         Exigencia.TRANSMISSAO -> Selo.TRANSMISSAO to "Jogue em um computador e veja a imagem aqui"
         Exigencia.WINDOWS_DE_VERDADE -> Selo.NAO_RODA to "O antitrapaça só funciona no Windows de verdade"
     }
