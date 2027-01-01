@@ -35,6 +35,13 @@ adb shell am start -W -n $P/com.winlator.cmod.XServerDisplayActivity --ei contai
 sleep 100; adb exec-out screencap -p > telas/bloco-de-notas.png
 adb shell ps -A | grep -iE 'wine|box|xos' > telas/processos.txt; cat telas/processos.txt
 adb logcat -d > telas/programa.txt; grep -iE 'wine|exec|denied|fatal' telas/programa.txt | tail -40
+# Navegador, loja e programas simples na área de trabalho do Windows virtual.
+C=/data/data/$P/files/imagefs/home/xuser-$A/.wine/drive_c
+adb shell ls $C/X-OS $C/users/xuser/Desktop | tee telas/area-de-trabalho.txt
+for t in Navegador "Loja de programas" Arquivos "Bloco de notas" WordPad Calculadora "Campo minado"; do grep -q "^$t.lnk" telas/area-de-trabalho.txt || { echo "Faltou o ícone: $t"; exit 1; }; done
+grep -q calc.exe telas/area-de-trabalho.txt || { echo "Faltou a calculadora"; exit 1; }
+adb shell "for f in PaleMoon/palemoon.exe windows/wfm.exe windows/notepad.exe windows/system32/write.exe windows/system32/winemine.exe; do ls $C/\$f >/dev/null || echo FALTA \$f; done" 2>&1 | tee telas/alvos.txt
+! grep -q FALTA telas/alvos.txt || { echo "Um ícone aponta para um programa que não existe"; exit 1; }
 # As telas do Winlator, que devem ser as do original.
 sleep 3; adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow
 adb shell am start -W -n $P/com.winlator.cmod.MainActivity; sleep 8; adb exec-out screencap -p > telas/winlator-1.png

@@ -23,8 +23,8 @@ def trocar(arquivo, *pares):
 # Identidade. O nome curto importa: os caminhos dos sockets do Linux têm limite de tamanho.
 trocar(raiz / "app/build.gradle",
        ('applicationId "com.winlator.mali"', 'applicationId "io.xos.pc"'),
-       ('versionCode 23', 'versionCode 3'),
-       ('versionName "1.2.1 Bionic"', 'versionName "0.3.0"'))
+       ('versionCode 23', 'versionCode 4'),
+       ('versionName "1.2.1 Bionic"', 'versionName "0.4.0"'))
 trocar(J / "core/WineUtils.java", ("/com.winlator.cmod/storage", "/io.xos.pc/storage"))
 
 # Perfil inicial pelo aparelho.
@@ -50,7 +50,7 @@ for nome in ("ic_launcher.xml", "ic_launcher_round.xml"):
 
 # As telas e as funções do Winlator ficam como no original: nenhum menu, texto ou botão é mudado aqui.
 #
-# O motor é uma peça do X-OS: sem ícone próprio, abre por cima dele e volta para ele ao sair.
+# O motor é uma peça do X-OS: sem ícone próprio, e volta para ele ao sair.
 (J / "xos").mkdir(exist_ok=True)
 for f in sorted((aqui / "java").glob("*.java")):
     shutil.copy(f, J / "xos" / f.name)
@@ -67,10 +67,16 @@ trocar(main / "AndroidManifest.xml",
             android:screenOrientation="user"
             {PERMISSAO}
             android:exported="true\""""),
-       # singleTask criaria outra tarefa, fora do X-OS.
+       # Tarefa própria, como no original: o que acontece com a tela do X-OS não mexe no programa aberto, e reabrir traz o mesmo de volta.
        ("""            android:launchMode="singleTask"
-            android:supportsPictureInPicture="true\"""", f"""            {PERMISSAO}
-            android:supportsPictureInPicture="true\""""),
+            android:supportsPictureInPicture="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges=\"""", f"""            android:launchMode="singleTask"
+            android:taskAffinity="io.xos.pc.programa"
+            {PERMISSAO}
+            android:supportsPictureInPicture="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="uiMode|fontScale|locale|layoutDirection|"""),
        ("        <!-- FileProvider for sharing files -->", f"""        <activity
             android:name="com.winlator.cmod.xos.PrepararActivity"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
@@ -89,7 +95,15 @@ trocar(main / "AndroidManifest.xml",
         <!-- FileProvider for sharing files -->"""))
 trocar(J / "XServerDisplayActivity.java",
        ("                AppUtils.restartApplication(getApplicationContext());",
-        """                finish();
+        """                // O mesmo pedido que o ícone do X-OS faz: traz a tela dele como estava.
+                try {
+                    startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                        .setClassName("io.github.reisalexsander814_crypto.cobalto", "io.github.reisalexsander814_crypto.cobalto.MainActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+                } catch (RuntimeException e) {
+                    Log.w("XServerDisplayActivity", "X-OS fora do lugar", e);
+                }
+                finishAndRemoveTask();
                 // Processo novo a cada programa, como no original, mas só depois de a tela sair.
                 new Handler(getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 500);"""))
 trocar(J / "XServerDisplayActivity.java",
@@ -99,9 +113,35 @@ trocar(J / "XServerDisplayActivity.java",
             if (execArgs.isEmpty() && (nomeDoPrograma.equalsIgnoreCase("steam") || shortcut.name.equalsIgnoreCase("steam")))
                 execArgs = "-cef-disable-gpu -no-cef-sandbox";
             execArgs = !execArgs.isEmpty() ? " " + execArgs : "";"""))
+trocar(J / "XServerDisplayActivity.java",
+       # A barra de tarefas clássica do Wine. O Proton 10 usado aqui vem com outra, no estilo do Windows 10.
+       ('            if (!envVars.has("WINEESYNC")) {',
+        """            if (!envVars.has("WINE_TASKBAR_STYLE")) envVars.put("WINE_TASKBAR_STYLE", "classic");
+
+            if (!envVars.has("WINEESYNC")) {"""),
+       ("    private void exit() {\n", """    private final java.util.concurrent.atomic.AtomicBoolean saindo = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    private void exit() {
+        if (!saindo.compareAndSet(false, true)) return;
+"""),
+       # O fim do Wine sem ninguém pedir fica anotado, para o X-OS poder dizer o motivo.
+       ("setTerminationCallback((status) -> exit());", """setTerminationCallback((status) -> {
+            if (!saindo.get()) com.winlator.cmod.xos.PonteDoXos.anotarFim(this, status);
+            exit();
+        });"""),
+       ("    @Override\n    public void onResume() {\n        super.onResume();\n", """    /** Já há um programa aberto: ele volta para a frente, sem recomeçar. */
+    @Override
+    protected void onNewIntent(Intent novo) {
+        super.onNewIntent(novo);
+        if (novo.hasExtra("container_id") && !java.util.Objects.equals(novo.getStringExtra("shortcut_path"), getIntent().getStringExtra("shortcut_path")))
+            android.widget.Toast.makeText(this, "Já há um programa aberto. Feche este antes de abrir outro.", android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+"""))
 trocar(J / "EmulationService.java",
-       ("Intent notificationIntent = new Intent(this, XServerDisplayActivity.class);",
-        'Intent notificationIntent = getPackageManager().getLaunchIntentForPackage("io.github.reisalexsander814_crypto.cobalto");\n        if (notificationIntent == null) notificationIntent = new Intent(this, MainActivity.class);'),
        ('"Winlator Emulation"', '"X-OS: programa do Windows aberto"'),
        ('"Emulation is running in the background"', '"Toque para voltar a ele"'),
        ('"Stop Emulation"', '"Encerrar"'))
@@ -147,4 +187,11 @@ trocar(J / "xenvironment/ImageFsInstaller.java",
     }
 
     public static boolean installIfNeeded("""))
+# Navegador, loja e programas simples na área de trabalho. O calc.exe é compilado depois, direto na mesma pasta.
+(main / "assets/xos").mkdir(exist_ok=True)
+for nome in ("loja.html", "loja.ico", "calc.ico"):
+    shutil.copy(aqui / "programas" / nome, main / "assets/xos" / nome)
+trocar(J / "XServerDisplayActivity.java",
+       ("        WineStartMenuCreator.create(this, container);\n",
+        "        WineStartMenuCreator.create(this, container);\n        com.winlator.cmod.xos.ProgramasBasicos.instalar(this, container);\n"))
 print("Adaptação concluída")

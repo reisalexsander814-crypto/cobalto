@@ -36,6 +36,12 @@ jobs:
           curl -fsSL --retry 3 -o /tmp/proton.wcp "$PROTON"
           printf '{"endereco":"%s","sha256":"%s","tamanho":%s}' "$PROTON" "$(sha256sum /tmp/proton.wcp | cut -d' ' -f1)" "$(stat -c %s /tmp/proton.wcp)" | tee app/src/main/assets/xos_proton.json
           rm /tmp/proton.wcp
+          # A calculadora do Windows virtual, a partir do código em emulador/programas.
+          sudo apt-get update -q && sudo apt-get install -qy gcc-mingw-w64-x86-64 > /dev/null
+          ( cd "$GITHUB_WORKSPACE/emulador/programas"
+            x86_64-w64-mingw32-windres calc.rc -O coff -o /tmp/calc.res
+            x86_64-w64-mingw32-gcc -Os -s -Wall -Werror -mwindows -static calc.c /tmp/calc.res -o /tmp/pc/app/src/main/assets/xos/calc.exe )
+          ls -la app/src/main/assets/xos
           mkdir -p keystore && cp "$GITHUB_WORKSPACE/app/testes.keystore" keystore/release.jks
           printf 'sdk.dir=%s\nkeystore.password=android\nkey.alias=testes\nkey.password=android\n' "$ANDROID_HOME" > local.properties
       - name: Compilar
@@ -48,7 +54,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           # Uma atualização pequena para quem tem cada versão anterior do motor.
           n=1
-          for c in 326ac1474027af90bdcd740adb0f20049aa63079 4caefff40d42448f2dde573236c911ae6501511d; do
+          for c in 326ac1474027af90bdcd740adb0f20049aa63079 4caefff40d42448f2dde573236c911ae6501511d 8693a25719ca8daca97057124d3bd1a003e3f452; do
             git fetch -q --depth 1 origin $c; rm -f /tmp/antes.apk
             for p in $(git ls-tree --name-only FETCH_HEAD | grep '^xos-pc.apk.parte' | sort); do git cat-file blob "FETCH_HEAD:$p" >> /tmp/antes.apk; done
             python3 -I emulador/remendo.py /tmp/antes.apk saida/xos-pc.apk saida/remendo-$n.gz; n=$((n+1))
